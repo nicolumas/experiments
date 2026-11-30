@@ -332,7 +332,7 @@
           "artist": "Holger Lippmann",
           "title": "Tree IV",
           "path": "/pictures/holger_lippmann/tree_iv/",
-          "ab": 799,
+          "ab": 899,
           "w": 950,
           "h": 500,
           "ed": 100,
