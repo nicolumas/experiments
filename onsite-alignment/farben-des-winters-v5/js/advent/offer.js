@@ -85,7 +85,7 @@
         h('p', { class: 'by' }, t('giftLine')),
         h('a', { class: 'btn offer-cta', href: A.forLang(config.giftcardUrl, lang), onclick: click('giftcard') }, t('giftCta')));
     }
-    parts.push(foot(now, lang));
+    parts.push(foot(now, lang, entry));
     return parts;
   }
 
@@ -122,12 +122,15 @@
     });
     if (!res.ok) throw new Error(`klaviyo ${res.status}`);
   }
-  function notifyForm(next, lang, today) {
+  /* under a work the sign-up promises a price advantage on that work (user, 30.11.2026); CRM sends it, keyed on
+     advent_2026_offer_sku. Under the drop (not discountable) and the gift cards it stays the note for the next door. */
+  function notifyForm(next, lang, today, entry) {
     const { t, config } = D;
     const demo = !!(G.BUILD && G.BUILD.demo);
     const n = config.notify || {};
     /* the live build asks for addresses only once there is a list to subscribe them to, with consent */
     if (!demo && !(n.companyId && n.listId)) return null;
+    const onWork = !!(entry && entry.type === 'work');
     const done = () => h('p', { class: 'offer-notified' }, t('notifyDone', { n: next.day }));
     if (notified()) return done();
     const input = h('input', { type: 'email', id: 'notifyEmail', name: 'email', autocomplete: 'email', inputmode: 'email', placeholder: t('notifyPlaceholder'), required: true });
@@ -135,7 +138,7 @@
     const msg = h('p', { class: 'msg', role: 'status', 'aria-live': 'polite' });
     const privacy = (config.privacyUrl || {})[lang];
     const form = h('form', { class: 'offer-notify', novalidate: true },
-      h('label', { for: 'notifyEmail' }, t('notifyLabel', { n: next.day })),
+      h('label', { for: 'notifyEmail' }, onWork ? t('notifyOffer') : t('notifyLabel', { n: next.day })),
       h('div', { class: 'row' }, input, btn),
       msg,
       h('p', { class: 'fine' }, t('notifyFine'), privacy ? [' ', h('a', { class: 'link', href: privacy }, t('privacy'))] : null));
@@ -156,6 +159,7 @@
           await sendSignup(email, n, {
             advent_2026_notify: true, advent_2026_next_door: next.day, advent_2026_signup_door: today ? today.day : null,
             advent_lang: lang, advent_source: demo ? 'pitch demo' : 'advent calendar',
+            ...(onWork ? { advent_2026_offer_door: entry.day, advent_2026_offer_sku: entry.work.sku } : {}),
           });
         }
         markNotified();
@@ -170,13 +174,13 @@
   }
 
   /* tomorrow's door (as seen from today): the sign-up; the way back to the calendar is in the top bar */
-  function foot(now, lang) {
+  function foot(now, lang, entry) {
     const A = G.advent;
     const { t } = D;
     const today = A.todayEntry(D.sched, now);
     const next = today ? A.nextEntry(D.sched, today) : null;
     if (!next) return null;
-    return h('div', { class: 'offer-foot' }, notifyForm(next, lang, today) || h('p', {}, t('tomorrow', { n: next.day })));
+    return h('div', { class: 'offer-foot' }, notifyForm(next, lang, today, entry) || h('p', {}, t('tomorrow', { n: next.day })));
   }
 
   /* top: where the card starts, just under the revealed work, so the card never covers it */
