@@ -422,7 +422,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
    largest published rendition, so 720px CSS is a true 2x at the widest the box
    ever gets. */
 .work-block__art{width:100%;max-width:720px;aspect-ratio:4/3;margin-inline:auto;background:transparent}
-.work-block__panel{display:flex;flex-direction:column;gap:24px;max-width:560px}
+.work-block__panel{display:flex;flex-direction:column;gap:20px;max-width:560px}
 
 /* countdown is the loudest thing in the panel after the work itself */
 .work-block__urgency{display:flex;flex-direction:column;gap:10px}
@@ -437,7 +437,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   line-height:1.5;max-width:46ch;text-wrap:balance}
 
 /* ONE detail treatment shared by every label/value pair on the panel */
-.work-block__panel .specs__row{padding-block:16px;gap:24px}
+/* 11px, not 16: with four rows instead of six the list reads as one block
+   rather than a long form, and the panel lost about 300px of height. */
+.work-block__panel .specs__row{padding-block:11px;gap:24px}
 .work-block__panel .specs dt{font-size:11px;letter-spacing:.1em;color:var(--text-tertiary)}
 .work-block__panel .specs dd{font-size:16px;line-height:1.6;color:var(--text-inverse)}
 .work-block__panel .nl__label{font-size:11px;letter-spacing:.1em;color:var(--text-tertiary);margin-bottom:8px}
@@ -590,6 +592,18 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .inspiration__eyebrow{margin:0}
 .inspiration__quote{margin:0;text-wrap:balance;max-width:none}
 .inspiration__body{max-width:70ch}
+/* The penguin frieze. Full-bleed under the text, bottom-aligned on the bone
+   ground, scaling with the band rather than sitting at a fixed size. Charcoal
+   at .20 is the point: at full strength it reads as an icon, at this weight it
+   reads as a mark pressed into the ground and the type keeps the section. The
+   tracks sit a shade lighter again, so the eye follows the birds first.
+   preserveAspectRatio is "slice", so on a phone, where the band is set to a
+   fixed height, it crops the trail off the left and keeps the family legible
+   instead of shrinking everything to 18px. */
+.pengwalk{margin-top:44px;width:100%;line-height:0}
+.pengwalk svg{display:block;width:100%;height:auto;aspect-ratio:1200/110;
+  fill:var(--text-primary);opacity:.20}
+.pengwalk__tracks{opacity:.55}
 /* The pivot quote sits between the two body paragraphs rather than beside the
    display line: two display sizes stacked competed with each other. t-h4, so it
    adds no new size to the type audit.
@@ -741,10 +755,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   /* The review-only phase switch is fixed bottom-right, which on a phone lands
      straight on the dates line of a bottom-left lockup. Raising the lockup is
      not an option: it would lift the eyebrow off the scrim band, which is the
-     binding contrast constraint. So the switch moves to the top of the hero
-     instead, just under the header, where the lockup never reaches. Deleted
-     with the rest of the review chrome before launch. */
-  .phase-switch{top:calc(var(--above-proof, 180px) + 12px);bottom:auto}
+     binding contrast constraint. So on phones it stops being fixed and sits at
+     the top of the hero instead, where the lockup never reaches and where it
+     scrolls away with the rest of the page instead of floating over the copy.
+     Deleted with the rest of the review chrome before launch. */
+  .phase-switch{position:absolute;top:calc(var(--above-proof, 180px) + 12px);
+                bottom:auto;right:16px}
   .proof__lockup{max-width:none;width:100%}
   /* 31% is the measured ceiling on a phone: past it the band starts darkening
      the sculpture's base, and 44% put 49% of scrim across the work. So the
@@ -766,10 +782,37 @@ a:focus-visible,button:focus-visible,input:focus-visible{
          height:calc(100svh - var(--above-proof, 0px) - 40px);
          min-height:440px}
   .proof__wrap{padding-bottom:56px}
+  /* The mask stops are NOT round numbers, they are the measurement.
+     The inherited 40%/50% mask reached clear across the hung work and put 40%
+     darkening on it at 1920, which is the one thing this scrim may not do.
+     Two numbers decide it:
+       - where the lockup ENDS: 32.3% at 768, 29.9% at 1024, 28.6% at 1440,
+         and 33.9% at 1920, where .wrap hits its 1440 cap and the gutter grows;
+       - where the WORK STARTS: 39.0% at 1024 and up (the master fills the hero
+         width exactly there, so the position is constant), and 36.8% at 768,
+         where the hero is height-driven and crops the master horizontally.
+     So below 1800 the mask is full to 33% and gone by 36%, which clears the
+     lockup and stops short of the work at both 768 and 1024+. */
   .proof::after{height:56%;
                 background:linear-gradient(to top,rgba(20,19,17,.58) 0%,rgba(20,19,17,.52) 70%,rgba(20,19,17,0) 100%);
-                -webkit-mask-image:linear-gradient(to right,#000 0%,#000 40%,rgba(0,0,0,0) 50%);
-                mask-image:linear-gradient(to right,#000 0%,#000 40%,rgba(0,0,0,0) 50%)}
+                -webkit-mask-image:linear-gradient(to right,#000 0%,#000 33%,rgba(0,0,0,0) 36%);
+                mask-image:linear-gradient(to right,#000 0%,#000 33%,rgba(0,0,0,0) 36%)}
+}
+
+/* From 1800 the growing gutter pushes the lockup's right edge past 33% (33.9%
+   at 1920), so three of the four lines fell into the fade and dropped to
+   2.6-2.9:1. The work still starts at 39.0% here, so the mask can afford to
+   run to 36% and fade by 39% without touching it. Measured crossover: the
+   lockup reaches 33% of the viewport at 1818px. Above about 2500 even this
+   stop is reached by the lockup; the page is not verified beyond 1920. */
+@media (min-width:1800px){
+  .proof::after{-webkit-mask-image:linear-gradient(to right,#000 0%,#000 36%,rgba(0,0,0,0) 39%);
+                mask-image:linear-gradient(to right,#000 0%,#000 36%,rgba(0,0,0,0) 39%)}
+}
+
+@media (max-width:767px){
+  .pengwalk{margin-top:36px}
+  .pengwalk svg{height:78px;aspect-ratio:auto}
 }
 
 /* ============================================================
@@ -990,15 +1033,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{
         <span class="cd" id="cd-work" aria-live="off"></span>
       </div>
 
-      <p class="t-body work-block__intro">In Penguins in Japan, Robert Jahns lets reality and imagination merge. Against the backdrop of Mount Fuji, a family of penguins walks through a snow-covered Japanese village. Warm light in the windows, a pale pink evening sky and tracks in the snow make the surreal scene look startlingly real.</p>
+      <p class="t-body work-block__intro">Against the backdrop of Mount Fuji, a family of penguins walks through a snow-covered Japanese village. In it, Robert Jahns lets reality and imagination merge.</p>
 
       <dl class="specs">
         <div class="specs__row"><dt class="t-ui">WORK</dt><dd class="t-body-s">Penguins in Japan, 2026</dd></div>
-        <div class="specs__row"><dt class="t-ui">EDITION</dt><dd class="t-body-s">Hand-signed, limited to 400 pieces</dd></div>
+        <div class="specs__row"><dt class="t-ui">EDITION</dt><dd class="t-body-s">400 pieces, hand-signed, with a certificate</dd></div>
         <div class="specs__row"><dt class="t-ui">FORMAT</dt><dd class="t-body-s">80 × 60 cm</dd></div>
         <div class="specs__row"><dt class="t-ui">FINISH</dt><dd class="t-body-s">Photographic print under glossy acrylic glass, frameless</dd></div>
-        <div class="specs__row"><dt class="t-ui">SIGNATURE</dt><dd class="t-body-s">Hand-signed, with a certificate of authenticity</dd></div>
-        <div class="specs__row"><dt class="t-ui">AVAILABLE</dt><dd class="t-body-s">21 and 22 December 2026</dd></div>
       </dl>
 
       <!-- buy (EARLY_ACCESS / PUBLIC) -->
@@ -1096,6 +1137,61 @@ a:focus-visible,button:focus-visible,input:focus-visible{
       </figure>
       <p class="t-body-l inspiration__body">The idea comes before the image for him. He visualises the scene in his head first and then builds it layer by layer, and colour carries the mood: here an evening sky that makes a snow-covered village read as warm rather than cold.</p>
     </div>
+  </div>
+
+  <!-- The walk out of the picture. One adult leading, a chick, then the rest of
+       the family, in the same order and the same stride as the work itself,
+       with the tracks they left behind them. Decorative, so aria-hidden and no
+       contrast requirement; charcoal at low opacity so it reads as a mark
+       pressed into the bone ground rather than a sticker on it. -->
+  <div class="pengwalk" aria-hidden="true">
+    <svg viewBox="0 0 1200 110" preserveAspectRatio="xMaxYMax slice" focusable="false">
+      <defs>
+        <!-- One continuous head-to-back outline, a short beak and a flipper
+             that breaks the back edge. An earlier version pinched the neck and
+             read as a snowman; at this size the silhouette is the whole of it. -->
+        <g id="pgbody">
+          <path d="M26.2 1.8C32 1.8 35.8 6 35.9 11.6L45.3 14.6L35.3 17.9C38.9 22.4 40.8 29.6 40.8 38.6 40.8 51 37.4 60 32.4 62.6L16.4 62.6C11.2 60 7.6 51 7.6 38.6 7.6 29.6 9.6 22.3 13.3 17.9 13.9 7.9 19 1.8 26.2 1.8Z"/>
+          <path d="M11.5 25.5C8.2 29.5 6.4 36.5 6.6 43.5c.1 3.2 2.3 3.6 3.2.8 1.4-4.4 3-11.4 3.6-15.8.3-2.6-.6-4.6-1.9-3z"/>
+        </g>
+        <!-- Two foot positions, alternated down the line: one mid-stride with
+             the front foot reaching ahead, one with the feet together. A single
+             pose repeated five times reads as five birds standing still, and
+             the point of the frieze is that they are walking. -->
+        <g id="pgA">
+          <use href="#pgbody"/>
+          <path d="M17.5 62.6l-8 2.2c-1.7.5-1.4 2.9.4 3l9 .4c1.4.1 2.4-1.3 2-2.7l-.6-2.1c-.3-1-1.3-1.5-2.8-.8z"/>
+          <path d="M30.5 62.6l11 2.4c1.8.4 1.6 3-.3 3.1l-11.6.6c-1.5.1-2.6-1.3-2.2-2.8l.6-2.3c.3-1.1 1.4-1.6 2.5-1z"/>
+        </g>
+        <g id="pgB">
+          <use href="#pgbody"/>
+          <path d="M21.5 62.6l-6 2.2c-1.7.6-1.4 3 .4 3.1l7.6.4c1.5.1 2.5-1.3 2.1-2.8l-.6-2.1c-.3-1-1.3-1.5-3.5-.8z"/>
+          <path d="M28 63l7 2.3c1.7.6 1.4 3-.4 3.1l-8 .3c-1.5.1-2.5-1.3-2.1-2.8l.6-2.1c.3-1 1.3-1.5 2.9-.8z"/>
+        </g>
+        <g id="tr"><path d="M0 0l3.6 4.6H-3.6z"/></g>
+      </defs>
+      <g class="pengwalk__tracks">
+        <use href="#tr" x="110" y="104"/>
+        <use href="#tr" x="158" y="94"/>
+        <use href="#tr" x="208" y="104"/>
+        <use href="#tr" x="260" y="94"/>
+        <use href="#tr" x="314" y="104"/>
+        <use href="#tr" x="370" y="94"/>
+        <use href="#tr" x="428" y="104"/>
+        <use href="#tr" x="490" y="94"/>
+        <use href="#tr" x="554" y="104"/>
+        <use href="#tr" x="620" y="94"/>
+        <use href="#tr" x="690" y="104"/>
+        <use href="#tr" x="762" y="94"/>
+      </g>
+      <g class="pengwalk__birds">
+        <use href="#pgA" transform="translate(800 41.4) scale(0.92)"/>
+        <use href="#pgB" transform="translate(878 65.9) scale(0.56)"/>
+        <use href="#pgB" transform="translate(944 38.7) scale(0.96)"/>
+        <use href="#pgA" transform="translate(1030 40.8) scale(0.93)"/>
+        <use href="#pgB" transform="translate(1114 36.0) scale(1)"/>
+      </g>
+    </svg>
   </div>
 </section>
 

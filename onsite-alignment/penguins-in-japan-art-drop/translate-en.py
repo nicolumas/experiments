@@ -111,8 +111,8 @@ T = {
 
     # --- the work --------------------------------------------------------
     'Limitierte Edition': 'Limited edition',
-    'Mit Penguins in Japan lässt Robert Jahns Wirklichkeit und Fantasie verschmelzen. Vor der Kulisse des Fuji zieht eine Pinguinfamilie durch ein verschneites japanisches Dorf. Warmes Fensterlicht, zartrosa Abendhimmel und Spuren im Schnee lassen die surreale Szene verblüffend natürlich wirken.':
-        'In Penguins in Japan, Robert Jahns lets reality and imagination merge. Against the backdrop of Mount Fuji, a family of penguins walks through a snow-covered Japanese village. Warm light in the windows, a pale pink evening sky and tracks in the snow make the surreal scene look startlingly real.',
+    'Vor der Kulisse des Fuji zieht eine Pinguinfamilie durch ein verschneites japanisches Dorf. Robert Jahns lässt darin Wirklichkeit und Fantasie verschmelzen.':
+        'Against the backdrop of Mount Fuji, a family of penguins walks through a snow-covered Japanese village. In it, Robert Jahns lets reality and imagination merge.',
     '>WERK<': '>WORK<',
     '>EDITION<': '>EDITION<',
     '>FORMAT<': '>FORMAT<',
@@ -204,6 +204,7 @@ T = {
     # --- assure (the trust row under the buy box) -------------------------
     'Streng limitiert': 'Strictly limited',
     '400 Exemplare, handsigniert': '400 pieces, hand-signed',
+    '400 Exemplare, handsigniert, mit Zertifikat': '400 pieces, hand-signed, with a certificate',
     'Versichert versandt': 'Shipped insured',
     'sicher verpackt für den Transport': 'securely packed for transport',
     '60 Tage Rückgaberecht': '60-day right of return',
