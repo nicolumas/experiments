@@ -13,7 +13,7 @@
   if (!B || !R) return;
   const RATIO = 0.6;          // of the wall width
   const MAX_HEIGHT_CM = 140;  // above a sofa or sideboard, under a 250 cm ceiling
-  const WALL_HEIGHT_CM = 250;
+  const WALL_HEIGHT_CM = 160;   // the band of wall drawn, 70 to 230 cm
 
   function sizes() {
     const seen = new Map();
@@ -53,13 +53,16 @@
     const el = B.el(`
       <div class="rl-sh" role="region" aria-label="Hilfe bei der Größe">
         <form class="rl-sh-ask" novalidate>
-          <label class="rl-sh-q" for="rl-sh-wall">Wie breit ist die Wand, an die es soll?</label>
+          <p class="rl-sh-q" id="rl-sh-q">Wie breit ist die Wand, an die es soll?</p>
+          <p class="rl-sh-sub">Wir wählen die Größe, die dort am besten wirkt.</p>
           <div class="rl-sh-row">
-            <input id="rl-sh-wall" class="rl-sh-input" type="number" inputmode="numeric" min="60" max="1200" placeholder="240" aria-describedby="rl-sh-unit">
-            <span id="rl-sh-unit" class="rl-sh-unit">cm</span>
-            <button type="submit" class="rl-sh-go">Größe vorschlagen</button>
+            <div class="rl-sh-field">
+              <label class="rl-sh-label" for="rl-sh-wall">Wandbreite</label>
+              <div class="rl-sh-input-wrap"><input id="rl-sh-wall" class="rl-sh-input" type="number" inputmode="numeric" min="60" max="1200" placeholder="240" aria-describedby="rl-sh-q"><i class="rl-sh-unit">cm</i></div>
+            </div>
+            <button type="submit" class="btn btn-secondary rl-sh-go">Vorschlagen</button>
           </div>
-          <button type="button" class="rl-sh-no">Nein danke</button>
+          <button type="button" class="rl-action rl-sh-no">Nein danke</button>
         </form>
         <div class="rl-sh-answer" hidden aria-live="polite"></div>
       </div>`);
@@ -88,16 +91,20 @@
 
   function show(answer, form, wallCm, pick) {
     const wCm = pick.w / 10, hCm = pick.h / 10;
-    const share = Math.round((wCm / wallCm) * 100);
     const price = document.querySelector('.pdp-price-container .price')?.textContent.trim() || pick.price;
+    const c = B.currentConfig() || {};
+    const img = B.asset(c.framed || c.image || c.thumb || '');
+    // a 160 cm band of the wall (70 to 230 cm), the work centred at 150 cm eye height, all at one scale
+    const band = Math.max(WALL_HEIGHT_CM, hCm + 20);
+    const top = Math.max(0, ((230 - 150) - hCm / 2) / band * 100);
     answer.innerHTML = `
-      <p class="rl-sh-result">Für eine ${wallCm} cm breite Wand: <b>${B.cm(pick.w)} × ${B.cm(pick.h)} cm</b></p>
-      <div class="rl-sh-wall" style="aspect-ratio:${wallCm} / ${WALL_HEIGHT_CM * 0.62}" data-standin="proportional drawing; eye height assumed at 150 cm">
-        <span class="rl-sh-work" style="width:${(wCm / wallCm) * 100}%;aspect-ratio:${wCm} / ${hCm}"></span>
-        <span class="rl-sh-dim">${wallCm} cm</span>
-      </div>
-      <p class="rl-sh-note">Etwa ${share}% der Wandbreite. Ausgewählt: ${B.cm(pick.w)} × ${B.cm(pick.h)} cm${price ? ' · ' + B.esc(price) : ''}</p>
-      <button type="button" class="rl-sh-again">Andere Wandbreite</button>`;
+      <p class="rl-sh-q">Für ${wallCm} cm Wand: ${B.cm(pick.w)} × ${B.cm(pick.h)} cm</p>
+      <figure class="rl-sh-wall" style="aspect-ratio:${wallCm} / ${band}" data-standin="proportional drawing of a wall band 70 to 230 cm; eye height 150 cm">
+        <img class="rl-sh-work" src="${B.esc(img)}" alt="" style="width:${(wCm / wallCm) * 100}%;height:${(hCm / band) * 100}%;top:${top}%">
+        <figcaption class="rl-sh-dim"><i></i><span>${wallCm} cm</span><i></i></figcaption>
+      </figure>
+      <p class="rl-sh-note">Ausgewählt: ${B.cm(pick.w)} × ${B.cm(pick.h)} cm${price ? ' · ' + B.esc(price) : ''}. In der Größenwahl markiert.</p>
+      <button type="button" class="rl-action rl-sh-again">Andere Wandbreite</button>`;
     form.hidden = true;
     answer.hidden = false;
     answer.querySelector('.rl-sh-again').addEventListener('click', () => { answer.hidden = true; form.hidden = false; form.querySelector('input').focus(); });

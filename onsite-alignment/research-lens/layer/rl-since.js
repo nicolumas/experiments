@@ -37,10 +37,10 @@
           <a class="rl-since-link" href="${href}">
             <span class="rl-since-thumbs">${NEW.slice(0, 3).map(w => `<img src="${src(w.img, 'search')}" alt="">`).join('')}</span>
             <span class="rl-since-text">
-              <span class="rl-since-label">Seit deinem letzten Besuch</span>
+              <span class="rl-card-artist">Seit deinem letzten Besuch</span>
               <span class="rl-since-title">${NEW.length} neue Werke von ${ARTIST.name}</span>
             </span>
-            <span class="rl-since-go">Ansehen ${R.icon.arrow}</span>
+            <span class="rl-action rl-since-go">Ansehen</span>
           </a>
           <button type="button" class="rl-since-x" aria-label="Ausblenden">${R.icon.close}</button>
         </div>
@@ -57,16 +57,15 @@
     const anchor = grid || document.querySelector('main');
     if (!anchor) return;
     const strip = B.el(`
-      <section class="rl-since-strip" aria-label="Neu für dich">
-        <p class="rl-since-label">Neu seit deinem letzten Besuch</p>
-        <div class="rl-since-grid">${NEW.map(w => `
-          <article class="rl-wl-card">
-            <a class="rl-wl-art" href="${w.url}"><img src="${src(w.img, 'desktop')}" alt="${B.esc(w.title)} von ${ARTIST.name}" loading="lazy"></a>
-            <div class="rl-wl-info">
-              <span class="rl-since-tag">Neu für dich</span>
-              <a class="rl-wl-title" href="${w.url}">${B.esc(w.title)}</a>
-              <span class="rl-wl-meta">${from(w.price)}</span>
-            </div>
+      <section class="rl-since-strip" aria-labelledby="rl-since-h">
+        <h2 class="rl-since-h" id="rl-since-h">Neu seit deinem letzten Besuch</h2>
+        <div class="rl-since-grid">${NEW.map((w, i) => `
+          <article class="rl-card" style="--i:${i}">
+            <a class="rl-card-art" href="${w.url}" tabindex="-1"><img src="${src(w.img, 'desktop')}" alt="${B.esc(w.title)} von ${ARTIST.name}" loading="lazy"></a>
+            <p class="rl-since-tag">Neu für dich</p>
+            <a class="rl-card-title" href="${w.url}">${B.esc(w.title)}</a>
+            <p class="rl-card-artist">${ARTIST.name}</p>
+            <p class="rl-card-price">${from(w.price)}</p>
           </article>`).join('')}</div>
       </section>`);
     anchor.parentElement.insertBefore(strip, anchor);

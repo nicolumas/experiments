@@ -46,7 +46,7 @@
     main.innerHTML = `
       <div class="rl-co" data-standin="simplified checkout step drawn with production styles">
         <div class="rl-co-main">
-          <p class="rl-co-steps"><b>Adresse</b> · Zahlung · Prüfen</p>
+          <ol class="rl-co-steps"><li aria-current="step">Adresse</li><li>Zahlung</li><li>Prüfen</li></ol>
           <h2 class="rl-co-h">Lieferadresse</h2>
           <form class="rl-co-form" novalidate>
             ${field('rl-email', 'E-Mail', email() || 'anna.berger@example.de', 'email', 'email')}
@@ -54,7 +54,7 @@
             ${field('rl-street', 'Straße und Hausnummer', 'Lindenallee 12', 'text', 'street-address')}
             <div class="rl-co-row">${field('rl-zip', 'PLZ', '10115', 'text', 'postal-code')}${field('rl-city', 'Ort', 'Berlin', 'text', 'address-level2')}</div>
             ${field('rl-country', 'Land', 'Deutschland', 'text', 'country-name')}
-            <button class="btn rl-co-next" type="submit">Weiter zur Zahlung</button>
+            <button class="btn btn-primary rl-co-next" type="submit">Weiter zur Zahlung</button>
           </form>
         </div>
         ${summary(work())}
@@ -67,13 +67,13 @@
     main.innerHTML = `
       <div class="rl-co" data-standin="simplified checkout step drawn with production styles">
         <div class="rl-co-main">
-          <p class="rl-co-steps">Adresse · <b>Zahlung</b> · Prüfen</p>
+          <ol class="rl-co-steps"><li class="is-done">Adresse</li><li aria-current="step">Zahlung</li><li>Prüfen</li></ol>
           <h2 class="rl-co-h">Zahlungsart</h2>
           <form class="rl-co-form" novalidate>
             <fieldset class="rl-co-methods"><legend class="sr-only">Zahlungsart</legend>
-              ${methods.map((m, i) => `<label class="rl-co-method"><input type="radio" name="rl-method" value="${m}" ${m === method() || (!B.session.get('rl-method') && i === 0) ? 'checked' : ''}><span>${m}</span></label>`).join('')}
+              ${methods.map((m, i) => `<label class="rl-co-method"><input type="radio" name="rl-method" value="${m}" ${m === method() || (!B.session.get('rl-method') && i === 0) ? 'checked' : ''}><strong class="rl-co-m-name">${m}</strong><small>${m === 'Klarna' ? 'Rechnung oder Raten' : m === 'Kreditkarte' ? 'Visa, Mastercard, American Express' : 'Mit deinem PayPal-Konto'}</small></label>`).join('')}
             </fieldset>
-            <button class="btn rl-co-next" type="submit">Kaufen</button>
+            <button class="btn btn-primary rl-co-next" type="submit">Kaufen</button>
           </form>
         </div>
         ${summary(work())}

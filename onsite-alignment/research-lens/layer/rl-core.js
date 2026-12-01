@@ -38,5 +38,8 @@
     close: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.4"/></svg>',
   };
 
+  // overview previews: ?rl-scroll=<px> scrolls the page once it has settled
+  if (qs.has('rl-scroll')) B.ready(() => setTimeout(() => window.scrollTo(0, +qs.get('rl-scroll') || 0), 2200));
+
   window.RL = { go, page, isPdp, isWishlist, isCheckout, icon, qs, WISHLIST, CHECKOUT };
 })();
