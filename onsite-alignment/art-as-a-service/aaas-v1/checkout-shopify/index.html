@@ -105,6 +105,39 @@
   .tpWord .pin{width:16px;height:16px;background:var(--tpGreen);border-radius:2px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
   .tpWord .pin svg{width:12px;height:12px;fill:#fff;}
 
+  /* ---------- Art as a Service ---------- */
+  .aaasChoice{border:1px solid var(--border,#e2d8cc);padding:16px;display:flex;flex-direction:column;gap:10px;}
+  .aaasChoiceLabel{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-tertiary,#75726c);}
+  .aaasSwitch{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;}
+  .aaasTrack{flex:none;width:44px;height:24px;border-radius:999px;background:#c7c3be;position:relative;transition:background .2s;}
+  .aaasKnob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;}
+  .aaasSwitch[aria-checked="true"] .aaasTrack{background:#1c1a18;}
+  .aaasSwitch[aria-checked="true"] .aaasKnob{transform:translateX(20px);}
+  .aaasSwitchTxt{font-size:15px;line-height:1.4;}
+  .aaasScope{margin:0;font-size:13px;line-height:1.5;color:var(--text-tertiary,#75726c);}
+  .aaasInfoLink{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:.25em;}
+
+  /* the explainer: two text sizes, as on the PDP */
+  .aaasDialog{border:2px solid #e2d8cc;padding:0;margin:auto;width:min(480px,calc(100vw - 32px));max-height:90vh;background:#fff;color:#1c1a18;}
+  .aaasDialog::backdrop{background:rgba(0,0,0,.3);}
+  .aaasDialogInner{display:flex;flex-direction:column;max-height:90vh;}
+  .aaasDialogHead{display:flex;align-items:baseline;justify-content:space-between;padding:20px 24px 12px;}
+  .aaasEyebrow{margin:0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#75726c;}
+  .aaasDialogClose{background:none;border:0;font-size:22px;line-height:1;cursor:pointer;color:#1c1a18;}
+  .aaasDialogBody{flex:1;min-height:0;overflow-y:auto;padding:0 24px 24px;font-size:17px;line-height:1.4;}
+  .aaasDialogBody h2{margin:0 0 16px;font-family:'Utile Display',Georgia,serif;font-size:24px;font-weight:400;line-height:1.15;text-align:left;}
+  .aaasLede{margin:0 0 16px;}
+  .aaasFigure{display:flex;align-items:baseline;gap:8px;margin:16px 0 8px;}
+  .aaasFigure b{font-family:'Utile Display',Georgia,serif;font-size:32px;font-weight:400;line-height:1;}
+  .aaasFigure span{color:#5a5752;}
+  .aaasFigureNote{margin:0 0 16px;color:#5a5752;}
+  .aaasDecide{margin:0 0 12px;padding-top:16px;border-top:1px solid #e2d8cc;}
+  .aaasChoices{display:grid;grid-template-columns:max-content 1fr;column-gap:8px;row-gap:8px;margin:0 0 16px;}
+  .aaasChoices dt{font-weight:700;}
+  .aaasChoices dt::after{content:":";}
+  .aaasChoices dd{margin:0;}
+  .aaasTerms{margin:0;padding-top:16px;border-top:1px solid #e2d8cc;color:#5a5752;}
+
   /* ---------- Express checkout ---------- */
   .aaasExpressOff .expressBtns{opacity:.6;filter:grayscale(1);}
 
@@ -765,6 +798,35 @@ function payment(){
 }
 /* The mandate, worded as in aaas.js: the recurring authorisation stated where
  * the payment method is chosen, not buried in terms. */
+/* The same explainer the PDP and the shop checkout open, in the same five
+ * beats and the same words: what it is, what it costs, what the payments buy
+ * back, what you decide at the end, and the terms as plain small print. */
+function aaasInfoDialog(){
+  const c = calc();
+  const owned = Math.ceil(c.q.gross / (TERMS.credit * c.q.monthly));
+  return `<dialog class="aaasDialog" id="aaasInfo">
+    <div class="aaasDialogInner">
+      <div class="aaasDialogHead">
+        <p class="aaasEyebrow">Art as a Service</p>
+        <button type="button" class="aaasDialogClose" data-act="aaasInfoClose" aria-label="Schließen">&times;</button>
+      </div>
+      <div class="aaasDialogBody">
+        <h2>Erst erleben, dann entscheiden.</h2>
+        <p class="aaasLede">Deine Edition hängt vom ersten Tag an bei dir: handsigniert, fertig zum Aufhängen. Du zahlst monatlich, ohne Kaufpreis vorab.</p>
+        <div class="aaasFigure"><b>${fmt(c.q.monthly)}</b><span>/ Monat</span></div>
+        <p class="aaasFigureNote">Erste Zahlung bei Bestellung. ${Math.round(TERMS.credit*100)} % jeder Zahlung werden auf den Kaufpreis angerechnet.</p>
+        <p class="aaasDecide">Nach ${TERMS.months} Monaten entscheidest du:</p>
+        <dl class="aaasChoices">
+          <dt>Behalten</dt><dd>Deine Zahlungen fließen in den Kaufpreis ein.</dd>
+          <dt>Tauschen</dt><dd>Wähle eine andere Edition.</dd>
+          <dt>Zurückgeben</dt><dd>Du schickst das Werk zurück.</dd>
+        </dl>
+        <p class="aaasTerms">Mindestlaufzeit ${TERMS.months} Monate, danach ohne festes Enddatum. Übernehmen kannst du jederzeit, ab Monat ${owned} ohne weitere Zahlung. Zahlung per SEPA-Lastschrift oder Kreditkarte.</p>
+      </div>
+    </div>
+  </dialog>`;
+}
+
 function aaasMandate(){
   const c = calc();
   const card = state.paymentMethod === 'kreditkarte';
@@ -844,8 +906,26 @@ function product(){
     </div>
   </div>`;
 }
-function discount(){
+/* The decision belongs in the summary next to the money it changes, not only in
+ * the prototype's dev bar. Same wording and scope line as the shop checkout:
+ * one mode for the whole order, and the explainer a click away. */
+function aaasChoice(){
   if(state.itemRemoved) return '';
+  const c = calc();
+  return `<div class="aaasChoice">
+    <div class="aaasChoiceLabel">Kauf oder Art as a Service</div>
+    <button type="button" class="aaasSwitch" role="switch" aria-checked="${state.aaas}" data-act="toggleAaas">
+      <span class="aaasTrack"><span class="aaasKnob"></span></span>
+      <span class="aaasSwitchTxt">Art as a Service · <b>${fmt(c.q.monthly)}</b> im Monat, ${TERMS.months} Monate</span>
+    </button>
+    <p class="aaasScope">Art as a Service gilt ${state.qty>1?'für deine ganze Bestellung':'immer für die ganze Bestellung, nicht für einzelne Werke'}.
+      <button type="button" class="aaasInfoLink" data-act="aaasInfo">So funktioniert Art as a Service</button></p>
+  </div>`;
+}
+
+function discount(){
+  // a voucher cannot apply to a rental contract
+  if(state.itemRemoved || state.aaas) return '';
   let html = '<div style="display:flex;flex-direction:column;gap:10px;max-width:400px">';
   if(state.discountApplied){
     html += `<div class="discountChip">
@@ -875,8 +955,8 @@ function totals(){
     if(state.saleDemo){
       rows += `<div class="totRow was"><span>Monatlich (regulär)</span><span>${fmt(c.q.listMonthly)}</span></div>`;
     }
-    rows += `<div class="totRow"><span>Monatlich</span><span>${fmt(c.q.monthly)}</span></div>`;
-    rows += `<div class="totRow"><span class="lft">Bereitstellungsentgelt <span class="subtle">einmalig</span></span><span>${fmt(c.q.provisioning)}</span></div>`;
+    rows += `<div class="totRow"><span class="lft">Monatlich <span class="subtle">Mindestlaufzeit ${TERMS.months} Monate</span></span><span>${fmt(c.q.monthly)}</span></div>`;
+    rows += `<div class="totRow"><span class="lft">Bereitstellungsentgelt <span class="subtle">einmalig, entspricht einem Monatsbetrag</span></span><span>${fmt(c.q.provisioning)}</span></div>`;
     rows += `<div class="totRow"><span class="lft">Versand <span class="subtle">einmalig</span></span><span>${fmt(c.q.shipping)}</span></div>`;
     const rentTax = c.vatValid ? 'zzgl. 0% USt · Reverse-Charge-Verfahren' : `inkl. MwSt ${fmt(c.tax)}`;
     return `<div class="totals">
@@ -885,7 +965,7 @@ function totals(){
         <span class="gl">Heute fällig</span>
         <span class="gr"><div><span class="amt">${fmt(c.q.dueToday)}</span></div><div class="tax grandTaxNote">${rentTax}</div></span>
       </div>
-      <div class="totRow"><span class="subtle">Danach ${fmt(c.q.monthly)} im Monat, Mindestlaufzeit ${TERMS.months} Monate.</span></div>
+      <div class="totRow"><span>Ab Monat 2 monatlich</span><span>${fmt(c.q.monthly)}</span></div>
     </div>`;
   }
   if(state.saleDemo){
@@ -953,7 +1033,7 @@ function orderExpandedMobile(){
   return `<div class="mcol" style="padding-top:0">
     <div class="mExpanded">
       <button class="obarTop" data-act="toggleMobileOrder"><span class="l">Bestellübersicht ${I.caretUp}</span></button>
-      ${product()}${discount()}${totals()}
+      ${product()}${aaasChoice()}${discount()}${totals()}
     </div>
   </div>`;
 }
@@ -972,9 +1052,9 @@ function renderDesktopV1(){
       ${footer()}
     </div>
     <div class="col-right">
-      ${product()}${discount()}${totals()}${badges()}${fragen()}
+      ${product()}${aaasChoice()}${discount()}${totals()}${badges()}${fragen()}
     </div>
-  </div>`;
+  </div>${aaasInfoDialog()}`;
 }
 function renderMobileV1(){
   return `<div class="mwrap">
@@ -992,7 +1072,7 @@ function renderMobileV1(){
       ${fragen()}
       ${footer()}
     </div>
-  </div>`;
+  </div>${aaasInfoDialog()}`;
 }
 const views={
   dv1:{fn:renderDesktopV1,mobile:false},
@@ -1027,6 +1107,16 @@ document.addEventListener('click', (e)=>{
       t.classList.toggle('active', state.saleDemo);
       rerender();
       break;
+    case 'aaasInfo': {
+      const d = document.getElementById('aaasInfo');
+      if(d && d.showModal) d.showModal();
+      break;
+    }
+    case 'aaasInfoClose': {
+      const d = document.getElementById('aaasInfo');
+      if(d) d.close();
+      break;
+    }
     case 'toStandard':
       // the counterpart of the Shop/Shopify switch on the other checkout; the
       // cart, the mode and the Art Week ride along in sessionStorage
@@ -1038,7 +1128,9 @@ document.addEventListener('click', (e)=>{
       // only SEPA and card can carry the recurring mandate, so a method that
       // cannot is dropped rather than left selected behind the scenes
       if(state.aaas && !/sepa|kreditkarte/.test(state.paymentMethod)) state.paymentMethod = 'sepa';
-      t.classList.toggle('active', state.aaas);
+      // the mode can be flipped from the summary too, so the dev-bar button is
+      // addressed by name rather than assuming it was the thing clicked
+      document.querySelector('[data-act="toggleAaas"].demo').classList.toggle('active', state.aaas);
       rerender();
       break;
     case 'resetState':
