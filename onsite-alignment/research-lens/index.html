@@ -12,323 +12,299 @@
   :root { --ink: #1c1a18; --muted: #5a5752; --ivory: #f7f1e9; --bone: #e4dccf; --sunken: #f4ede2; --hair: #eae2d8; --display: lumas-utile-display, utile-display-fallback, arial, sans-serif; --body: archivo, arial, sans-serif; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.55 var(--body); }
-  .wrap { padding: 48px clamp(16px, 5vw, 96px) 96px; display: grid; gap: 72px; max-width: 1560px; margin: 0 auto; }
-  header.top { display: grid; gap: 12px; max-width: 78ch; }
-  .eyebrow { font: 600 12px/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .wrap { padding: 48px clamp(16px, 5vw, 96px) 96px; display: grid; gap: 64px; max-width: 1480px; margin: 0 auto; }
+  .eyebrow { font: 600 12px/1.3 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0; }
   h1 { font: 400 52px/1.05 var(--display); margin: 0; text-align: left; }
-  h2 { font: 400 34px/1.1 var(--display); margin: 0; text-align: left; }
+  h2 { font: 400 36px/1.1 var(--display); margin: 0; text-align: left; }
   p { margin: 0; max-width: 68ch; }
+  a { color: var(--ink); text-underline-offset: 3px; }
+
+  header.top { display: grid; gap: 14px; max-width: 80ch; }
   .lede { font-size: 18px; }
-  .muted { color: var(--muted); font-size: 14px; }
+  .howto { display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 14px; color: var(--muted); }
+  .howto span { display: inline-flex; align-items: center; gap: 8px; }
+  .tag { display: inline-grid; place-items: center; min-width: 54px; padding: 3px 8px; font: 600 11px/1.2 var(--body); font-style: normal; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--ink); color: var(--ink); background: #fff; }
+  .tag.new { background: var(--ink); color: #fff; }
 
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-  .stat b { display: block; font: 400 42px/1 var(--display); margin-bottom: 8px; }
-  .stat span { font-size: 14px; color: var(--muted); }
+  .summary { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .summary th { text-align: left; font: 600 11px/1.3 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 16px 10px 0; border-bottom: 1px solid var(--ink); }
+  .summary td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  .summary td:first-child { width: 36px; font-weight: 600; }
+  .summary td.t a { font: 400 20px/1.25 var(--display); text-decoration: none; }
+  .summary td.t a:hover { text-decoration: underline; }
+  .summary .kind { white-space: nowrap; color: var(--muted); font-size: 13px; }
+  .verdict { display: inline-block; font: 600 11px/1.3 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; background: var(--ivory); white-space: nowrap; }
 
-  .index { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .index a { display: grid; gap: 6px; padding: 16px; background: var(--ivory); color: var(--ink); text-decoration: none; transition: background .22s; }
-  .index a:hover { background: var(--bone); }
-  .index b { font: 400 21px/1.2 var(--display); }
-  .index span { font-size: 13px; color: var(--muted); }
+  .idea { display: grid; gap: 28px; padding-top: 48px; border-top: 1px solid var(--bone); scroll-margin-top: 16px; }
+  .idea-head { display: grid; gap: 10px; }
+  .pcm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; background: var(--ivory); }
+  .pcm div { padding: 18px 20px 20px; }
+  .pcm div + div { border-left: 1px solid #fff; }
+  .pcm dt { font: 600 11px/1.3 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .pcm dd { margin: 0; font-size: 15px; line-height: 1.5; }
+  .bp { font-size: 14px; line-height: 1.5; color: var(--ink); border-left: 2px solid var(--ink); padding: 2px 0 2px 14px; max-width: 110ch; }
+  .bp b { font-weight: 600; }
+  .bp a { color: var(--muted); }
 
-  .idea { display: grid; gap: 28px; padding-top: 44px; border-top: 1px solid var(--bone); scroll-margin-top: 16px; }
-  .idea-head { display: grid; gap: 12px; }
-  .kind { justify-self: start; font: 600 11px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; padding: 7px 10px; border: 1px solid currentColor; }
-  .try { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; }
-  .try a { color: var(--ink); text-underline-offset: 3px; }
+  .ba { display: flex; flex-wrap: wrap; gap: 28px 40px; align-items: flex-start; }
+  .shot { display: grid; gap: 10px; width: 300px; }
+  .shot.wide { width: 640px; }
+  .shot-label { display: flex; align-items: center; gap: 10px; font: 600 12px/1.2 var(--body); letter-spacing: .06em; text-transform: uppercase; }
+  .phone { width: 300px; height: 650px; border: 8px solid var(--ink); border-radius: 34px; overflow: hidden; background: #fff; }
+  .phone iframe { width: 390px; height: 844px; border: 0; transform: scale(.7282); transform-origin: 0 0; }
+  .browser { width: 640px; height: 424px; border: 1px solid var(--bone); border-top: 24px solid var(--hair); border-radius: 6px; overflow: hidden; background: #fff; }
+  .browser iframe { width: 1440px; height: 900px; border: 0; transform: scale(var(--s, .4444)); transform-origin: 0 0; }
+  .cap { font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .cap a { color: var(--ink); }
 
-  .shots { display: flex; gap: 28px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x mandatory; align-items: flex-start; }
-  .shot { display: grid; gap: 10px; flex: none; width: 268px; scroll-snap-align: start; }
-  .shot.wide { width: 620px; }
-  .shot-label { display: flex; align-items: baseline; gap: 10px; font: 600 12px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; }
-  .shot-label .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; letter-spacing: 0; flex: none; }
-  .shot.today .shot-label .n { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
-  .phone { width: 268px; height: 580px; border: 8px solid var(--ink); border-radius: 32px; overflow: hidden; position: relative; background: #fff; }
-  .phone iframe { width: 390px; height: 844px; border: 0; transform: scale(.6462); transform-origin: 0 0; }
-  .browser { width: 620px; height: 412px; border: 1px solid var(--bone); border-top: 26px solid var(--hair); border-radius: 6px; overflow: hidden; background: #fff; }
-  .browser iframe { width: 1440px; height: 900px; border: 0; transform: scale(.4306); transform-origin: 0 0; }
-  .shot-cap { font-size: 13px; line-height: 1.45; color: var(--muted); }
-  .shot-cap a { color: var(--ink); }
-
-  .detail { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; }
-  .changes { margin: 0; padding: 0; list-style: none; counter-reset: c; display: grid; gap: 12px; }
-  .changes li { counter-increment: c; display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-size: 15px; }
-  .changes li::before { content: counter(c); display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--ivory); font: 600 11px/1 var(--body); }
-  .side { display: grid; gap: 14px; align-content: start; }
-  .evidence { background: var(--ivory); padding: 14px 16px; font-size: 14px; }
-  .evidence b, .risk b { font-weight: 600; }
-  .risk { font-size: 14px; border-left: 2px solid var(--bone); padding-left: 14px; }
-  .measure { font-size: 13px; color: var(--muted); }
+  details.more { border-top: 1px solid var(--hair); padding-top: 14px; }
+  details.more summary { cursor: pointer; font: 600 13px/1.3 var(--body); letter-spacing: .06em; text-transform: uppercase; list-style: none; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::before { content: "+"; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--ink); font-size: 14px; }
+  details.more[open] summary::before { content: "–"; }
+  details.more .ba { margin-top: 20px; }
+  .notes { font-size: 13px; color: var(--muted); max-width: 110ch; }
   footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; border-top: 1px solid var(--bone); padding-top: 24px; }
-  @media (max-width: 900px) { .detail { grid-template-columns: 1fr; } h1 { font-size: 38px; } .stats, .index { grid-template-columns: 1fr 1fr; } .shot.wide { width: 340px; } .browser { width: 340px; height: 226px; } .browser iframe { transform: scale(.2361); } }
+  @media (max-width: 900px) {
+    h1 { font-size: 38px; } h2 { font-size: 30px; }
+    .pcm { grid-template-columns: 1fr; } .pcm div + div { border-left: 0; border-top: 1px solid #fff; }
+    .summary th:nth-child(3), .summary td:nth-child(3), .summary th:nth-child(4), .summary td:nth-child(4) { display: none; }
+    .shot.wide { width: 100%; } .browser { width: 100%; height: auto; aspect-ratio: 1440 / 900; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <p class="eyebrow">UX research reading list × lumas.de · 1 December 2026</p>
-    <h1>Eight ideas, one research lens each</h1>
-    <p class="lede">Each idea runs as a working prototype: six on today’s lumas.de pages (captured 1 Dec 2026, production’s fonts, buttons and prices), one research kit and one internal tool. For every idea, frame 1 is today’s shop and the others show the change. Every page opens full size; nothing reaches the real shop.</p>
+    <p class="eyebrow">lumas.de · 1 December 2026</p>
+    <h1>Eight ideas from the UX reading list</h1>
+    <p class="lede">Each idea pairs one research source with one gap we measured on lumas.de. Six run as working prototypes on today’s shop pages, one is a research kit and one is an internal tool.</p>
+    <div class="howto">
+      <span><i class="tag">Today</i> lumas.de as it is now</span>
+      <span><i class="tag new">New</i> the same page with the idea</span>
+      <span>Every frame is the real page and scrolls; “Open” shows it full size</span>
+    </div>
   </header>
 
-  <section class="stats" aria-label="Where the gap is">
-    <div class="stat"><b>72% · 49%</b><span>Phone share of sessions · of revenue. € 1.75 per phone session against € 4.92 on desktop (DE, 1 Sep to 30 Nov 2026, GA4 gross)</span></div>
-    <div class="stat"><b>0.50×</b><span>Phone add to cart per artwork viewer against desktop: 2.98% vs 5.96%. This is where the gap opens</span></div>
-    <div class="stat"><b>0.92×</b><span>Checkout to purchase, phone against desktop: 35% vs 38%. Checkout is not the main gap</span></div>
-    <div class="stat"><b>4.1k · 5.1k</b><span>Phone visitors who saved a work · who added one to the cart. Desktop: 1.2k · 3.6k. Phones shortlist</span></div>
-  </section>
-
-  <nav class="index" aria-label="Ideas">
-    <a href="#i1"><b>1 · Phone buy box</b><span>Add to cart from the first screen</span></a>
-    <a href="#i2"><b>2 · Shortlist to decision</b><span>Pick one from the wish list</span></a>
-    <a href="#i3"><b>3 · Payment return</b><span>Say "paid" after a redirect</span></a>
-    <a href="#i4"><b>4 · Help when stuck</b><span>One wall question after size changes</span></a>
-    <a href="#i5"><b>5 · Since your last visit</b><span>New works from their artists</span></a>
-    <a href="#i6"><b>6 · Wall probes</b><span>Research kit for buyers and savers</span></a>
-    <a href="#i7"><b>7 · Verified digest</b><span>A replay digest that checks itself</span></a>
-    <a href="#i8"><b>8 · Clear art screen</b><span>No offer bar on art and checkout</span></a>
-  </nav>
+  <table class="summary">
+    <thead><tr><th>#</th><th>Idea</th><th>What it fixes</th><th>Type</th><th>Best practice</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="t"><a href="#i1">Add to cart from the first screen</a></td><td>On phones the price and the button sit below the first screen</td><td class="kind">A/B test</td><td><span class="verdict" data-bp-v="1">With conditions</span></td></tr>
+      <tr><td>2</td><td class="t"><a href="#i2">Pick one from the wish list</a></td><td>Phone visitors save works, then face a list they cannot narrow</td><td class="kind">A/B test</td><td><span class="verdict" data-bp-v="2">Contested</span></td></tr>
+      <tr><td>3</td><td class="t"><a href="#i3">A payment return that says “paid”</a></td><td>About 4% of buyers come back from PayPal or Klarna to an empty cart</td><td class="kind">Fix</td><td><span class="verdict" data-bp-v="3">Supported</span></td></tr>
+      <tr><td>4</td><td class="t"><a href="#i4">Size help when someone is stuck</a></td><td>Visitors switch sizes again and again with nothing to help them choose</td><td class="kind">A/B test</td><td><span class="verdict" data-bp-v="4">With conditions</span></td></tr>
+      <tr><td>5</td><td class="t"><a href="#i5">New since your last visit</a></td><td>Returning visitors rarely find their way back to artists they liked</td><td class="kind">A/B test</td><td><span class="verdict" data-bp-v="5">With conditions</span></td></tr>
+      <tr><td>6</td><td class="t"><a href="#i6">Wall probes</a></td><td>We cannot see who decides and what nearly stops a purchase</td><td class="kind">Research</td><td><span class="verdict" data-bp-v="6">Inspiration only</span></td></tr>
+      <tr><td>7</td><td class="t"><a href="#i7">A replay digest that checks itself</a></td><td>False alarms from session recordings reach Jira unchecked</td><td class="kind">Process</td><td><span class="verdict" data-bp-v="7">With conditions</span></td></tr>
+      <tr><td>8</td><td class="t"><a href="#i8">Keep the art screen clear</a></td><td>A discount bar sits above the art and opens a sign-up inside checkout</td><td class="kind">A/B test</td><td><span class="verdict" data-bp-v="8">Checkout yes · art page mixed</span></td></tr>
+    </tbody>
+  </table>
 
   <!-- 1 -->
   <section class="idea" id="i1">
     <div class="idea-head">
-      <p class="eyebrow">1 · Phone artwork page · Baymard product page</p>
-      <h2>Phone buy box: add to cart from the first screen</h2>
-      <p>On a 390 px phone the first screen ends before the price; add to cart starts about 170 px further down. The page stays exactly as production builds it. A bone bar on the bottom nav carries the price, the size it belongs to and add to cart from the moment the page opens, steps aside while the buy box itself is on screen, and comes back once it scrolls away.</p>
-      <div class="try"><a href="pictures-marta-contreras-simo-nina.html?mm=buybox">Open Nina on a phone</a><a href="pictures-marta-contreras-simo-nina.html?mm=none">Today</a></div>
+      <p class="eyebrow">Idea 1 · Phone artwork page · Baymard, product page</p>
+      <h2>Add to cart from the first screen</h2>
     </div>
-    <div class="shots">
-      <div class="shot today"><div class="shot-label"><span class="n">1</span>Today</div><div class="phone"><iframe loading="lazy" title="Artwork page today" src="pictures-marta-contreras-simo-nina.html?mm=none&mm-ns=a1" data-shop="/pictures/marta_contreras_simo/nina/"></iframe></div><p class="shot-cap">Art, title, demand scale. No price and no way to buy in sight.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">2</span>First screen</div><div class="phone"><iframe loading="lazy" title="Sticky add to cart on the first screen" src="pictures-marta-contreras-simo-nina.html?mm=buybox&mm-ns=a2" data-shop="/pictures/marta_contreras_simo/nina/"></iframe></div><p class="shot-cap">Price, size and add to cart on the bottom nav from the start. The size line jumps to the size chooser.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">3</span>Buy box on screen</div><div class="phone"><iframe loading="lazy" title="Bar steps aside at the buy box" src="pictures-marta-contreras-simo-nina.html?mm=buybox&mm-ns=a3&mm-focus=.pdp-products" data-shop="/pictures/marta_contreras_simo/nina/"></iframe></div><p class="shot-cap">While production’s own price and button are visible, the bar steps aside, so there is never a second button on screen.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">4</span>Further down</div><div class="phone"><iframe loading="lazy" title="Bar back after scrolling" src="pictures-marta-contreras-simo-nina.html?mm=buybox&mm-ns=a4&mm-focus=.trust-elements-holder" data-shop="/pictures/marta_contreras_simo/nina/"></iframe></div><p class="shot-cap">Past the buy box it comes back, with the size the visitor picked.</p></div>
+    <dl class="pcm">
+      <div><dt>Problem</dt><dd>On a phone the first screen ends before the price; add to cart starts about 170 px further down. Phones add to cart at half the desktop rate (2.98% vs 5.96%).</dd></div>
+      <div><dt>Change</dt><dd>A bar on the bottom navigation with price, size and add to cart, from the first screen on. It steps aside while the page’s own buy box is visible.</dd></div>
+      <div><dt>How we’d know</dt><dd>Phone add to cart per artwork viewer, about 6 weeks; then revenue per phone visitor.</dd></div>
+    </dl>
+    <p class="bp" data-bp="1"><b>Best practice: supported, with conditions.</b> Baymard backs a sticky add to cart if it is not a full-width bar and the size is visible, because a preselected size lets people add without choosing. In the one public mobile test the winning sticky button opened the cart drawer; one that only scrolled up did not win. Nobody has published whether to show it before the main button scrolls away, so that is what the test answers. <a href="https://baymard.com/blog/use-buttons-for-size-selection" target="_blank" rel="noopener">Baymard</a> · <a href="https://www.nngroup.com/articles/sticky-headers/" target="_blank" rel="noopener">NN/g</a></p>
+    <div class="ba">
+      <div class="shot"><div class="shot-label"><i class="tag">Today</i></div><div class="phone"><iframe loading="lazy" title="Nina today" src="pictures-marta-contreras-simo-nina.html?mm=none&mm-ns=a1" data-shop="/pictures/marta_contreras_simo/nina/"></iframe></div><p class="cap">No price and no way to buy on the first screen. <a href="pictures-marta-contreras-simo-nina.html?mm=none">Open</a></p></div>
+      <div class="shot"><div class="shot-label"><i class="tag new">New</i></div><div class="phone"><iframe loading="lazy" title="Nina with the sticky bar" src="pictures-marta-contreras-simo-nina.html?mm=buybox&mm-ns=a2" data-shop="/pictures/marta_contreras_simo/nina/"></iframe></div><p class="cap">Price, size and add to cart from the start; the size line jumps to the size chooser. <a href="pictures-marta-contreras-simo-nina.html?mm=buybox">Open</a></p></div>
     </div>
-    <div class="detail">
-      <ol class="changes">
-        <li>A sticky bar from the first screen: price, the chosen size and add to cart.</li>
-        <li>It hides while the buy box is on screen and returns after it.</li>
-        <li>Add to cart clicks production’s own button, so the configuration on screen goes to the cart.</li>
-      </ol>
-      <div class="side">
-        <p class="evidence"><b>Why:</b> phones add to cart at half the desktop rate (2.98% vs 5.96% of artwork viewers). LM-12055 (Backlog) only shows its bar after scrolling past the button, which about half of phone visitors never reach.</p>
-        <p class="risk"><b>Riskiest assumption:</b> a buy button before the visitor has seen sizes adds carts of the default size that are later removed. Watch cart edits and returns by size.</p>
-        <p class="measure">Measure: phone add to cart per artwork viewer (about 6 weeks), then revenue per phone artwork-page visitor. Cheapest test: change LM-12055’s trigger to “button not on screen”.</p>
+    <details class="more"><summary>How the bar behaves while scrolling</summary>
+      <div class="ba">
+        <div class="shot"><div class="shot-label"><i class="tag new">New</i> At the buy box</div><div class="phone"><iframe loading="lazy" title="Bar hidden at the buy box" src="pictures-marta-contreras-simo-nina.html?mm=buybox&mm-ns=a3&mm-focus=.pdp-products" data-shop="/pictures/marta_contreras_simo/nina/"></iframe></div><p class="cap">The page’s own price and button are visible, so the bar steps aside.</p></div>
+        <div class="shot"><div class="shot-label"><i class="tag new">New</i> Further down</div><div class="phone"><iframe loading="lazy" title="Bar back further down" src="pictures-marta-contreras-simo-nina.html?mm=buybox&mm-ns=a4&mm-focus=.trust-elements-holder" data-shop="/pictures/marta_contreras_simo/nina/"></iframe></div><p class="cap">Past the buy box it comes back, with the size picked.</p></div>
       </div>
-    </div>
+    </details>
+    <p class="notes">Builds on LM-12055 (Backlog), which only shows a bar after scrolling past the button, a point about half of phone visitors never reach.</p>
   </section>
 
   <!-- 2 -->
   <section class="idea" id="i2">
     <div class="idea-head">
-      <p class="eyebrow">2 · Wish list · Iyengar &amp; Lepper, too much choice stops the purchase</p>
-      <h2>Shortlist to decision</h2>
-      <p>Cut choice where the buyer builds it. Two saved works at a time, drawn at true relative size on one wall, keep one, until one is left with its size and price on the cart button. Nothing is deleted from the list. Today the same slot holds the AI Advisor’s “An meiner Wand vergleichen”, so the test is pick-one against that banner.</p>
-      <div class="try"><a href="wishlist.html?mm=shortlist">Open the wish list</a><a href="wishlist.html?mm=none">Today</a></div>
+      <p class="eyebrow">Idea 2 · Wish list · Iyengar &amp; Lepper, choice overload</p>
+      <h2>Pick one from the wish list</h2>
     </div>
-    <div class="shots">
-      <div class="shot today"><div class="shot-label"><span class="n">1</span>Today</div><div class="phone"><iframe loading="lazy" title="Wish list today" src="wishlist.html?mm=none&mm-ns=b1" data-shop="/wishlist/"></iframe></div><p class="shot-cap">Five saved works (real buyer picks) and production’s AI Advisor banner.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">2</span>Entry</div><div class="phone"><iframe loading="lazy" title="Wish list with the entry line" src="wishlist.html?mm=shortlist&mm-ns=b2" data-shop="/wishlist/"></iframe></div><p class="shot-cap">One line in the banner’s slot: “Schwer zu entscheiden? Eins auswählen”.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">3</span>Two at a time</div><div class="phone"><iframe loading="lazy" title="Pair at true relative size" src="wishlist.html?mm=shortlist&rl-open=duel&mm-ns=b3" data-shop="/wishlist/"></iframe></div><p class="shot-cap">Each work at the size it was saved in, one scale, one wall line, never cropped.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">4</span>One left</div><div class="phone"><iframe loading="lazy" title="The chosen work" src="wishlist.html?mm=shortlist&rl-open=final&mm-ns=b4" data-shop="/wishlist/"></iframe></div><p class="shot-cap">The button names size and price; “Größe oder Rahmen ändern” opens the artwork page as configured.</p></div>
-      <div class="shot wide"><div class="shot-label"><span class="n">5</span>Desktop</div><div class="browser"><iframe loading="lazy" title="Pair on desktop" src="wishlist.html?mm=shortlist&rl-open=duel&mm-ns=b5" data-shop="/wishlist/"></iframe></div><p class="shot-cap">The same flow as a dialog over the list.</p></div>
+    <dl class="pcm">
+      <div><dt>Problem</dt><dd>On phones almost as many visitors save a work (4,054) as add one to the cart (5,067). Then they face a list with nothing that helps them choose.</dd></div>
+      <div><dt>Change</dt><dd>“Eins auswählen” on the wish list: two saved works at a time, drawn at true relative size, keep one; winners meet each other until one is left, with its size and price on the button.</dd></div>
+      <div><dt>How we’d know</dt><dd>Wish list visitors who add to cart within 7 days; then revenue per wish list visitor.</dd></div>
+    </dl>
+    <p class="bp" data-bp="2"><b>Best practice: contested.</b> The jam study (Iyengar &amp; Lepper) found 30% vs 3%, but a meta-analysis of 50 experiments found an average effect near zero (Scheibehenne et al. 2010); choice overload shows up when choices are hard and preferences unsure (Chernev et al. 2015), which fits art. Pairing helps as a bracket, not as “keep one and meet the next” (Besedeš et al. 2015), so the flow here runs as a bracket. Sizes stay locked to true scale. <a href="https://ideas.repec.org/a/tpr/restat/v97y2015i4p793-802.html" target="_blank" rel="noopener">Besedeš et al.</a> · <a href="https://www.kellogg.northwestern.edu/faculty/research/detail/2015/when-product-assortment-leads-to-choice-overload-a-conceptual" target="_blank" rel="noopener">Chernev et al.</a></p>
+    <div class="ba">
+      <div class="shot"><div class="shot-label"><i class="tag">Today</i></div><div class="phone"><iframe loading="lazy" title="Wish list today" src="wishlist.html?mm=none&mm-ns=b1" data-shop="/wishlist/"></iframe></div><p class="cap">Five saved works and the AI Advisor banner that production shows there today. <a href="wishlist.html?mm=none">Open</a></p></div>
+      <div class="shot"><div class="shot-label"><i class="tag new">New</i></div><div class="phone"><iframe loading="lazy" title="Two works at a time" src="wishlist.html?mm=shortlist&rl-open=duel&mm-ns=b2" data-shop="/wishlist/"></iframe></div><p class="cap">Two at a time on one wall, at the sizes they were saved in; winners meet each other later. Nothing is deleted. <a href="wishlist.html?mm=shortlist">Open</a></p></div>
     </div>
-    <div class="detail">
-      <ol class="changes">
-        <li>One entry line on the wish list, from three saved works, in the AI Advisor banner’s place.</li>
-        <li>A pick-one flow: pairs at true relative size, keep one.</li>
-        <li>The winner gets a cart button that names size and price.</li>
-      </ol>
-      <div class="side">
-        <p class="evidence"><b>Why:</b> 4,054 phone visitors saved a work and 5,067 added one to the cart (desktop 1,248 and 3,599). Wish list sessions earned € 31.70 vs € 2.62. Hiding part of the catalogue changed nothing.</p>
-        <p class="risk"><b>Riskiest assumption:</b> phone savers want to decide on the phone, not later on a laptop or with someone else.</p>
-        <p class="measure">Measure: wish list visitors who add to cart within 7 days, then revenue per wish list visitor.</p>
+    <details class="more"><summary>The whole flow</summary>
+      <div class="ba">
+        <div class="shot"><div class="shot-label"><i class="tag new">New</i> Entry</div><div class="phone"><iframe loading="lazy" title="Entry line" src="wishlist.html?mm=shortlist&mm-ns=b3" data-shop="/wishlist/"></iframe></div><p class="cap">One line where the AI Advisor banner sits today.</p></div>
+        <div class="shot"><div class="shot-label"><i class="tag new">New</i> One left</div><div class="phone"><iframe loading="lazy" title="The chosen work" src="wishlist.html?mm=shortlist&rl-open=final&mm-ns=b4" data-shop="/wishlist/"></iframe></div><p class="cap">The button names size and price.</p></div>
+        <div class="shot wide"><div class="shot-label"><i class="tag new">New</i> Desktop</div><div class="browser"><iframe loading="lazy" title="Pair on desktop" src="wishlist.html?mm=shortlist&rl-open=duel&mm-ns=b5" data-shop="/wishlist/"></iframe></div><p class="cap">The same flow as a dialog.</p></div>
       </div>
-    </div>
+    </details>
   </section>
 
   <!-- 3 -->
   <section class="idea" id="i3">
     <div class="idea-head">
-      <p class="eyebrow">3 · After payment · Nielsen, visibility of system status</p>
-      <h2>A payment return that says paid</h2>
-      <p>Whoever comes back from PayPal, Klarna or a card check sees their order, even when the shop lost the session on the way. Today some of them land on an empty cart. A fix, not a feature, and the purchase event fires again, so every A/B test gets these orders back.</p>
-      <div class="try"><a href="checkout-single-page-empty.html?mm=paidreturn&rl-step=address">Walk the checkout with the fix</a><a href="checkout-single-page-empty.html?mm=none&rl-step=address">Walk it today</a></div>
+      <p class="eyebrow">Idea 3 · After payment · Nielsen, visibility of system status</p>
+      <h2>A payment return that says “paid”</h2>
     </div>
-    <div class="shots">
-      <div class="shot"><div class="shot-label"><span class="n">1</span>Payment</div><div class="phone"><iframe loading="lazy" title="Payment step" src="checkout-single-page-empty.html?mm=paidreturn&rl-step=payment&mm-ns=c1" data-shop="/checkout/single-page/empty/"></iframe></div><p class="shot-cap">A payment that leaves the shop: PayPal, a card with 3-D Secure, Klarna.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">2</span>Provider</div><div class="phone"><iframe loading="lazy" title="Payment provider" src="checkout-single-page-empty.html?mm=paidreturn&rl-step=provider&mm-ns=c2" data-shop="/checkout/single-page/empty/"></iframe></div><p class="shot-cap">The money is authorised on the provider’s page, then the customer is sent back.</p></div>
-      <div class="shot today"><div class="shot-label"><span class="n">3</span>Today, for some</div><div class="phone"><iframe loading="lazy" title="Return today: empty cart" src="checkout-single-page-empty.html?mm=none&rl-step=return&mm-ns=c3" data-shop="/checkout/single-page/empty/"></iframe></div><p class="shot-cap">“Dein Warenkorb ist leer”, exactly as production shows it. Paid, and no word about the order.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">4</span>Fixed</div><div class="phone"><iframe loading="lazy" title="Return with the order" src="checkout-single-page-empty.html?mm=paidreturn&rl-step=return&mm-ns=c4" data-shop="/checkout/single-page/empty/"></iframe></div><p class="shot-cap">The order, with number, payment and amount; the confirmation email is on its way.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">5</span>Still pending</div><div class="phone"><iframe loading="lazy" title="Return while payment is pending" src="checkout-single-page-empty.html?mm=paidreturn&rl-step=return&arm=pending&mm-ns=c5" data-shop="/checkout/single-page/empty/"></iframe></div><p class="shot-cap">When the payment is not confirmed yet: a calm state that asks not to order again.</p></div>
+    <dl class="pcm">
+      <div><dt>Problem</dt><dd>About 4% of orders: customers pay with PayPal, Klarna or a card check, come back, and see an empty cart or the home page. No word about the order, and GA4 and ABlyft miss the purchase.</dd></div>
+      <div><dt>Change</dt><dd>The return page finds the order and shows it, or says calmly that the payment is still being confirmed and not to order again.</dd></div>
+      <div><dt>How we’d know</dt><dd>Success pages per DWH order each week (the gap is 5 to 13% today), duplicate orders, “habe bezahlt” contacts.</dd></div>
+    </dl>
+    <p class="bp" data-bp="3"><b>Best practice: supported.</b> Nielsen’s first heuristic: without feedback people repeat the action, here by paying again. Baymard: the confirmation shows the order, arrival and that an email was sent. Payment providers say to read the status on the server, never from the redirect alone, and to show “pending” until it is confirmed. <a href="https://www.nngroup.com/articles/visibility-system-status/" target="_blank" rel="noopener">NN/g</a> · <a href="https://baymard.com/blog/order-confirmation-page" target="_blank" rel="noopener">Baymard</a></p>
+    <div class="ba">
+      <div class="shot"><div class="shot-label"><i class="tag">Today</i> After paying</div><div class="phone"><iframe loading="lazy" title="Return today" src="checkout-single-page-empty.html?mm=none&rl-step=return&mm-ns=c1" data-shop="/checkout/single-page/empty/"></iframe></div><p class="cap">“Dein Warenkorb ist leer”, exactly as production shows it to these buyers. <a href="checkout-single-page-empty.html?mm=none&rl-step=address">Walk it</a></p></div>
+      <div class="shot"><div class="shot-label"><i class="tag new">New</i> After paying</div><div class="phone"><iframe loading="lazy" title="Return with the order" src="checkout-single-page-empty.html?mm=paidreturn&rl-step=return&mm-ns=c2" data-shop="/checkout/single-page/empty/"></iframe></div><p class="cap">The order, payment and amount; the email is on its way. <a href="checkout-single-page-empty.html?mm=paidreturn&rl-step=address">Walk it</a></p></div>
     </div>
-    <div class="detail">
-      <ol class="changes">
-        <li>On any payment return, the shop looks up the latest order for the session or customer.</li>
-        <li>Found: the normal success page, so the purchase event fires.</li>
-        <li>Not confirmed yet: a pending state instead of an empty cart.</li>
-      </ol>
-      <div class="side">
-        <p class="evidence"><b>Why:</b> in October 13.6% of Online DE orders had no GA4 purchase. 25 to 35% of those were redirect payers who landed on the home page or an empty checkout, about 4% of all orders. ABlyft misses them too.</p>
-        <p class="risk"><b>Riskiest assumption:</b> the return can identify the order once the session quote is gone. Needs a developer spike; check whether LM-14286 can carry it.</p>
-        <p class="measure">Measure: success-page views per DWH order each week, duplicate orders, “habe bezahlt” contacts. The address and payment steps here are simplified stand-ins.</p>
+    <details class="more"><summary>The steps before, and the pending state</summary>
+      <div class="ba">
+        <div class="shot"><div class="shot-label">Payment</div><div class="phone"><iframe loading="lazy" title="Payment step" src="checkout-single-page-empty.html?mm=paidreturn&rl-step=payment&mm-ns=c3" data-shop="/checkout/single-page/empty/"></iframe></div><p class="cap">A payment that leaves the shop. A simplified stand-in for the real checkout.</p></div>
+        <div class="shot"><div class="shot-label">Provider</div><div class="phone"><iframe loading="lazy" title="Payment provider" src="checkout-single-page-empty.html?mm=paidreturn&rl-step=provider&mm-ns=c4" data-shop="/checkout/single-page/empty/"></iframe></div><p class="cap">The money is authorised on the provider’s page.</p></div>
+        <div class="shot"><div class="shot-label"><i class="tag new">New</i> Still pending</div><div class="phone"><iframe loading="lazy" title="Pending" src="checkout-single-page-empty.html?mm=paidreturn&rl-step=return&arm=pending&mm-ns=c5" data-shop="/checkout/single-page/empty/"></iframe></div><p class="cap">When the payment is not confirmed yet.</p></div>
       </div>
-    </div>
+    </details>
+    <p class="notes">A fix rather than a test. Check whether LM-14286 (recovering cancelled redirect orders) can carry it.</p>
   </section>
 
   <!-- 4 -->
   <section class="idea" id="i4">
     <div class="idea-head">
-      <p class="eyebrow">4 · Artwork page · AI for UX (Stige et al.), help at the moment of need</p>
-      <h2>Help when someone is stuck</h2>
-      <p>After three size changes on one work, one question opens inside the buy box: how wide is the wall? The answer selects a size with production’s own size button, so price and add to cart follow, and a small drawing shows the work on that wall. No modal, nothing over the art, dismissible for the visit.</p>
-      <div class="try"><a href="pictures-luc-dratwa-legendary.html?mm=sizehelp">Open Legendary and switch sizes three times</a><a href="pictures-luc-dratwa-legendary.html?mm=none">Today</a></div>
+      <p class="eyebrow">Idea 4 · Artwork page · Stige et al., help at the moment of need</p>
+      <h2>Size help when someone is stuck</h2>
     </div>
-    <div class="shots">
-      <div class="shot today"><div class="shot-label"><span class="n">1</span>Today</div><div class="phone"><iframe loading="lazy" title="Sizes today" src="pictures-luc-dratwa-legendary.html?mm=none&mm-ns=d1&mm-focus=.pdp-products" data-shop="/pictures/luc_dratwa/legendary/"></iframe></div><p class="shot-cap">Sizes and finishes, and nothing that helps choose between them.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">2</span>After 3 changes</div><div class="phone"><iframe loading="lazy" title="The wall question" src="pictures-luc-dratwa-legendary.html?mm=sizehelp&rl-stuck=1&mm-ns=d2&mm-focus=.pdp-products" data-shop="/pictures/luc_dratwa/legendary/"></iframe></div><p class="shot-cap">One question under the sizes, with “Nein danke”.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">3</span>The answer</div><div class="phone"><iframe loading="lazy" title="Suggested size" src="pictures-luc-dratwa-legendary.html?mm=sizehelp&rl-stuck=1&rl-wall=240&mm-ns=d3&mm-focus=.rl-sh" data-shop="/pictures/luc_dratwa/legendary/"></iframe></div><p class="shot-cap">For a 240 cm wall the largest size that stays within about 60% of its width and 140 cm high is selected, price included.</p></div>
-      <div class="shot wide"><div class="shot-label"><span class="n">4</span>Desktop</div><div class="browser"><iframe loading="lazy" title="Suggested size on desktop" src="pictures-luc-dratwa-legendary.html?mm=sizehelp&rl-stuck=1&rl-wall=320&mm-ns=d4&mm-focus=.rl-sh" data-shop="/pictures/luc_dratwa/legendary/"></iframe></div><p class="shot-cap">The same panel in the desktop buy box.</p></div>
+    <dl class="pcm">
+      <div><dt>Problem</dt><dd>Visitors who switch sizes ten or more times are 2.5% of artwork viewers but a third of their revenue, and nothing helps them choose. Help offered in passing is ignored: the AI Advisor side tab is opened 0.7% of the time.</dd></div>
+      <div><dt>Change</dt><dd>After three size changes, one question inside the buy box: how wide is the wall? The answer selects a fitting size and shows it on that wall.</dd></div>
+      <div><dt>How we’d know</dt><dd>Add to cart and revenue among visitors with three or more size changes; returns as the guardrail.</dd></div>
+    </dl>
+    <p class="bp" data-bp="4"><b>Best practice: supported, with conditions.</b> In Baymard’s testing 42% of users judge size from product images, so size help is a real need. Help should be inline and dismissible: Baymard calls site-initiated chat “disruptive and annoying” and NN/g prefers prompts triggered by an action over overlays. No source covers a trigger like three size changes; the test sets it. <a href="https://baymard.com/blog/in-scale-product-images" target="_blank" rel="noopener">Baymard</a> · <a href="https://www.nngroup.com/articles/popups/" target="_blank" rel="noopener">NN/g</a></p>
+    <div class="ba">
+      <div class="shot"><div class="shot-label"><i class="tag">Today</i></div><div class="phone"><iframe loading="lazy" title="Sizes today" src="pictures-luc-dratwa-legendary.html?mm=none&mm-ns=d1&mm-focus=.pdp-products" data-shop="/pictures/luc_dratwa/legendary/"></iframe></div><p class="cap">Sizes and finishes, nothing that relates them to a wall. <a href="pictures-luc-dratwa-legendary.html?mm=none">Open</a></p></div>
+      <div class="shot"><div class="shot-label"><i class="tag new">New</i></div><div class="phone"><iframe loading="lazy" title="Suggested size" src="pictures-luc-dratwa-legendary.html?mm=sizehelp&rl-stuck=1&rl-wall=240&mm-ns=d2&mm-focus=.rl-sh" data-shop="/pictures/luc_dratwa/legendary/"></iframe></div><p class="cap">For a 240 cm wall a size is selected, price included. <a href="pictures-luc-dratwa-legendary.html?mm=sizehelp">Open and switch sizes three times</a></p></div>
     </div>
-    <div class="detail">
-      <ol class="changes">
-        <li>A stuck trigger (3 size changes) opens one wall question in the buy box.</li>
-        <li>The answer selects a size through production’s size buttons.</li>
-        <li>The 5-page-view consultant teaser goes (LM-14117); the AI Advisor stays on zero results, where it is used.</li>
-      </ol>
-      <div class="side">
-        <p class="evidence"><b>Why:</b> the AI Advisor opens 44% of the time from the zero-results banner, 0.7% from the side tab. Visitors who switch size 10+ times are 2.5% of artwork viewers and 32% of their revenue.</p>
-        <p class="risk"><b>Riskiest assumption:</b> switching sizes means doubt. The 60% / 140 cm rule is a stand-in until the galleries give theirs.</p>
-        <p class="measure">Measure: add to cart and revenue among visitors with 3+ size changes; returns on those orders as the guardrail.</p>
+    <details class="more"><summary>The question, and desktop</summary>
+      <div class="ba">
+        <div class="shot"><div class="shot-label"><i class="tag new">New</i> The question</div><div class="phone"><iframe loading="lazy" title="The wall question" src="pictures-luc-dratwa-legendary.html?mm=sizehelp&rl-stuck=1&mm-ns=d3&mm-focus=.pdp-products" data-shop="/pictures/luc_dratwa/legendary/"></iframe></div><p class="cap">Inside the buy box, with “Nein danke”. No pop-up.</p></div>
+        <div class="shot wide"><div class="shot-label"><i class="tag new">New</i> Desktop</div><div class="browser"><iframe loading="lazy" title="Desktop" src="pictures-luc-dratwa-legendary.html?mm=sizehelp&rl-stuck=1&rl-wall=320&mm-ns=d4&mm-focus=.rl-sh" data-shop="/pictures/luc_dratwa/legendary/"></iframe></div><p class="cap">The same panel in the desktop buy box.</p></div>
       </div>
-    </div>
+    </details>
+    <p class="notes">The sizing rule here (at most about 60% of the wall width and 140 cm high) stands in until the galleries give theirs.</p>
   </section>
 
   <!-- 5 -->
   <section class="idea" id="i5">
     <div class="idea-head">
-      <p class="eyebrow">5 · Home page and artist page · Hassenzahl, the stimulation side of UX</p>
-      <h2>Seit deinem letzten Besuch</h2>
-      <p>A returning visitor sees what is new from the artists they looked at last time: one slim row above the home page stage, and the new works first on the artist page. Nothing shows when nothing is new. The resume row (Messy Middle idea 1) answers “where was I”; this answers “what’s new for me”.</p>
-      <div class="try"><a href="home.html?mm=since&rl-returning=1">Open the home page as a returning visitor</a><a href="home.html?mm=none&rl-returning=1">Today</a></div>
+      <p class="eyebrow">Idea 5 · Home page and artist page · Hassenzahl, the stimulation side of UX</p>
+      <h2>New since your last visit</h2>
     </div>
-    <div class="shots">
-      <div class="shot today"><div class="shot-label"><span class="n">1</span>Today</div><div class="phone"><iframe loading="lazy" title="Home page today" src="home.html?mm=none&rl-returning=1&mm-ns=e1" data-shop="/"></iframe></div><p class="shot-cap">The same stage for everyone, also for someone who looked at Isabelle Menin last time.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">2</span>Home page</div><div class="phone"><iframe loading="lazy" title="Home page with the row" src="home.html?mm=since&rl-returning=1&mm-ns=e2" data-shop="/"></iframe></div><p class="shot-cap">One row: “4 neue Werke von Isabelle Menin”. The stage stays.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">3</span>Artist page</div><div class="phone"><iframe loading="lazy" title="Artist page with new works first" src="artist-isabelle-menin.html?mm=since&rl-new=1&mm-ns=e3&mm-focus=.rl-since-strip" data-shop="/artist/isabelle_menin/"></iframe></div><p class="shot-cap">The four new editions first, labelled “Neu für dich”.</p></div>
-      <div class="shot wide"><div class="shot-label"><span class="n">4</span>Desktop</div><div class="browser"><iframe loading="lazy" title="Home page row on desktop" src="home.html?mm=since&rl-returning=1&mm-ns=e4" data-shop="/"></iframe></div><p class="shot-cap">The row above the desktop stage.</p></div>
+    <dl class="pcm">
+      <div><dt>Problem</dt><dd>Returning visitors bring 64% of revenue, yet 57% of their visits never reopen a work they saw before, and the home page shows them what it shows everyone.</dd></div>
+      <div><dt>Change</dt><dd>One slim row on the home page, “Seit deinem letzten Besuch: 4 neue Werke von Isabelle Menin”, and those works first on her artist page. Nothing when nothing is new.</dd></div>
+      <div><dt>How we’d know</dt><dd>Returning visitors who open an artwork page; then revenue per returning visitor.</dd></div>
+    </dl>
+    <p class="bp" data-bp="5"><b>Best practice: supported, with conditions.</b> NN/g: recently viewed items help people finish a purchase started days earlier, and users trust personalisation more when it rests on what they saved or bought than on browsing, and when it says why (“Because you watched”). New works by artists already viewed has no published guidance. So: weight saved works, and keep the label. <a href="https://www.nngroup.com/articles/recommendation-expectations/" target="_blank" rel="noopener">NN/g</a></p>
+    <div class="ba">
+      <div class="shot"><div class="shot-label"><i class="tag">Today</i></div><div class="phone"><iframe loading="lazy" title="Home page today" src="home.html?mm=none&rl-returning=1&mm-ns=e1" data-shop="/"></iframe></div><p class="cap">The same stage for everyone, also for someone who looked at Menin last week. <a href="home.html?mm=none">Open</a></p></div>
+      <div class="shot"><div class="shot-label"><i class="tag new">New</i></div><div class="phone"><iframe loading="lazy" title="Home page with the row" src="home.html?mm=since&rl-returning=1&mm-ns=e2" data-shop="/"></iframe></div><p class="cap">One row above the stage; it leads to her new works. <a href="home.html?mm=since&rl-returning=1">Open</a></p></div>
     </div>
-    <div class="detail">
-      <ol class="changes">
-        <li>Home page: one slim row above the stage, only when there is something new.</li>
-        <li>Artist page: works released since the last visit come first, with a small label.</li>
-        <li>It would be the adaptive layer’s second home page state (ab_adaptive_v1, consent-gated).</li>
-      </ol>
-      <div class="side">
-        <p class="evidence"><b>Why:</b> returning users bring 64% of revenue. 57% of returning visits with earlier views never reopen a work they saw, 76 to 83% of those landing on the home page.</p>
-        <p class="risk"><b>Riskiest assumption:</b> there is usually something new. Check the return gap against release pace per artist before building. The demo uses Menin’s four 2026 editions as “new”.</p>
-        <p class="measure">Measure: returning visitors who open an artwork page, then revenue per returning visitor.</p>
+    <details class="more"><summary>The artist page, and desktop</summary>
+      <div class="ba">
+        <div class="shot"><div class="shot-label"><i class="tag new">New</i> Artist page</div><div class="phone"><iframe loading="lazy" title="Artist page" src="artist-isabelle-menin.html?mm=since&rl-new=1&mm-ns=e3&mm-focus=.rl-since-strip" data-shop="/artist/isabelle_menin/"></iframe></div><p class="cap">The new editions first, labelled “Neu für dich”.</p></div>
+        <div class="shot wide"><div class="shot-label"><i class="tag new">New</i> Desktop</div><div class="browser"><iframe loading="lazy" title="Desktop" src="home.html?mm=since&rl-returning=1&mm-ns=e4" data-shop="/"></iframe></div><p class="cap">The row above the desktop stage.</p></div>
       </div>
-    </div>
+    </details>
+    <p class="notes">The demo treats Menin’s four 2026 editions as new. Before building, check how often a returning visitor’s artists release something between visits.</p>
   </section>
 
   <!-- 6 -->
   <section class="idea" id="i6">
     <div class="idea-head">
-      <p class="eyebrow">6 · Research, not a feature · Gaver et al., cultural probes</p>
+      <p class="eyebrow">Idea 6 · Research, not a feature · Gaver et al., cultural probes</p>
       <h2>Wall probes</h2>
-      <p>A probe kit for 20 recent buyers and 20 savers who have not bought: the wall, who else decided, the moment of choosing, what nearly stopped them. The parts of the journey no analytics tool sees. Nothing is uploaded in this prototype.</p>
-      <div class="try"><a href="probe.html">Open the buyer kit</a><a href="probe.html?v=saver">Open the saver kit</a></div>
     </div>
-    <div class="shots">
-      <div class="shot"><div class="shot-label"><span class="n">1</span>Buyer kit</div><div class="phone"><iframe loading="lazy" title="Probe kit for buyers" src="probe.html"></iframe></div><p class="shot-cap">Consent first, then four cards and a review.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">2</span>Saver kit</div><div class="phone"><iframe loading="lazy" title="Probe kit for savers" src="probe.html?v=saver"></iframe></div><p class="shot-cap">For saved works not yet bought: card 4 asks “Was fehlt noch?”.</p></div>
-      <div class="shot wide"><div class="shot-label"><span class="n">3</span>Desktop</div><div class="browser"><iframe loading="lazy" title="Probe kit on desktop" src="probe.html"></iframe></div><p class="shot-cap">Question left, answers right.</p></div>
+    <dl class="pcm">
+      <div><dt>Problem</dt><dd>Half of revenue comes back for a work seen on an earlier visit. GA4 shows the two visits, not who else decided, where it would hang or what nearly stopped it.</dd></div>
+      <div><dt>Change</dt><dd>A four-card kit, on paper or on the phone, for 20 recent buyers and 20 savers who have not bought: the wall, who decided, the moment, what nearly stopped them.</dd></div>
+      <div><dt>How we’d know</dt><dd>Returned kits and new hypotheses for tests. It produces ideas, not numbers.</dd></div>
+    </dl>
+    <p class="bp" data-bp="6"><b>Best practice: for inspiration, not evidence.</b> Gaver et al. say probe returns are “not necessarily accurate or comprehensive” and warn against turning them into requirements. NN/g treats diary studies as standard for decisions that unfold over time, with self-report limits. Do not count the returns; people who opt in are self-selected. <a href="https://research.gold.ac.uk/4720/1/p53-gaver.pdf" target="_blank" rel="noopener">Gaver et al. 2004</a> · <a href="https://www.nngroup.com/articles/context-methods-field-diary-studies/" target="_blank" rel="noopener">NN/g</a></p>
+    <div class="ba">
+      <div class="shot"><div class="shot-label"><i class="tag new">New</i> For buyers</div><div class="phone"><iframe loading="lazy" title="Kit for buyers" src="probe.html"></iframe></div><p class="cap">Consent first, four cards, a review. Nothing is uploaded here. <a href="probe.html">Open</a></p></div>
+      <div class="shot"><div class="shot-label"><i class="tag new">New</i> For savers</div><div class="phone"><iframe loading="lazy" title="Kit for savers" src="probe.html?v=saver"></iframe></div><p class="cap">Card 4 asks “Was fehlt noch?”. <a href="probe.html?v=saver">Open</a></p></div>
     </div>
-    <div class="detail">
-      <ol class="changes">
-        <li>Week 1 send, weeks 2 to 3 return, week 4 one synthesis session.</li>
-        <li>Paper kit and this phone version; people choose.</li>
-        <li>Thank-you to be decided, not a discount code, so the answers are not about price.</li>
-      </ol>
-      <div class="side">
-        <p class="evidence"><b>Why:</b> 51% of November revenue came back for a work seen on an earlier visit. GA4 shows the two visits, not what happened between them.</p>
-        <p class="risk"><b>Riskiest assumption:</b> response rate; photos of homes need a consent text, deletion after the study and DPO sign-off first.</p>
-        <p class="measure">Output: idea seeds and better test hypotheses, not numbers.</p>
-      </div>
-    </div>
+    <p class="notes">Photos of homes are personal data: a consent text, deletion after the study and DPO sign-off come first.</p>
   </section>
 
   <!-- 7 -->
   <section class="idea" id="i7">
     <div class="idea-head">
-      <p class="eyebrow">7 · How we work · AI for UX (Stige et al.) and analytics paired with replays</p>
+      <p class="eyebrow">Idea 7 · How we work · Stige et al., AI in UX research</p>
       <h2>A replay digest that checks itself</h2>
-      <p>The weekly Clarity digest becomes a five-step routine: GA4 says where the funnel moved, AI reads recordings at that step, and nothing reaches the digest or Jira until it is checked against the recording, the live site and the code. Filled with the real November findings, including the two false alarms.</p>
-      <div class="try"><a href="digest.html">Open the digest</a><a href="digest.html?state=down">When Clarity does not answer</a></div>
     </div>
-    <div class="shots">
-      <div class="shot wide"><div class="shot-label"><span class="n">1</span>Desktop</div><div class="browser"><iframe loading="lazy" title="Weekly digest" src="digest.html"></iframe></div><p class="shot-cap">Routine, the step that moved, claims marked verified, disproved or open.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">2</span>Phone</div><div class="phone"><iframe loading="lazy" title="Weekly digest on a phone" src="digest.html?week=2"></iframe></div><p class="shot-cap">Week of 16 to 22 Nov.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">3</span>Clarity down</div><div class="phone"><iframe loading="lazy" title="Digest when Clarity fails" src="digest.html?state=down"></iframe></div><p class="shot-cap">It says “not checked” instead of guessing.</p></div>
-    </div>
-    <div class="detail">
-      <ol class="changes">
-        <li>GA4 picks the step; Clarity smart events are never used as funnel KPIs.</li>
-        <li>Every claim carries a recording and a live and code check.</li>
-        <li>Only verified claims become ticket drafts, after a Jira search; disproved ones stay listed.</li>
-      </ol>
-      <div class="side">
-        <p class="evidence"><b>Why:</b> “checkout collapse” alarms on 9 and 17 Nov were Clarity artefacts; on 17 Nov five tickets were cancelled after checking.</p>
-        <p class="risk"><b>Riskiest assumption:</b> the Clarity API answers; it failed on whole days in October and November.</p>
-        <p class="measure">Measure: false alarms per month, tickets cancelled after filing.</p>
-      </div>
+    <dl class="pcm">
+      <div><dt>Problem</dt><dd>The weekly AI digest of session recordings raised two false “checkout collapse” alarms in November; five tickets were cancelled after checking.</dd></div>
+      <div><dt>Change</dt><dd>GA4 picks the funnel step that moved, recordings are read at that step, and only claims checked against the recording, the live site and the code become ticket drafts.</dd></div>
+      <div><dt>How we’d know</dt><dd>False alarms and tickets cancelled after filing, per month.</dd></div>
+    </dl>
+    <p class="bp" data-bp="7"><b>Best practice: supported, with conditions.</b> NN/g: analytics flags where to look, qualitative work explains why, and AI insight tools miss context and must cite their source so findings can be checked. Clarity defines rage and dead clicks heuristically: treat them as leads, never as findings. <a href="https://www.nngroup.com/articles/ai-powered-tools-limitations/" target="_blank" rel="noopener">NN/g</a> · <a href="https://learn.microsoft.com/en-us/clarity/insights/semantic-metrics" target="_blank" rel="noopener">Clarity</a></p>
+    <div class="ba">
+      <div class="shot wide"><div class="shot-label"><i class="tag new">New</i> The digest</div><div class="browser"><iframe loading="lazy" title="Weekly digest" src="digest.html"></iframe></div><p class="cap">Filled with the real November findings, marked verified, disproved or open. <a href="digest.html">Open</a></p></div>
+      <div class="shot"><div class="shot-label"><i class="tag new">New</i> When Clarity fails</div><div class="phone"><iframe loading="lazy" title="Clarity down" src="digest.html?state=down"></iframe></div><p class="cap">It says “not checked” instead of guessing. <a href="digest.html?state=down">Open</a></p></div>
     </div>
   </section>
 
   <!-- 8 -->
   <section class="idea" id="i8">
     <div class="idea-head">
-      <p class="eyebrow">8 · Artwork page and checkout · Kurosu &amp; Kashimura and Fogg, looks earn trust</p>
+      <p class="eyebrow">Idea 8 · Artwork page and checkout · Kurosu &amp; Kashimura, Fogg: looks earn trust</p>
       <h2>Keep the art screen clear</h2>
-      <p>The first-order offer stays on the home page and listings. On artwork pages and in checkout nothing sits above the art or opens over the payment form. Tested on a slice, with sign-ups as the guardrail; discounting is moved, not switched off.</p>
-      <div class="try"><a href="checkout-single-page-empty.html?mm=none&rl-step=address">Checkout today: tap “Jetzt sichern”</a><a href="checkout-single-page-empty.html?mm=clear&rl-step=address">Checkout, clear</a></div>
     </div>
-    <div class="shots">
-      <div class="shot today"><div class="shot-label"><span class="n">1</span>Today · artwork</div><div class="phone"><iframe loading="lazy" title="Artwork page with the offer bar" src="pictures-isabelle-menin-from-a-dream-04.html?mm=none&mm-ns=h1" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></div><p class="shot-cap">The first thing above the art is a discount for first orders.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">2</span>Clear · artwork</div><div class="phone"><iframe loading="lazy" title="Artwork page without the offer bar" src="pictures-isabelle-menin-from-a-dream-04.html?mm=clear&mm-ns=h2" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></div><p class="shot-cap">The art starts under the header.</p></div>
-      <div class="shot today"><div class="shot-label"><span class="n">3</span>Today · checkout</div><div class="phone"><iframe loading="lazy" title="Checkout with the sign-up open" src="checkout-single-page-empty.html?mm=none&rl-step=address&rl-open=signup&mm-ns=h3" data-shop="/checkout/single-page/empty/"></iframe></div><p class="shot-cap">“Jetzt sichern” in checkout opens the sign-up over the address form, then sends people to their inbox.</p></div>
-      <div class="shot"><div class="shot-label"><span class="n">4</span>Clear · checkout</div><div class="phone"><iframe loading="lazy" title="Checkout without the offer bar" src="checkout-single-page-empty.html?mm=clear&rl-step=address&mm-ns=h4" data-shop="/checkout/single-page/empty/"></iframe></div><p class="shot-cap">One glossary switch: checkout.banner.active = 0.</p></div>
+    <dl class="pcm">
+      <div><dt>Problem</dt><dd>The “10% auf deine erste Bestellung” bar sits above the art and inside checkout. In checkout its button opens a sign-up over the form: of 45 shoppers with items who did that, 5 finished, against 21.6% normally.</dd></div>
+      <div><dt>Change</dt><dd>No offer bar on artwork pages or in checkout. Home page and listings keep it, so the offer is moved, not switched off.</dd></div>
+      <div><dt>How we’d know</dt><dd>Revenue per artwork-page visitor and first-order revenue; newsletter sign-ups as the guardrail.</dd></div>
+    </dl>
+    <p class="bp" data-bp="8"><b>Best practice: checkout, supported; artwork page, mixed.</b> Baymard: the payment step should be free of promotional banners and newsletter sign-ups, and a visible discount field makes people feel they overpay. On product pages, NN/g warns that site-wide offers hidden from some pages look deliberate, and offers near the price get noticed. So: clear the checkout, and test a quiet offer line near the price instead of the top bar. <a href="https://baymard.com/blog/payment-ux" target="_blank" rel="noopener">Baymard</a> · <a href="https://www.nngroup.com/articles/communicating-discounts/" target="_blank" rel="noopener">NN/g</a></p>
+    <div class="ba">
+      <div class="shot"><div class="shot-label"><i class="tag">Today</i> Checkout</div><div class="phone"><iframe loading="lazy" title="Checkout with the sign-up open" src="checkout-single-page-empty.html?mm=none&rl-step=address&rl-open=signup&mm-ns=h1" data-shop="/checkout/single-page/empty/"></iframe></div><p class="cap">“Jetzt sichern” opens the sign-up over the address form. <a href="checkout-single-page-empty.html?mm=none&rl-step=address">Open</a></p></div>
+      <div class="shot"><div class="shot-label"><i class="tag new">New</i> Checkout</div><div class="phone"><iframe loading="lazy" title="Checkout clear" src="checkout-single-page-empty.html?mm=clear&rl-step=address&mm-ns=h2" data-shop="/checkout/single-page/empty/"></iframe></div><p class="cap">Nothing above the form. One switch in the CMS glossary. <a href="checkout-single-page-empty.html?mm=clear&rl-step=address">Open</a></p></div>
     </div>
-    <div class="detail">
-      <ol class="changes">
-        <li>No offer bar on artwork pages.</li>
-        <li>No offer bar in checkout; the voucher field stays.</li>
-        <li>Home page and listings keep the first-order offer.</li>
-      </ol>
-      <div class="side">
-        <p class="evidence"><b>Why:</b> 18 Oct to 9 Nov, 51 sessions clicked the offer bar inside checkout; of 45 with items, 5 finished, against 21.6% normally.</p>
-        <p class="risk"><b>Riskiest assumption:</b> the offer on artwork pages costs more than it earns; sign-ups doubled this year (3.3k → 6.8k). The sign-up shown is a stand-in for the Klaviyo form.</p>
-        <p class="measure">Measure: revenue per artwork-page visitor; first-order revenue; newsletter sign-ups as the guardrail.</p>
+    <details class="more"><summary>The artwork page</summary>
+      <div class="ba">
+        <div class="shot"><div class="shot-label"><i class="tag">Today</i> Artwork page</div><div class="phone"><iframe loading="lazy" title="Artwork page with the bar" src="pictures-isabelle-menin-from-a-dream-04.html?mm=none&mm-ns=h3" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></div><p class="cap">A first-order discount above the art.</p></div>
+        <div class="shot"><div class="shot-label"><i class="tag new">New</i> Artwork page</div><div class="phone"><iframe loading="lazy" title="Artwork page clear" src="pictures-isabelle-menin-from-a-dream-04.html?mm=clear&mm-ns=h4" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></div><p class="cap">The art starts under the header.</p></div>
       </div>
-    </div>
+    </details>
+    <p class="notes">The sign-up shown is a stand-in for the Klaviyo form (VwHPfM).</p>
   </section>
 
   <footer>
-    <span>Shop pages captured from www.lumas.de on 1 Dec 2026; links to pages outside the capture open live lumas.de in a new tab. Add <code>?mm=none</code> to any page for today’s shop.</span>
-    <span>Figures: GA4 Germany 1 Sep to 30 Nov 2026 (includes Art Week, Black Week and the 18 Nov consent jump; revenue gross), earlier DWH, Clarity and ABlyft readouts. Source: Lumas MCP beta, may be incomplete.</span>
+    <span>Shop pages captured from www.lumas.de on 1 Dec 2026. Links outside the capture open live lumas.de in a new tab.</span>
+    <span>Best practice: checked 1 Dec 2026 against public Baymard and NN/g articles and the cited papers; Baymard’s paid guidelines were not read, and most evidence comes from general e-commerce, not art.</span>
+    <span>Figures: GA4 Germany 1 Sep to 30 Nov 2026 (gross; includes Art Week and Black Week) and earlier DWH, Clarity and ABlyft readouts, via the Lumas MCP beta; may be incomplete.</span>
   </footer>
 </div>
 <script>
-/* A preview's own page can call scrollIntoView (production's size picker does), which also scrolls this row.
-   Only a person scrolls the rows here; anything else is put back. */
+/* A preview's own page can call scrollIntoView (production's size picker does), which also scrolls this page.
+   Keep the overview where the person left it. Desktop previews scale to their box on small screens. */
 (function () {
-  const touched = new WeakSet();
-  document.querySelectorAll('.shots').forEach(row => {
-    let left = 0;
-    const mine = () => { touched.add(row); clearTimeout(row._t); row._t = setTimeout(() => touched.delete(row), 1200); };
-    ['wheel', 'pointerdown', 'touchstart', 'keydown'].forEach(t => row.addEventListener(t, mine, { passive: true }));
-    row.addEventListener('scroll', () => { if (touched.has(row)) left = row.scrollLeft; else row.scrollLeft = left; }, { passive: true });
-  });
+  let y = scrollY, human = false, t;
+  const mine = () => { human = true; clearTimeout(t); t = setTimeout(() => { human = false; y = scrollY; }, 1500); };
+  ['wheel', 'pointerdown', 'touchstart', 'keydown'].forEach(e => addEventListener(e, mine, { passive: true }));
+  addEventListener('scroll', () => { if (human) y = scrollY; else if (Math.abs(scrollY - y) > 2) scrollTo(scrollX, y); }, { passive: true });
+  const fit = () => document.querySelectorAll('.browser').forEach(b => b.style.setProperty('--s', (b.clientWidth / 1440).toFixed(4)));
+  addEventListener('resize', fit); fit();
+  document.querySelectorAll('details.more').forEach(d => d.addEventListener('toggle', fit));
 })();
 </script>
 </body>

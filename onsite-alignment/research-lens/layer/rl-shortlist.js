@@ -1,6 +1,6 @@
 /* Idea 2 · Shortlist to decision (lens: Iyengar & Lepper, too much choice stops the purchase).
- * The wish list narrows to one: two saved works at a time, at true relative size on one wall, keep one,
- * until one is left with its size and price on the cart button. Nothing is deleted from the list.
+ * The wish list narrows to one: two saved works at a time, at true relative size on one wall, keep one;
+ * winners meet each other later (a bracket), until one is left with its size and price on the cart button. Nothing is deleted from the list.
  * Today (?mm=none): the wish list as production renders it with works saved, including its AI Advisor banner.
  * With the idea, that banner's slot holds the entry line instead.
  * Demo: the saved works are the five configurations in MM.SEED (real buyer picks, captured 24 Nov).
@@ -68,8 +68,11 @@
 
   /* ---- the pick-one flow ---- */
   function duel(list, finalPick) {
-    let champion = list[0];
-    let next = 1;
+    // A bracket, not "keep the winner and meet the next one": pairs meet, winners move to the back of the queue
+    // and meet each other later (Besedeš et al. 2015: tournaments help; comparing each option with the current
+    // favourite does not, because of status quo bias).
+    let queue = list.slice();
+    let done = 0;
     const rounds = list.length - 1;
     const dlg = B.el(`
       <dialog class="rl-duel" aria-labelledby="rl-duel-title">
@@ -92,9 +95,9 @@
     dlg.showModal();
 
     function pair() {
-      const a = champion, b = list[next];
+      const a = queue[0], b = queue[1];
       title.textContent = 'Welches bleibt?';
-      step.textContent = `Vergleich ${next} von ${rounds}`;
+      step.textContent = `Vergleich ${done + 1} von ${rounds}`;
       body.innerHTML = `
         <div class="rl-wall" data-wall>
           ${[a, b].map((w, i) => `<figure class="rl-wall-work" data-i="${i}"><img src="${B.esc(w.img)}" alt="${B.esc(w.title)}"></figure>`).join('')}
@@ -112,10 +115,11 @@
         <p class="rl-duel-note">Was du hier weglässt, bleibt auf deiner Wunschliste.</p>`;
       layoutWall(body.querySelector('[data-wall]'), [a, b]);
       body.querySelectorAll('.rl-duel-keep').forEach(btn => btn.addEventListener('click', () => {
-        champion = btn.dataset.i === '0' ? a : b;
-        B.track('shortlist_keep', { mm_sku: champion.sku });
-        next += 1;
-        if (next < list.length) pair(); else final(champion);
+        const kept = btn.dataset.i === '0' ? a : b;
+        B.track('shortlist_keep', { mm_sku: kept.sku });
+        queue = queue.slice(2).concat(kept);
+        done += 1;
+        if (queue.length > 1) pair(); else final(kept);
       }));
     }
 
@@ -140,7 +144,7 @@
         atc.dataset.done = '1';
         atc.textContent = 'Im Warenkorb · Zur Kasse';
       });
-      body.querySelector('.rl-final-again').addEventListener('click', () => { champion = list[0]; next = 1; pair(); });
+      body.querySelector('.rl-final-again').addEventListener('click', () => { queue = list.slice(); done = 0; pair(); });
       B.track('shortlist_final', { mm_sku: w.sku });
     }
 
