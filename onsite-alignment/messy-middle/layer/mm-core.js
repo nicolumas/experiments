@@ -230,7 +230,6 @@
     }
     if (focus) {
       if (qs.has('mm-mark')) {
-        document.documentElement.classList.add('mm-marking');   // lets a layer show what it removed, overview only
         const st = document.createElement('style');
         st.textContent = '[data-mm-mark]{outline:2px dashed #c2410c!important;outline-offset:6px!important}';
         document.head.appendChild(st);

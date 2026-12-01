@@ -77,6 +77,8 @@
     // production renders one indicator per size and shows the selected one
     new MutationObserver(apply).observe(document.querySelector('.pdp-container') || document.body, { childList: true, subtree: true });
     const di = document.querySelector('demand-indicator:not([hidden])');
+    // overview preview: ?mm-open=indicator shows it opened, as after a tap
+    if (qs.get('mm-open') === 'indicator') setTimeout(() => { const d = [...document.querySelectorAll('demand-indicator')].find(x => x.offsetParent && !x.classList.contains('mm-di-off')); if (d && !d.classList.contains('is-open')) toggle(d); }, 2000);
     B.track('demand_view', { mm_variant: variant, mm_sku: di?.dataset.sku, mm_shown: !!di && !di.classList.contains('mm-di-off') });
   });
 })();

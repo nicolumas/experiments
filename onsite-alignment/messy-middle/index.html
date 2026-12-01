@@ -87,6 +87,7 @@
   .rule th { text-align: left; font-weight: 400; font-size: 12px; color: var(--muted); padding: 0 10px 8px 0; border-bottom: 1px solid var(--bone); }
   .rule td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
   .rule td:last-child { font-weight: 600; }
+  .rule a { color: var(--ink); text-underline-offset: 3px; }
   .detail > div { overflow-x: auto; }
   .changes { margin: 0; padding: 0; list-style: none; counter-reset: c; display: grid; gap: 12px; }
   .changes li { counter-increment: c; display: grid; grid-template-columns: 30px 1fr; gap: 10px; font-size: 15px; }
@@ -137,20 +138,20 @@
     <div class="dev" data-device="desktop">
       <template data-label="Today · homepage" data-today data-cap="The campaign stage for everyone, also for someone who configured a work yesterday."><iframe src="home.html?mm=none&mm-ns=d1a" data-shop="/"></iframe></template>
       <template data-label="With the idea · homepage" data-cap="One slim row above the campaign: the work they left in their size and frame, today's price, one click to the cart, and their other works as thumbnails. The × hides it until a newer work comes along."><iframe src="home.html?mm-mode=returning&mm-focus=.mm-return&mm-mark&mm-ns=d1b" data-shop="/"></iframe></template>
-      <template data-label="Listing and header" data-cap="A clock next to the wish list counts their recent works; above the grid, a slim strip leads to them."><iframe src="highlights-bestseller.html?mm-mode=returning&mm-focus=.mm-works-strip&mm-mark&mm-ns=d1c" data-shop="/highlights/bestseller/"></iframe></template>
+      <template data-label="Listing and header" data-cap="A clock next to the wish list counts their recent works; in the results toolbar, &quot;Zuletzt angesehen&quot; sits beside &quot;Sortieren nach&quot;."><iframe src="highlights-bestseller.html?mm-mode=returning&mm-focus=.mm-works-tool&mm-mark&mm-ns=d1c" data-shop="/highlights/bestseller/"></iframe></template>
       <template data-label="Clock clicked" data-cap="The works in a panel, each with its size, frame, price and &quot;In den Warenkorb&quot;."><iframe src="highlights-bestseller.html?mm-mode=returning&mm-open=works&mm-ns=d1d" data-shop="/highlights/bestseller/"></iframe></template>
     </div>
     <div class="dev" data-device="mobile" hidden>
       <template data-label="Today · homepage" data-today data-cap="The same campaign stage for everyone."><iframe src="home.html?mm=none&mm-ns=p1a" data-shop="/"></iframe></template>
       <template data-label="With the idea · homepage" data-cap="The same slim row: the work they left, its price and &quot;In den Warenkorb&quot;."><iframe src="home.html?mm-mode=returning&mm-focus=.mm-return&mm-mark&mm-ns=p1b" data-shop="/"></iframe></template>
-      <template data-label="With the idea · listing" data-cap="The strip above the grid; the header stays as it is on phones."><iframe src="highlights-bestseller.html?mm-mode=returning&mm-focus=.mm-works-strip&mm-mark&mm-ns=p1c" data-shop="/highlights/bestseller/"></iframe></template>
-      <template data-label="Strip tapped" data-cap="The works as a sheet."><iframe src="highlights-bestseller.html?mm-mode=returning&mm-open=works&mm-ns=p1d" data-shop="/highlights/bestseller/"></iframe></template>
+      <template data-label="With the idea · listing" data-cap="&quot;Zuletzt angesehen&quot; as the first of the shop's filter pills; the header stays as it is on phones."><iframe src="highlights-bestseller.html?mm-mode=returning&mm-focus=.mm-works-tool&mm-mark&mm-ns=p1c" data-shop="/highlights/bestseller/"></iframe></template>
+      <template data-label="Pill tapped" data-cap="The works as a sheet."><iframe src="highlights-bestseller.html?mm-mode=returning&mm-open=works&mm-ns=p1d" data-shop="/highlights/bestseller/"></iframe></template>
     </div>
     <div class="detail">
       <div><h3>What changes</h3><ol class="changes">
         <li><span><b>Homepage row.</b> One slim row above the campaign stage, for returning visitors only: the last work in their size and frame, one click to the cart, the others as thumbnails (desktop). The × hides it until a newer work is viewed. New visitors see today's homepage.</span></li>
         <li><span><b>Header clock (desktop).</b> Next to the wish list, with a count; opens the panel. Hidden on phones, where it would collide with the logo.</span></li>
-        <li><span><b>Listing strip.</b> Above the product grid on every listing, for returning visitors, on every device.</span></li>
+        <li><span><b>Results toolbar.</b> On every listing, for returning visitors: "Zuletzt angesehen" with thumbnails and a count, beside "Sortieren nach" on desktop and as the first filter pill on phones.</span></li>
         <li><span><b>Same configuration.</b> Any work opened from these arrives in the size and frame chosen last time, not the default.</span></li>
       </ol></div>
       <div class="side">
@@ -170,29 +171,32 @@
       <p>The demand indicator stays, with production's real data, in one compact line. New is a rule per size: it only appears where its claim comes true within 12 months at the current sales pace.</p>
     </div>
     <div class="dev" data-device="desktop">
-      <template data-label="Today · Legendary" data-today data-cap="Legendary 70 × 46 says &quot;Hohe Nachfrage – Bestseller bald ausverkauft!&quot;. It sold 3 copies in 12 months and has 60 left."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=a&mm-mode=returning&mm-focus=demand-indicator&mm-mark&mm-ns=d6a" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
-      <template data-label="With the idea · Legendary" data-cap="At that pace it needs about 20 years to sell out, so the claim is removed (shown crossed out here; visitors see nothing)."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=c&mm-mode=returning&mm-focus=demand-indicator:not([hidden])&mm-mark&mm-ns=d6b" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
-      <template data-label="With the idea · From a Dream 04" data-cap="From a Dream 04 in 100 × 100 sold 30 in 12 months with 27 left: sold out in about 11 months, so the claim is true and shows, in one compact line."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=100 x 100&mm-focus=demand-indicator&mm-mark&mm-ns=d6c" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
-      <template data-label="No indicator (holdback)" data-cap="For the test only: a group that sees no indicator at all, to measure what the indicator itself is worth."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=d&mm-mode=returning&mm-ns=d6d" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
+      <template data-label="Legendary · today" data-today data-cap="70 × 46 says &quot;Hohe Nachfrage – Bestseller bald ausverkauft!&quot;. It sold 3 copies in 12 months and has 60 left."><iframe src="pictures-luc-dratwa-legendary.html?mm=none&mm-focus=demand-indicator&mm-mark&mm-ns=d6a" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
+      <template data-label="Legendary · with the rule" data-cap="At 3 a year it needs about 20 years to sell out, so the claim doesn't hold and the line above the sizes is gone. Switch between 1 and 2 to compare."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=c&mm-mode=returning&mm-ns=d6b" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
+      <template data-label="From a Dream 04 · today" data-today data-cap="100 × 100 says the same &quot;bald ausverkauft!&quot;, in production's two-line box."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm=none&mm-size=100 x 100&mm-focus=demand-indicator&mm-mark&mm-ns=d6c" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
+      <template data-label="From a Dream 04 · with the rule" data-cap="It sold 30 in 12 months with 27 left: sold out in about 11 months. The claim holds, so it stays, in one compact line."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=100 x 100&mm-focus=demand-indicator&mm-mark&mm-ns=d6d" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
+      <template data-label="Line tapped" data-cap="A tap opens production's full price ladder and two facts: the share of the edition sold, and how the price steps work."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=100 x 100&mm-open=indicator&mm-focus=demand-indicator&mm-mark&mm-ns=d6e" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
     </div>
     <div class="dev" data-device="mobile" hidden>
-      <template data-label="Today · Legendary" data-today data-cap="&quot;Bald ausverkauft!&quot; at 3 sales a year."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=a&mm-mode=returning&mm-focus=demand-indicator&mm-mark&mm-ns=p6a" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
-      <template data-label="With the idea · Legendary" data-cap="About 20 years to sell out: removed (crossed out here)."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=c&mm-mode=returning&mm-focus=demand-indicator:not([hidden])&mm-mark&mm-ns=p6b" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
-      <template data-label="With the idea · From a Dream 04" data-cap="100 × 100, about 11 months: shows, compact."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=100 x 100&mm-focus=demand-indicator&mm-mark&mm-ns=p6c" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
+      <template data-label="Legendary · today" data-today data-cap="&quot;Bald ausverkauft!&quot; at 3 sales a year."><iframe src="pictures-luc-dratwa-legendary.html?mm=none&mm-focus=demand-indicator&mm-mark&mm-ns=p6a" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
+      <template data-label="Legendary · with the rule" data-cap="About 20 years to sell out: the line is gone."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=c&mm-mode=returning&mm-focus=.pdp-products&mm-ns=p6b" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
+      <template data-label="From a Dream 04 · today" data-today data-cap="Same claim, two-line box."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm=none&mm-size=100 x 100&mm-focus=demand-indicator&mm-mark&mm-ns=p6c" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
+      <template data-label="From a Dream 04 · with the rule" data-cap="About 11 months: stays, compact."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=100 x 100&mm-focus=demand-indicator&mm-mark&mm-ns=p6d" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
+      <template data-label="Line tapped" data-cap="The full ladder and the facts."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=100 x 100&mm-open=indicator&mm-focus=demand-indicator&mm-mark&mm-ns=p6e" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
     </div>
     <div class="detail">
       <div><h3>The rule, size by size</h3>
         <table class="rule">
           <thead><tr><th>Size</th><th>Indicator says</th><th>Sold in 12 months</th><th>Comes true in</th><th>Shown</th></tr></thead>
           <tbody>
-            <tr><td>Legendary 70 × 46</td><td>bald ausverkauft (60 left)</td><td>3</td><td>about 20 years</td><td>No</td></tr>
-            <tr><td>Legendary 120 × 80</td><td>Preis steigt (29 left at this price)</td><td>4</td><td>about 7 years</td><td>No</td></tr>
-            <tr><td>From a Dream 04, 100 × 100</td><td>bald ausverkauft (27 left)</td><td>30</td><td>about 11 months</td><td>Yes</td></tr>
-            <tr><td>From a Dream 04, 70 × 70</td><td>bald ausverkauft (36 left)</td><td>40</td><td>about 11 months</td><td>Yes</td></tr>
-            <tr><td>From a Dream 04, 50 × 50</td><td>Preis steigt (1 left at this price)</td><td>22</td><td>within weeks</td><td>Yes</td></tr>
+            <tr><td><a href="pictures-luc-dratwa-legendary.html?mm-scar=c&mm-mode=returning&mm-size=70 x 46&mm-focus=demand-indicator" target="_blank">Legendary 70 × 46</a></td><td>bald ausverkauft (60 left)</td><td>3</td><td>about 20 years</td><td>No</td></tr>
+            <tr><td><a href="pictures-luc-dratwa-legendary.html?mm-scar=c&mm-mode=returning&mm-size=120 x 80&mm-focus=demand-indicator" target="_blank">Legendary 120 × 80</a></td><td>Preis steigt (29 left at this price)</td><td>4</td><td>about 7 years</td><td>No</td></tr>
+            <tr><td><a href="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=100 x 100&mm-focus=demand-indicator" target="_blank">From a Dream 04, 100 × 100</a></td><td>bald ausverkauft (27 left)</td><td>30</td><td>about 11 months</td><td>Yes</td></tr>
+            <tr><td><a href="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=70 x 70&mm-focus=demand-indicator" target="_blank">From a Dream 04, 70 × 70</a></td><td>bald ausverkauft (36 left)</td><td>40</td><td>about 11 months</td><td>Yes</td></tr>
+            <tr><td><a href="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=50 x 50&mm-focus=demand-indicator" target="_blank">From a Dream 04, 50 × 50</a></td><td>Preis steigt (1 left at this price)</td><td>22</td><td>within weeks</td><td>Yes</td></tr>
           </tbody>
         </table>
-        <p class="measure" style="margin-top:10px">DE shop feed, 1 Dec 2026: copies available and copies sold in the last 365 days, two fields it already carries.</p>
+        <p class="measure" style="margin-top:10px">Each size opens the product page with the rule on, so you can switch sizes there. DE shop feed, 1 Dec 2026: copies available and copies sold in the last 365 days, two fields it already carries.</p>
       </div>
       <div class="side">
         <h3>What changes</h3>
@@ -246,7 +250,7 @@
     </div>
     <div class="dev" data-device="desktop">
       <template data-label="Today" data-today data-cap="Only the header cart count shows that something is waiting."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm=none&mm-ns=d2a" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
-      <template data-label="One work in the cart" data-cap="A white strip along the bottom: Legendary and its price, &quot;Nebeneinander vergleichen&quot; and &quot;Zur Kasse&quot;."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-mode=evaluating&mm-ns=d2b" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
+      <template data-label="One work in the cart" data-cap="A white bar along the bottom: Legendary and its price, &quot;Vergleichen&quot; and &quot;Zur Kasse&quot;."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-mode=evaluating&mm-ns=d2b" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
       <template data-label="Three works in the cart" data-cap="Stacked thumbnails, &quot;3 Werke im Warenkorb&quot;, the first title with &quot;+ 2 weitere Werke&quot; and the total."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-mode=evaluating&mm-cart=3&mm-ns=d2c" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
       <template data-label="Compare, three works" data-cap="The three works in the cart and this one, side by side at their true relative size, with &quot;Auch nehmen&quot; or &quot;Zur Kasse&quot;."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-mode=evaluating&mm-cart=3&mm-open=compare&mm-ns=d2d" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
     </div>
@@ -283,7 +287,7 @@
       <a class="mode" href="artist-isabelle-menin.html?mm-mode=exploring" target="_blank"><b>Exploring</b><span>First visit from an ad. Artist page leads with what collectors choose; no scarcity claims.</span><em>Open on desktop</em></a>
       <a class="mode" href="home.html?mm-mode=returning" target="_blank"><b>Coming back</b><span>Viewed five works on earlier days. Homepage, header and listings lead back to them.</span><em>Open on desktop</em></a>
       <a class="mode" href="pictures-isabelle-menin-from-a-dream-04.html?mm-mode=evaluating" target="_blank"><b>Evaluating</b><span>Legendary is in the cart. On another work: the cart bar, side by side at true size.</span><em>Open on desktop</em></a>
-      <a class="mode" href="pictures-luc-dratwa-legendary.html?mm-mode=decided" target="_blank"><b>Decided</b><span>Knows what to buy. Nothing extra on the way: no welcome, no strip, no bar.</span><em>Open on desktop</em></a>
+      <a class="mode" href="pictures-luc-dratwa-legendary.html?mm-mode=decided" target="_blank"><b>Decided</b><span>Knows what to buy. Nothing extra on the way: no welcome row, no recently viewed, no bar.</span><em>Open on desktop</em></a>
     </div>
     <div class="detail">
       <div><h3>How a mode is set</h3><ol class="changes">

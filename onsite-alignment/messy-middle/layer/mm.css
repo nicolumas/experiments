@@ -60,13 +60,14 @@
 
 /* ---- Idea 1b: your works, everywhere ---- */
 .mm-works-entry .mm-works-count { display: grid; place-items: center; }
-.mm-works-strip { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto 24px; padding: 12px 20px 12px 12px; background: var(--mm-sunken); border: 0; color: var(--mm-ink); text-align: left; cursor: pointer; transition: background .22s; }
-.mm-works-strip:hover { background: var(--mm-bone); }
-.mm-works-thumbs { display: flex; flex: none; }
-.mm-works-thumbs img { width: 44px; height: 44px; padding: 3px; box-sizing: border-box; object-fit: contain; background: #fff; border: 1px solid var(--mm-line); }
-.mm-works-thumbs img + img { margin-left: -20px; box-shadow: -4px 0 8px -6px rgba(28, 26, 24, .4); }
-.mm-works-strip-text { display: grid; min-width: 0; flex: 1; }
-.mm-works-strip-go { font-size: 18px; }
+/* the toolbar control takes production's trigger and pill styles; only the thumbnails and count are added */
+.mm-works-tool { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; margin-right: 8px; cursor: pointer; }
+.shortcut-pill.mm-works-tool { margin: 0; padding-left: 4px; }
+.toolbar-controls .mm-works-tool + .sort-control { margin-left: 0 !important; }
+.mm-works-thumbs { display: inline-flex; flex: none; }
+.mm-works-thumbs img { width: 26px; height: 26px; padding: 2px; box-sizing: border-box; object-fit: contain; background: #fff; border: 1px solid var(--mm-line); border-radius: 2px; }
+.mm-works-thumbs img + img { margin-left: -12px; }
+.mm-works-tool-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--mm-ink); color: #fff; font-size: 11px; line-height: 1; }
 .mm-works-layer, .mm-compare-layer { position: fixed; inset: 0; z-index: 10002; }
 .mm-works-panel { position: absolute; top: 72px; right: 24px; width: 420px; max-height: calc(100vh - 96px); overflow: auto; background: #fff; border: 1px solid var(--mm-line); border-radius: 0; box-shadow: 0 24px 60px -24px rgba(28, 26, 24, .35); padding: 20px 20px 8px; opacity: 0; transform: translateY(-8px); transition: opacity .22s, transform .32s var(--mm-ease); }
 .mm-works-layer.is-on .mm-works-panel { opacity: 1; transform: none; }
@@ -116,9 +117,6 @@
    Production's own indicator (same data, same ladder) in one line: the message left, the four price stages as a
    short ladder right; the stage names stay in the markup for screen readers. */
 .mm-scar-hidden demand-indicator, demand-indicator.mm-di-off { display: none !important; }
-/* overview previews (?mm-mark): the indicator arm C removes stays visible, faded and crossed out */
-html.mm-marking demand-indicator.mm-di-off:not([hidden]) { display: grid !important; opacity: .45; }
-html.mm-marking demand-indicator.mm-di-off:not([hidden]) p { text-decoration: line-through; }
 html.mm-di-compact demand-indicator { position: relative; cursor: pointer; padding-right: 40px !important; }
 html.mm-di-compact demand-indicator::after { content: ""; position: absolute; right: 16px; top: 15px; width: 7px; height: 7px; border-right: 1.5px solid #1c1a18; border-bottom: 1.5px solid #1c1a18; transform: rotate(45deg); transition: transform .25s var(--mm-ease); }
 html.mm-di-compact demand-indicator.is-open::after { transform: translateY(3px) rotate(-135deg); }

@@ -94,26 +94,28 @@
     });
   }
 
-  // Listings: a slim strip above the grid, only for visitors coming back with works from an earlier visit.
+  // Listings: one more control in production's results toolbar, for visitors coming back with works from an
+  // earlier visit. Desktop: beside "Sortieren nach", in its outline; phones: the first of the shortcut pills.
   function strip() {
-    if (!B.earlierWorks().length || B.mode === 'decided') return;
-    const grid = document.querySelector('search-results, .search-results');
-    if (!grid || document.querySelector('.mm-works-strip') || document.querySelector('.pdp-container')) return;
+    if (!B.earlierWorks().length || B.mode === 'decided' || document.querySelector('.pdp-container')) return;
     const works = list();
-    if (!works.length) return;
-    const s = B.el(`<button type="button" class="mm-works-strip">
-      <span class="mm-works-thumbs">${works.slice(0, 3).map(c => `<img src="${B.esc(B.asset(c.thumb || c.image))}" alt="">`).join('')}</span>
-      <span class="mm-works-strip-text"><span class="mm-t-title">Deine zuletzt angesehenen Werke</span><span class="mm-t-meta">${works.length} ${works.length === 1 ? 'Werk' : 'Werke'} · in deiner Größe und Rahmung</span></span>
-      <span class="mm-works-strip-go" aria-hidden="true">→</span></button>`);
-    s.addEventListener('click', () => openPanel('listing'));
-    const host = grid.closest('.row') || grid;
-    host.parentNode.insertBefore(s, host);
+    if (!works.length || document.querySelector('.mm-works-tool:not([hidden])')) return;
+    const thumbs = `<span class="mm-works-thumbs" aria-hidden="true">${works.slice(0, 3).map(c => `<img src="${B.esc(B.asset(c.thumb || c.image))}" alt="">`).join('')}</span>`;
+    const label = `Zuletzt angesehen <span class="mm-works-tool-count">${works.length}</span>`;
+    const desk = document.querySelector('.toolbar-controls .sort-control');
+    const pills = document.querySelector('.toolbar-pills-row .shortcut-pills');
+    if (B.mobile() && pills) pills.insertBefore(B.el(`<button type="button" class="shortcut-pill mm-works-tool">${thumbs}${label}</button>`), pills.firstChild);
+    else if (desk) desk.parentNode.insertBefore(B.el(`<button type="button" class="sort-desktop-trigger mm-works-tool">${thumbs}${label}</button>`), desk);
+    else return;
     B.track('works_strip_view', { mm_count: works.length });
   }
+  // production's Vue app re-renders the toolbar and drops element listeners, so the click is handled on the document
+  document.addEventListener('click', e => { if (e.target.closest('.mm-works-tool')) openPanel('listing'); });
 
   function init() {
     header();
-    [900, 2000, 3500].forEach(t => setTimeout(strip, t));   // listings can render late; strip() adds itself once
+    // listings render late and production re-renders the toolbar; strip() adds itself once and again if it went
+    let n = 0; const t = setInterval(() => { strip(); if (++n > 12) clearInterval(t); }, 700);
     // production's Vue mount can re-render the header; put the entry back if it goes
     setTimeout(() => { if (!document.querySelector('.mm-works-entry')) header(); }, 1500);
     document.addEventListener('mm-recent-change', header);
