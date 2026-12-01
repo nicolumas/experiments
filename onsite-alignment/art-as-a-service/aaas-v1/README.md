@@ -30,10 +30,10 @@ rewriting every `at.lumas.com` URL would turn the page's navigation into local f
 
 | Page | What AaaS adds |
 |---|---|
-| `pdp.html` | "Oder mieten ab € X im Monat" line between price and CTA, plus a short conditions drawer with this artwork's real numbers. Buying stays the primary action. |
-| **Cart drawer** (on the PDP) | Opens from "In den Warenkorb" or from the drawer. Carries the Kaufen/Mieten switch, so the decision happens in the cart as GLOB-2053 asks. In rent mode the line price becomes a monthly rate, express checkout disappears, and the total becomes "Heute fällig". |
-| `checkout.html` | The full step flow, Kunde → Adresse → Zahlung → Übersicht → Bestätigung. Kaufen/Mieten switch in the cart summary, monthly breakdown, voucher + express payments removed in rent mode. |
-| `account-rental.html` | "Deine Miete": term progress, next debit, current buyout price, paid-to-date, and the three end-of-term paths. |
+| `pdp.html` | "Oder Art as a Service ab € X im Monat" line between price and CTA, plus a short conditions drawer with this artwork's real numbers. Buying stays the primary action. |
+| **Cart drawer** (on the PDP) | Opens from "In den Warenkorb" or from the drawer. Carries the Kaufen/Art-as-a-Service switch, so the decision happens in the cart as GLOB-2053 asks. In rent mode the line price becomes a monthly rate, express checkout disappears, and the total becomes "Heute fällig". |
+| `checkout.html` | The full step flow, Kunde → Adresse → Zahlung → Übersicht → Bestätigung. Kaufen/Art-as-a-Service switch in the cart summary, monthly breakdown, voucher + express payments removed in rent mode. |
+| `account-rental.html` | "Dein Art as a Service": term progress, next debit, current buyout price, paid-to-date, and the three end-of-term paths. |
 
 ## The model
 
