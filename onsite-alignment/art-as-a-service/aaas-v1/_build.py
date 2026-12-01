@@ -214,6 +214,7 @@ INDEX = """<!doctype html>
 <p class="sub">Mietstrecke, aufgesetzt auf den unveränderten Klon von at.lumas.com.</p>
 <a class="card" href="pdp.html"><b>Produktseite</b><span>Einstieg "Oder mieten ab ..." und die Konditionen im Drawer</span></a>
 <a class="card" href="checkout.html"><b>Checkout</b><span>Kontakt, Adresse und Zahlung, wie im Live-Checkout</span></a>
+<a class="card" href="checkout-shopify/"><b>Checkout, Shopify-Stil</b><span>Dieselbe Miete im Shopify-artigen Checkout, falls der die Testrunde gewinnt</span></a>
 <a class="card" href="success.html"><b>Bestellbestätigung</b><span>Beträge, Termine und der Weg ins Konto. Zeigt Miete oder Kauf, je nach zuletzt gewähltem Modus</span></a>
 <a class="card" href="account-rental.html"><b>Kundenkonto: Deine Miete</b><span>Laufzeit, Abbuchungen, Übernahmepreis</span></a>
 <p class="note">Am besten der Reihe nach durchklicken:</p>
