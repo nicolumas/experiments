@@ -525,7 +525,20 @@ body { font-size: 16px; }
 .type-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .type-chip { border: 1px solid var(--charcoal-300); background: #fff; border-radius: 2px; padding: 8px 11px; min-height: 36px; font: 500 13px/1 var(--font-text); cursor: pointer; }
 .type-chip[aria-pressed="true"] { background: var(--charcoal); border-color: var(--charcoal); color: var(--ivory); }
-.room-more { margin-top: 12px; font-size: 12px; }
+.block-room { padding-top: 12px; }
+.room-current { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 0; border: 0; border-top: 1px solid var(--bone); border-bottom: 1px solid var(--bone); background: transparent; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.room-current-thumb { flex: 0 0 72px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--bone); }
+.room-current-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.room-current-thumb:has(img[hidden]) { display: none; }
+.room-current-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.3; }
+.room-current-city { font-size: 13px; color: var(--charcoal-700); }
+.room-current-action { font-size: 13px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.room-current:hover .room-current-action, .room-current:focus-visible .room-current-action { text-decoration-thickness: 2px; }
+.room-picker { padding-top: 14px; }
+.room-picker .type-chip { min-height: 32px; padding: 7px 10px; font-size: 12px; }
+.room-picker .room-grid { display: flex; overflow-x: auto; gap: 10px; padding: 5px 5px 8px; margin: -5px -5px 0; scroll-snap-type: x mandatory; }
+.room-picker .room-tile { flex: 0 0 112px; scroll-snap-align: start; }
+.room-picker .room-name { font-size: 13px; }
 .strip-title-main { font-size: 24px; }
 .strip-card { flex-basis: 156px; gap: 3px; }
 .strip-img { height: 118px; margin-bottom: 8px; }
@@ -607,11 +620,16 @@ body { font-size: 16px; }
         <h1 class="panel-title">Deine Wand</h1>
         <p class="summary" id="wallSummary"></p>
       </div>
-      <section class="block" aria-labelledby="roomLabel">
-        <h2 class="block-title" id="roomLabel">Raum</h2>
-        <div class="type-chips" id="roomTypes" role="group" aria-label="Raumart"></div>
-        <div class="room-grid" id="roomGrid"></div>
-        <button type="button" class="ghost room-more" id="roomMore" hidden></button>
+      <section class="block block-room" aria-label="Raum">
+        <button type="button" class="room-current" id="roomCurrent" aria-expanded="false" aria-controls="roomPicker">
+          <span class="room-current-thumb"><img id="roomCurrentImg" alt=""></span>
+          <span class="room-current-text"><span id="roomCurrentType"></span><span class="room-current-city" id="roomCurrentCity"></span></span>
+          <span class="room-current-action" id="roomCurrentAction">Raum ändern</span>
+        </button>
+        <div class="room-picker" id="roomPicker" hidden>
+          <div class="type-chips" id="roomTypes" role="group" aria-label="Raumart"></div>
+          <div class="room-grid" id="roomGrid"></div>
+        </div>
         <p class="room-hint" id="roomHint" hidden></p>
       </section>
       <section class="block block-last" aria-labelledby="listLabel">
@@ -1050,7 +1068,7 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
     details: false,
     room: 'wohnen',
     roomType: 'Wohnzimmer',
-    roomsExpanded: false,
+    roomsOpen: false,
     autoRoom: true,
     result: null,
     notice: '',
@@ -1627,6 +1645,7 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
   }
 
   function chooseRoom(id) {
+    state.roomsOpen = false;
     state.autoRoom = false;
     state.notice = '';
     state.room = id;
@@ -1644,7 +1663,6 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
       chip.setAttribute('aria-pressed', String(state.roomType === type));
       chip.addEventListener('click', () => {
         state.roomType = type;
-        state.roomsExpanded = false;
         renderRooms();
       });
       chips.appendChild(chip);
@@ -1654,8 +1672,7 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
     const ofType = ROOMS.filter(room => room.type === state.roomType);
     const fitting = ofType.filter(room => fitsRoom(room.id));
     const ordered = [...fitting.filter(room => room.id === state.room), ...fitting.filter(room => room.manual && room.id !== state.room), ...fitting.filter(room => !room.manual && room.id !== state.room)];
-    const shown = state.roomsExpanded ? ordered : ordered.slice(0, 6);
-    shown.forEach(room => {
+    ordered.forEach(room => {
       const button = el('button', 'room-tile');
       button.type = 'button';
       button.setAttribute('aria-pressed', String(state.room === room.id));
@@ -1664,12 +1681,17 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
       button.addEventListener('click', () => chooseRoom(room.id));
       grid.appendChild(button);
     });
-    const more = $('#roomMore');
-    more.hidden = ordered.length <= 6;
-    more.textContent = state.roomsExpanded ? 'Weniger Räume' : `Alle ${ordered.length} Räume zeigen`;
+    const current = PHOTO_ROOMS[state.room];
+    $('#roomCurrentImg').hidden = !current;
+    if (current) $('#roomCurrentImg').src = current.thumb;
+    $('#roomCurrentType').textContent = current ? current.type : 'Leere Wand';
+    $('#roomCurrentCity').textContent = current ? current.city : 'Mit Person zum Größenvergleich';
+    $('#roomCurrentAction').textContent = state.roomsOpen ? 'Schließen' : 'Raum ändern';
+    $('#roomCurrent').setAttribute('aria-expanded', String(state.roomsOpen));
+    $('#roomPicker').hidden = !state.roomsOpen;
     const hint = $('#roomHint');
     const tooBig = !fitting.length;
-    hint.hidden = state.room !== 'gallery' && !tooBig;
+    hint.hidden = !state.roomsOpen || (state.room !== 'gallery' && !tooBig);
     hint.textContent = tooBig ? `${state.roomType === 'Küche' ? 'Keine Küche' : `Kein ${state.roomType}`} ist groß genug für deine Auswahl.` : 'Deine Auswahl ist für alle Räume zu groß. Wir zeigen sie an einer leeren Wand mit einer Person zum Größenvergleich.';
   }
 
@@ -1958,8 +1980,9 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
       render();
       announce('Automatisch angeordnet.');
     });
-    $('#roomMore').addEventListener('click', () => {
-      state.roomsExpanded = !state.roomsExpanded;
+    $('#roomCurrent').addEventListener('click', () => {
+      state.roomsOpen = !state.roomsOpen;
+      if (state.roomsOpen && state.room !== 'gallery') state.roomType = PHOTO_ROOMS[state.room].type;
       renderRooms();
     });
     $('#stripSearch').addEventListener('input', event => {
