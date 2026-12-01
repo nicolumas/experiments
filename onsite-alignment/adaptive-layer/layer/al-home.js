@@ -8,7 +8,7 @@
   if (!B || !AL || B.path() !== '/') return;
 
   function render() {
-    if (!AL.adaptive() || !AL.returning() || B.mode === 'decided' || B.session.get('al-continue-hidden')) return;
+    if (!AL.ideaOn('continue') || (AL.ideaOn('yourlight') && AL.only().length !== 1) || !AL.returning() || B.mode === 'decided' || B.session.get('al-continue-hidden')) return;
     const c = B.earlierWorks()[0];
     const host = document.querySelector('main .container-fluid');
     if (!c || !host) return;

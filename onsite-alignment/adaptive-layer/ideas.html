@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<script src="../assets/gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive lumas.de · five ideas</title>
+<link rel="stylesheet" href="cdn_lumas_de/assets/white/inline.e04527ea4ec0e063e3f4d5cdacb013525c820500.css">
+<style>
+  :root { --ink: #1c1a18; --muted: #5a5752; --ivory: #f7f1e9; --bone: #e4dccf; --hair: #eae2d8; --mark: #c2410c; --display: lumas-utile-display, utile-display-fallback, arial, sans-serif; --body: archivo, arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.55 var(--body); }
+  .wrap { padding: 48px clamp(16px, 5vw, 96px) 80px; display: grid; gap: 72px; max-width: 1440px; margin: 0 auto; }
+  header { display: grid; gap: 12px; max-width: 72ch; }
+  .eyebrow { font: 600 12px/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  h1 { font: 400 48px/1.05 var(--display); margin: 0; text-align: left; }
+  h2 { font: 400 32px/1.1 var(--display); margin: 0; text-align: left; }
+  h3 { font: 600 12px/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; margin: 0 0 10px; text-align: left; }
+  p { margin: 0; max-width: 64ch; }
+  .lede { font-size: 18px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  code { font-size: 12px; background: #f3f1ee; padding: 1px 5px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; }
+  .tools a { color: var(--muted); }
+  .key { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .key i { width: 22px; height: 14px; border: 2px dashed var(--mark); display: inline-block; }
+
+  .modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .mode { display: grid; gap: 6px; padding: 16px; background: var(--ivory); color: var(--ink); text-decoration: none; border-radius: 4px; transition: background .22s; }
+  .mode:hover { background: var(--bone); }
+  .mode b { font: 400 22px/1.2 var(--display); }
+  .mode span { font-size: 13px; color: var(--muted); }
+
+  .idea { display: grid; gap: 28px; padding-top: 40px; border-top: 1px solid var(--bone); }
+  .idea-head { display: grid; gap: 12px; }
+  .verdict { justify-self: start; font: 600 11px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; padding: 7px 10px; border: 1px solid currentColor; }
+  .verdict.go { color: #2f6b3a; } .verdict.wait { color: #8a5a00; } .verdict.kill { color: #9b2c2c; }
+
+  .phones { display: flex; gap: 28px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+  .shot { display: grid; gap: 10px; flex: none; width: 268px; scroll-snap-align: start; }
+  .shot-label { display: flex; align-items: baseline; gap: 10px; font: 600 12px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; }
+  .shot-label .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; letter-spacing: 0; flex: none; }
+  .shot.today .shot-label .n { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+  .phone { width: 268px; height: 580px; border: 8px solid var(--ink); border-radius: 32px; overflow: hidden; position: relative; background: #fff; }
+  .phone iframe { width: 390px; height: 844px; border: 0; transform: scale(.6462); transform-origin: 0 0; }
+  .shot-cap { font-size: 13px; line-height: 1.45; color: var(--muted); min-height: 3.2em; }
+  .shot-cap a { color: var(--ink); }
+
+  .detail { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; }
+  .changes { margin: 0; padding: 0; list-style: none; counter-reset: c; display: grid; gap: 12px; }
+  .changes li { counter-increment: c; display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-size: 15px; }
+  .changes li::before { content: counter(c); display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--ivory); font: 600 11px/1 var(--body); }
+  .changes b { font-weight: 600; }
+  .side { display: grid; gap: 14px; align-content: start; }
+  .evidence { background: var(--ivory); padding: 14px 16px; font-size: 14px; }
+  .evidence b, .redteam b { font-weight: 600; }
+  .redteam { font-size: 14px; border-left: 2px solid var(--bone); padding-left: 14px; }
+  .measure { font-size: 13px; color: var(--muted); }
+  @media (max-width: 900px) { .detail { grid-template-columns: 1fr; } h1 { font-size: 36px; } .modes { grid-template-columns: 1fr 1fr; } }
+
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); counter-reset: f; }
+  .flow > div { padding: 18px 20px 20px; background: var(--ivory); display: grid; gap: 6px; align-content: start; }
+  .flow > div + div { border-left: 1px solid #fff; }
+  .flow > div::before { counter-increment: f; content: counter(f); font: 600 11px/1 var(--body); color: var(--muted); letter-spacing: .08em; }
+  .flow b { font: 400 22px/1.15 var(--display); }
+  .flow span { font-size: 14px; color: var(--muted); }
+  .flow ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .stat b { display: block; font: 400 44px/1 var(--display); margin-bottom: 6px; }
+  .stat span { font-size: 14px; color: var(--muted); }
+  .rules { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
+  @media (max-width: 900px) { .flow, .stats { grid-template-columns: 1fr; } .flow > div + div { border-left: 0; border-top: 1px solid #fff; } }
+
+  .open { font-size: 14px; color: var(--ink); }
+  .open a { color: var(--ink); }
+  .back { font-size: 14px; color: var(--muted); }
+  .back a { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Adaptive lumas.de · five new ideas · 1 December 2026</p>
+    <h1>Five things the shop can’t do today</h1>
+    <p class="lede">Built on the same visitor profile as the proof of concept: what someone looks at, how often, and how close they are to deciding. Each idea runs on today’s lumas.de pages; nothing reaches the real shop.</p>
+    <p class="back"><a href="index.html">Back to the proof of concept</a></p>
+  </header>
+
+  <section class="idea"><div class="idea-head"><p class="eyebrow">Idea 1 · Ein zweiter Blick</p><h2>It notices what you didn’t click</h2><p>While someone scrolls a listing, the site notes the works their eyes rested on (a card at least 60% in view for 1.5 seconds) without opening them. Later, on the next listing or the homepage, those works come back as one quiet row: “Noch einmal ansehen”. Opening a work takes it out.</p><p class="open"><a href="highlights-bestseller.html?al-preset=new&al-only=glance&al-glance-seed">Open on the full shop</a> (the panel bottom left switches personas, today and adaptive)</p></div><div class="phones"><div class="shot today"><div class="shot-label"><span class="n">1</span>Today · bestseller</div><div class="phone"><iframe loading="lazy" title="Listing today" src="highlights-bestseller.html?al-arm=A&al-night=0&mm-ns=g1"></iframe></div><p class="shot-cap">The grid as it is.</p></div><div class="shot"><div class="shot-label"><span class="n">2</span>Idea · bestseller</div><div class="phone"><iframe loading="lazy" title="Listing with second glance" src="highlights-bestseller.html?al-preset=new&al-only=glance&al-glance-seed&al-night=0&mm-focus=.al-strip&mm-mark&mm-ns=g2"></iframe></div><p class="shot-cap">Six works the visitor lingered on earlier, back above the grid.</p></div><div class="shot"><div class="shot-label"><span class="n">3</span>Idea · homepage</div><div class="phone"><iframe loading="lazy" title="Homepage with second glance" src="home.html?al-preset=new&al-only=glance&al-glance-seed&al-night=0&mm-focus=.al-strip&mm-mark&mm-ns=g3"></iframe></div><p class="shot-cap">The same row on the homepage, before the stage.</p></div></div><p class="measure">57% of returning visits never reopen a work they looked at; a glance comes before the click, so this catches interest one step earlier. Closest precedent: retargeting of viewed products. Nobody brings back what was not opened.</p></section>
+  <section class="idea"><div class="idea-head"><p class="eyebrow">Idea 2 · Die Wand hängt um</p><h2>The wall re-hangs while you’re away</h2><p>Someone opens a work from a listing and comes back. The grid has been re-hung: works that rhyme with the one they opened (same artist, subject, colour) glide into the places right after it and settle. One line says so, with an undo.</p><p class="open"><a href="highlights-bestseller.html?al-preset=new&al-only=rehang&al-rehang=%2Fpictures%2Fmarta_contreras_simo%2Fwinda%2F">Open on the full shop</a> (the panel bottom left switches personas, today and adaptive)</p></div><div class="phones"><div class="shot today"><div class="shot-label"><span class="n">1</span>Today · back on the listing</div><div class="phone"><iframe loading="lazy" title="Listing today" src="highlights-bestseller.html?al-arm=A&al-night=0&mm-ns=r1"></iframe></div><p class="shot-cap">Same order as before.</p></div><div class="shot"><div class="shot-label"><span class="n">2</span>Idea · back from WINDA</div><div class="phone"><iframe loading="lazy" title="Listing re-hung" src="highlights-bestseller.html?al-preset=new&al-only=rehang&al-rehang=%2Fpictures%2Fmarta_contreras_simo%2Fwinda%2F&al-night=0&mm-ns=r2"></iframe></div><p class="shot-cap">Marta Contreras Simó’s other works now hang right after WINDA. “Neu gehängt nach WINDA · Rückgängig”.</p></div></div><p class="measure">Makes the adaptation visible and gives it a moment. It changes only when the page loads, never under the cursor. Closest precedent: “Because you viewed” rows. A physical re-hang in place is new.</p></section>
+  <section class="idea"><div class="idea-head"><p class="eyebrow">Idea 3 · Galerielicht</p><h2>The shop dims the lights when you’re deciding</h2><p>When someone is back on a work for the third time or has changed its size or frame, the page goes quiet: campaign banners, ratings, thumbnails and everything below the buy box fade away, the ground warms to a gallery wall and the work is lit. Price, sizes and add to cart stay exactly where they are. “Normale Ansicht” brings the page back.</p><p class="open"><a href="pictures-luc-dratwa-legendary.html?al-preset=evaluating&al-only=light">Open on the full shop</a> (the panel bottom left switches personas, today and adaptive)</p></div><div class="phones"><div class="shot today"><div class="shot-label"><span class="n">1</span>Today · third visit</div><div class="phone"><iframe loading="lazy" title="Artwork page today" src="pictures-luc-dratwa-legendary.html?al-preset=evaluating&al-arm=A&al-night=0&mm-ns=l1"></iframe></div><p class="shot-cap">The campaign box, ratings and carousels compete with the decision.</p></div><div class="shot"><div class="shot-label"><span class="n">2</span>Idea · third visit</div><div class="phone"><iframe loading="lazy" title="Artwork page in gallery light" src="pictures-luc-dratwa-legendary.html?al-preset=evaluating&al-only=light&al-night=0&mm-ns=l2"></iframe></div><p class="shot-cap">Only the work and the buy box remain.</p></div></div><p class="measure">The brand thesis taken literally: the art is the hero, the brand recedes. It removes content at the moment the PDP Trust test showed added content costs revenue. Closest precedent: enclosed checkouts. Nobody does it adaptively on the product page.</p></section>
+  <section class="idea"><div class="idea-head"><p class="eyebrow">Idea 4 · Nach Ladenschluss</p><h2>After hours, the gallery turns its lights down</h2><p>From 20:00 to 6:00 local time the homepage stage is re-hung for the night on a charcoal ground: lit cities, twilight and lamplight, ordered by the visitor’s taste, each work softly lit and slowly breathing. On artwork pages the image stage goes dark so the work glows.</p><p class="open"><a href="home.html?al-preset=exploring&al-only=night&al-night=1">Open on the full shop</a> (the panel bottom left switches personas, today and adaptive)</p></div><div class="phones"><div class="shot today"><div class="shot-label"><span class="n">1</span>Today · 21:30</div><div class="phone"><iframe loading="lazy" title="Homepage today" src="home.html?al-arm=A&al-night=0&mm-ns=n1"></iframe></div><p class="shot-cap">The daytime campaign stage at any hour.</p></div><div class="shot"><div class="shot-label"><span class="n">2</span>Idea · 21:30</div><div class="phone"><iframe loading="lazy" title="Homepage after hours" src="home.html?al-preset=exploring&al-only=night&al-night=1&mm-ns=n2"></iframe></div><p class="shot-cap">“Nach Ladenschluss”: works for the night, hung by the visitor’s eye.</p></div></div><p class="measure">20:00 to 23:59 brings 27% of DE online revenue (GA4, Sep to Nov 2026); 21:00 is the peak hour at €2.64 per session vs €1.96 at 10:00. Night only, with an off switch, because the page ground is white by rule.</p></section>
+  <section class="idea"><div class="idea-head"><p class="eyebrow">Idea 5 · Dein Licht, jetzt</p><h2>Your work, in tonight’s light at your place</h2><p>A returning visitor’s last work hangs at true scale on a wall lit the way their room is lit right now: morning, midday, evening or night, and the weather outside (Open-Meteo). Only the room’s light changes; the work is never re-coloured, it only gets the shadow that light would cast. “In anderem Licht” lets them try the other hours.</p><p class="open"><a href="home.html?al-preset=returning&al-only=yourlight">Open on the full shop</a> (the panel bottom left switches personas, today and adaptive)</p></div><div class="phones"><div class="shot today"><div class="shot-label"><span class="n">1</span>Today · returning</div><div class="phone"><iframe loading="lazy" title="Homepage today" src="home.html?al-preset=returning&al-arm=A&al-night=0&mm-ns=y1"></iframe></div><p class="shot-cap">The same stage, whoever comes back.</p></div><div class="shot"><div class="shot-label"><span class="n">2</span>Idea · evening</div><div class="phone"><iframe loading="lazy" title="Homepage your light evening" src="home.html?al-preset=returning&al-only=yourlight&al-phase=evening&al-weather=clear&al-night=0&mm-ns=y2"></iframe></div><p class="shot-cap">“Legendary, heute Abend bei dir”: low warm light from the right.</p></div><div class="shot"><div class="shot-label"><span class="n">3</span>Idea · rainy night</div><div class="phone"><iframe loading="lazy" title="Homepage your light night" src="home.html?al-preset=returning&al-only=yourlight&al-phase=night&al-weather=rain&al-night=0&mm-ns=y3"></iframe></div><p class="shot-cap">Dark wall, picture light from above.</p></div></div><p class="measure">The most personal of the five: their work, their hour, their weather. Production would use the shipping city or ask for location; the prototype reads Berlin’s weather.</p></section>
+</div>
+</body></html>

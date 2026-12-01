@@ -77,7 +77,7 @@
   function render() {
     document.querySelectorAll('.al-rec, .al-rec-divider, .al-wayback').forEach(n => n.remove());
     const anchor = document.querySelector('.pdp-content section.other-works');
-    if (anchor && AL.adaptive()) {
+    if (anchor && AL.ideaOn('rec')) {
       const rec = carousel();
       if (rec) {
         rec.id = 'al-rec';

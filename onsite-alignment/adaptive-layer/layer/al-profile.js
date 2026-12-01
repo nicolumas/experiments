@@ -85,7 +85,7 @@
   // Demo personas: each writes the profile a visitor in that mode would carry, then the rules decide.
   function preset(name) {
     B.resetAll();
-    ['al-views', 'al-int'].forEach(B.store.del);
+    ['al-views', 'al-int', 'al-glance'].forEach(B.store.del);
     const now = Date.now();
     B.session.set('mm-visit', String(now - 30 * 60000));
     const put = (works, earlier) => {
@@ -111,7 +111,17 @@
   }
 
   const want = qs.get('al-preset');
-  if (want) { if (!S.get('al-consent', true)) S.set('al-consent', true); preset(want); }
+  if (want) {
+    if (!S.get('al-consent', true)) S.set('al-consent', true);
+    if (!qs.has('al-arm')) S.set('al-arm', 'B');   // a persona link shows the adaptive site unless it asks for today's
+    preset(want);
+  }
+
+  // Which pieces run: ?al-only=glance,rehang (sticks for the tab), ?al-only=all brings everything back.
+  // Pieces: continue, lean, rec (the proof of concept) and glance, rehang, light, night, yourlight (the five ideas).
+  if (qs.has('al-only')) { if (qs.get('al-only') === 'all') B.session.del('al-only'); else B.session.set('al-only', qs.get('al-only')); }
+  const only = () => (B.session.get('al-only') || '').split(',').filter(Boolean);
+  const ideaOn = name => adaptive() && (!only().length || only().includes(name));
 
   // arm A and no consent switch every adaptive piece off
   const baseOn = B.on;
@@ -150,7 +160,7 @@
   document.addEventListener('mm-cart-add', () => { applyMode(); document.dispatchEvent(new CustomEvent('al-mode-change')); });
 
   window.AL = {
-    arm, consent, marked, mode, returning, adaptive, interests, views, top, catalogueFor, CAT, preset, applyMode,
+    arm, consent, marked, mode, returning, adaptive, interests, views, top, catalogueFor, CAT, preset, applyMode, ideaOn, only,
     setArm: a => S.set('al-arm', a), setConsent: on => {
       S.set('al-consent', !!on);
       if (!on) { B.resetAll(); ['al-views', 'al-int'].forEach(B.store.del); }   // withdrawal expires the profile

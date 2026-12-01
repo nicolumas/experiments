@@ -1,0 +1,48 @@
+/* Idea 3 · Galerielicht.
+ * When a visitor is clearly deciding (back on this work a third time, or they changed size or frame), the page
+ * dims the lights: campaign banners, ratings and everything below the buy box fade away, the ground warms to a
+ * gallery wall and the work is lit. Price, sizes and add to cart stay exactly where they are.
+ * One quiet control brings the normal page back; once left, it stays off for this work in this visit.
+ * Demo: ?al-light=1 switches it on for the page.
+ */
+(function () {
+  const B = window.MM;
+  const AL = window.AL;
+  if (!B || !AL) return;
+  const qs = new URLSearchParams(location.search);
+
+  function deciding() {
+    const c = B.currentConfig();
+    if (!c) return false;
+    if (qs.get('al-light') === '1') return true;
+    const v = AL.views()[c.abstractId];
+    return AL.mode() === 'evaluating' && !!v && (v.n >= 3 || v.cfg);
+  }
+
+  function on() {
+    const html = document.documentElement;
+    if (html.classList.contains('al-gallery')) return;
+    const c = B.currentConfig();
+    if (!AL.ideaOn('light') || !c || B.session.get('al-light-off-' + c.abstractId) || !deciding()) return;
+    html.classList.add('al-gallery');
+    const stage = document.querySelector('.pdp-preview');
+    if (stage && !document.querySelector('.al-gallery-exit')) {
+      const exit = B.el('<button type="button" class="al-gallery-exit">Normale Ansicht</button>');
+      exit.addEventListener('click', () => {
+        html.classList.remove('al-gallery');
+        B.session.set('al-light-off-' + c.abstractId, '1');
+        exit.remove();
+        B.track('al_light_exit', {});
+        document.dispatchEvent(new CustomEvent('al-slots-change'));
+      });
+      stage.appendChild(exit);
+    }
+    B.track('al_light_on', { mm_sku: c.sku });
+    document.dispatchEvent(new CustomEvent('al-slots-change'));
+  }
+
+  // wait for the view to be counted, then decide; size or frame changes can switch it on later
+  B.ready(() => setTimeout(on, 1300));
+  document.addEventListener('al-mode-change', () => setTimeout(on, 50));
+  setInterval(on, 1500);
+})();

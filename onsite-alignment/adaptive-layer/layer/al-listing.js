@@ -20,18 +20,34 @@
     return Math.min(s, 1);
   }
 
+  // Production's masonry spreads the cards over columns; today's order is the visual reading order.
+  function gridOrder(grid) {
+    return [...grid.querySelectorAll('product-card[data-product]')]
+      .map(el => ({ el, r: el.getBoundingClientRect() }))
+      .sort((a, b) => (Math.round(a.r.top / 40) - Math.round(b.r.top / 40)) || (a.r.left - b.r.left))
+      .map(x => x.el);
+  }
+  // Refill the columns the way a masonry does: each card in turn goes to the shortest column.
+  function reflow(grid, ordered) {
+    const cols = [...grid.querySelectorAll(':scope > .masonry-col')];
+    const heights = cols.map(() => 0);
+    ordered.forEach(el => {
+      if (!cols.length) { grid.appendChild(el); return; }
+      const c = heights.indexOf(Math.min(...heights));
+      cols[c].appendChild(el);
+      heights[c] += el.getBoundingClientRect().height || 300;
+    });
+  }
+  AL.gridOrder = gridOrder;
+  AL.reflow = reflow;
+
   function lean() {
-    if (!LISTING || qs.has('sort') || !AL.adaptive()) return;
+    if (!LISTING || qs.has('sort') || !AL.ideaOn('lean')) return;
     const int = AL.interests();
     if (!Object.keys(int.ar).length && !Object.keys(int.tp).length && !Object.keys(int.co).length) return;
     const grid = document.querySelector('.search-results');
     if (!grid || grid.dataset.alLeaned) return;
-    // Production's masonry spreads the cards over columns; today's order is the visual reading order.
-    const cols = [...grid.querySelectorAll(':scope > .masonry-col')];
-    const cards = [...grid.querySelectorAll('product-card[data-product]')]
-      .map(el => ({ el, r: el.getBoundingClientRect() }))
-      .sort((a, b) => (Math.round(a.r.top / 40) - Math.round(b.r.top / 40)) || (a.r.left - b.r.left))
-      .map(x => x.el);
+    const cards = gridOrder(grid);
     if (cards.length < PINNED + 2) return;
     const ranked = cards.map((el, i) => {
       let d = {};
@@ -41,16 +57,8 @@
     });
     ranked.sort((a, b) => (a.pos - b.pos) || (a.i - b.i));
     let moved = 0;
-    const heights = cols.map(() => 0);
-    ranked.forEach((r, k) => {
-      if (cols.length) {
-        // refill the columns the way a masonry does: each card goes to the shortest column
-        const c = heights.indexOf(Math.min(...heights));
-        cols[c].appendChild(r.el);
-        heights[c] += r.el.getBoundingClientRect().height || 300;
-      } else grid.appendChild(r.el);
-      if (k < r.i) { r.el.setAttribute('data-al-boost', ''); moved++; }
-    });
+    reflow(grid, ranked.map(r => r.el));
+    ranked.forEach((r, k) => { if (k < r.i) { r.el.setAttribute('data-al-boost', ''); moved++; } });
     grid.dataset.alLeaned = String(moved);
     window.dispatchEvent(new Event('resize'));   // let the masonry grid re-lay
     B.track('al_listing_lean', { al_moved: moved });
