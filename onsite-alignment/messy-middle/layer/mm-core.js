@@ -146,8 +146,8 @@
     store.set('mm-recent', SEED.map((s, i) => ({ ...s, ts: now - (i + 2) * 86400000, first: now - (i + 2) * 86400000 })));
   }
   function resetAll() {
-    ['mm-recent', 'mm-cart'].forEach(store.del);
-    ['mm-return-hidden', 'mm-decided'].forEach(session.del);
+    ['mm-recent', 'mm-cart', 'mm-return-dismissed'].forEach(store.del);
+    ['mm-decided'].forEach(session.del);
   }
 
   // Inside the overview's previews, a dialog or a focused field would scroll the overview itself to reveal the
@@ -161,6 +161,21 @@
     const fix = () => { try { if (p.scrollY !== y || p.scrollX !== x) p.scrollTo(x, y); } catch (e) { return; } if (++n < 4) requestAnimationFrame(fix); };
     fix();
   }
+
+  // The campaign is called Art Week in every prototype view (the captured pages say Black Week). Text only:
+  // the campaign graphics keep their artwork.
+  function artWeek(root) {
+    if (!root) return;
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /black\s+week/i.test(n.nodeValue) ? 1 : 3 });
+    const hits = [];
+    while (walk.nextNode()) hits.push(walk.currentNode);
+    hits.forEach(n => { n.nodeValue = n.nodeValue.replace(/black(\s+)week/gi, (m, sp) => (m === m.toUpperCase() ? 'ART' : 'Art') + sp + (m === m.toUpperCase() ? 'WEEK' : 'Week')); });
+  }
+  ready(() => {
+    artWeek(document.body);
+    new MutationObserver(list => list.forEach(r => r.type === 'characterData' ? artWeek(r.target.parentNode) : r.addedNodes.forEach(n => artWeek(n.nodeType === 3 ? n.parentNode : n))))
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
 
   window.MM = { holdParentScroll, on, arm, path, asset, store, session, euro, cm, mobile, track, el, esc, ready, toast, currentConfig, configText, sizeText, restoreUrl,
     remember, recent, earlierWorks, cart, addToCart, cardFor, applyConfig, seedHistory, resetAll, SEED, visitStart, mode: 'exploring' };
@@ -191,6 +206,10 @@
   function preview() {
     const focus = qs.get('mm-focus');
     const open = qs.get('mm-open') || '';
+    // ?mm-size=100 x 100 picks that size on a product page, as a click on production's size button would
+    const size = qs.get('mm-size');
+    const pick = () => { const b = [...document.querySelectorAll('.pdp-products .size')].find(x => x.offsetParent && x.textContent.trim().startsWith(size)); if (b && !b.classList.contains('active')) b.click(); };
+    if (size) [0, 900, 1600].forEach(t => setTimeout(pick, t));   // production re-renders the size row after mount
     if (open.startsWith('search:')) {
       const words = open.slice(7);
       const navBtn = mobile() && [...document.querySelectorAll('bottom-nav button, bottom-nav a')].find(b => /^\s*Suche\s*$/.test(b.textContent));
@@ -225,5 +244,5 @@
       [1800, 3200, 4600].forEach(t => setTimeout(go, t));
     }
   }
-  if (qs.has('mm-focus') || qs.has('mm-open')) ready(() => setTimeout(preview, 600));
+  if (qs.has('mm-focus') || qs.has('mm-open') || qs.has('mm-size')) ready(() => setTimeout(preview, 600));
 })();

@@ -27,7 +27,8 @@
   if (want) {
     B.resetAll();
     if (want === 'returning' || want === 'evaluating') B.seedHistory();
-    if (want === 'evaluating') B.store.set('mm-cart', [{ ...B.SEED[0], ts: Date.now() }]);
+    // ?mm-cart=N puts N works in the cart (default 1), never the work on this page
+    if (want === 'evaluating') B.store.set('mm-cart', B.SEED.filter(s => s.url !== B.path()).slice(0, Math.max(1, +qs.get('mm-cart') || 1)).map(s => ({ ...s, ts: Date.now() })));
     if (want === 'decided') B.session.set('mm-decided', '1');
     B.session.set('mm-visit', String(Date.now()));
   }

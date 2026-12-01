@@ -66,7 +66,7 @@
   function infoBanner() {
     const b = document.querySelector('.pdp-info-banner');
     if (!b || b.querySelector('.mm-free-info')) return;
-    b.appendChild(B.el(`<div class="bg-sunken p-1 mm-free-info"><h3 class="headline-medium-section text-wrap-balance">Black Week</h3>
+    b.appendChild(B.el(`<div class="bg-sunken p-1 mm-free-info"><h3 class="headline-medium-section text-wrap-balance">Art Week</h3>
       <p class="headline-medium-section text-wrap-balance mb-1">Rahmen inklusive</p>
       <p class="bg-page color-secondary text-sm px-1 py-1 text-wrap-balance">Wähle einen Rahmen, du zahlst den Preis ohne Rahmen.</p></div>`));
   }
@@ -92,9 +92,9 @@
         <div class="mm-free-desc">Im Wert von ${B.euro(f.priceRaw - s.base.priceRaw)}. Du zahlst ${B.euro(s.base.priceRaw)}.</div></div>
         <button type="button" class="mm-works-atc" data-mm-frame="${i}">Mit diesem Rahmen</button></div>`;
     }).join('');
-    dialog = B.el(`<dialog class="mm-free-dialog" aria-label="Dein Rahmen zur Black Week">
+    dialog = B.el(`<dialog class="mm-free-dialog" aria-label="Dein Rahmen zur Art Week">
       <div class="mm-free-head"><form method="dialog"><button class="mm-free-x" aria-label="Schließen"></button></form>
-        <h4>Dein Rahmen zur Black Week</h4><p>Wähle einen Rahmen, er ist im Preis enthalten.</p></div>
+        <h4>Dein Rahmen zur Art Week</h4><p>Wähle einen Rahmen, er ist im Preis enthalten.</p></div>
       <div class="mm-free-options">${opts}</div>
       <div class="mm-free-foot"><button type="button" class="mm-free-skip">Ohne Rahmen in den Warenkorb</button></div>
     </dialog>`);

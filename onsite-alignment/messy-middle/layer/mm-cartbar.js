@@ -23,26 +23,32 @@
     return r.height && r.top < innerHeight ? Math.max(0, innerHeight - r.top) : 0;
   }
 
-  // On a product page of a different work than the cart's, the bar offers the side-by-side view.
-  function otherWorkHere(c) {
+  // On a product page of a work that isn't in the cart, the bar offers to set it beside the cart's works.
+  function otherWorkHere(cart) {
     const here = B.currentConfig();
-    return here && here.abstractId !== c.abstractId ? here : null;
+    return here && !cart.some(c => c.abstractId === here.abstractId) ? here : null;
   }
 
+  // One line for any cart size: the work's name, or the first name and how many more, and the total.
   function render(fresh) {
     const cart = B.cart();
     if (!cart.length || B.mode === 'decided') { if (bar) { bar.remove(); bar = null; } return; }
-    const c = cart[0];
-    const more = cart.length - 1;
-    const here = otherWorkHere(c);
+    const n = cart.length;
+    const total = cart.reduce((sum, c) => sum + c.price, 0);
+    const here = otherWorkHere(cart);
+    const names = n === 1 ? B.esc(cart[0].title) : `${B.esc(cart[0].title)} <span class="mm-cartbar-more">+ ${n - 1} ${n === 2 ? 'weiteres Werk' : 'weitere Werke'}</span>`;
     const html = `<aside class="mm-cartbar${here ? ' has-compare' : ''}" aria-label="Warenkorb">
-      <a class="mm-cartbar-work" href="${B.esc(B.restoreUrl(c))}"><img src="${B.esc(B.asset(c.thumb || c.image))}" alt="">
-        <span class="mm-cartbar-text"><span class="mm-cartbar-label">Im Warenkorb${more ? ` · ${cart.length} Werke` : ''}${here ? ` · <button type="button" class="mm-cartbar-compare mm-cartbar-compare-inline">Vergleichen</button>` : ''}</span>
-        <span class="mm-cartbar-line"><span class="mm-cartbar-title">${B.esc(c.title)}</span><span class="mm-cartbar-price">${B.euro(c.price)}</span></span></span></a>
-      <span class="mm-cartbar-actions">
-        ${here ? `<button type="button" class="mm-cartbar-compare">Vergleichen</button>` : ''}
-        <a class="mm-cartbar-go" href="#checkout">Zur Kasse</a>
-      </span>
+      ${here ? `<button type="button" class="mm-cartbar-compare mm-cartbar-compare-row"><span class="mm-cartbar-compare-icon" aria-hidden="true"></span>Neben ${n === 1 ? 'dein Werk' : 'deine Werke'} im Warenkorb stellen<span class="mm-cartbar-chev" aria-hidden="true">→</span></button>` : ''}
+      <div class="mm-cartbar-main">
+        <a class="mm-cartbar-work" href="${B.esc(B.restoreUrl(cart[0]))}">
+          <span class="mm-cartbar-stack">${cart.slice(0, 3).map(c => `<img src="${B.esc(B.asset(c.thumb || c.image))}" alt="">`).join('')}</span>
+          <span class="mm-cartbar-text"><span class="mm-cartbar-label">${n === 1 ? 'Im Warenkorb' : `${n} Werke im Warenkorb`}</span>
+          <span class="mm-cartbar-line"><span class="mm-cartbar-title">${names}</span><span class="mm-cartbar-price">${B.euro(total)}</span></span></span></a>
+        <span class="mm-cartbar-actions">
+          ${here ? `<button type="button" class="mm-cartbar-compare mm-cartbar-compare-link">Nebeneinander vergleichen</button>` : ''}
+          <a class="mm-cartbar-go" href="#checkout">Zur Kasse</a>
+        </span>
+      </div>
     </aside>`;
     if (bar) bar.remove();
     bar = B.el(html);
@@ -53,33 +59,35 @@
     if (fresh) { bar.classList.add('is-fresh'); setTimeout(() => bar && bar.classList.remove('is-fresh'), 1600); }
     bar.querySelector('.mm-cartbar-go').addEventListener('click', e => {
       e.preventDefault();
-      B.track('cartbar_click', { mm_target: 'checkout', mm_items: cart.length });
+      B.track('cartbar_click', { mm_target: 'checkout', mm_items: n });
       B.toast('Prototyp: hier geht es direkt zur Kasse.');
     });
     bar.querySelector('.mm-cartbar-work').addEventListener('click', () => B.track('cartbar_click', { mm_target: 'work' }));
-    bar.querySelectorAll('.mm-cartbar-compare').forEach(cmp => cmp.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openCompare(c, here); }));
-    B.track('cartbar_view', { mm_items: cart.length, mm_fresh: !!fresh, mm_compare: !!here });
-    if (here && !fresh && new URLSearchParams(location.search).get('mm-open') === 'compare') setTimeout(() => openCompare(c, here), 700);
+    bar.querySelectorAll('.mm-cartbar-compare').forEach(cmp => cmp.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openCompare(cart, here); }));
+    B.track('cartbar_view', { mm_items: n, mm_fresh: !!fresh, mm_compare: !!here });
+    if (here && !fresh && new URLSearchParams(location.search).get('mm-open') === 'compare') setTimeout(() => openCompare(cart, here), 700);
   }
 
-  // Side by side, drawn at true relative size (outer cm), so "which is bigger on my wall" needs no maths.
-  function openCompare(inCart, here) {
+  // The cart's works and this one side by side, drawn at true relative size (outer cm), so "how do they look
+  // together on my wall" needs no maths.
+  function openCompare(cart, here) {
     closeCompare();
-    const maxH = B.mobile() ? 150 : 190;
-    const scale = maxH / Math.max(inCart.h, here.h);
+    const works = cart.slice(0, 3);
+    const maxH = B.mobile() ? (works.length > 1 ? 110 : 150) : 190;
+    const scale = maxH / Math.max(here.h, ...works.map(c => c.h));
     const fig = (c, label) => `<figure class="mm-compare-fig">
       <div class="mm-compare-frame" style="height:${maxH + 24}px"><img src="${B.esc(B.asset(c.framed || c.image))}" alt="${B.esc(c.title)}" style="width:${Math.round(c.w * scale)}px;height:${Math.round(c.h * scale)}px" onerror="this.src='${B.esc(B.asset(c.image))}'"></div>
       <figcaption><span class="mm-compare-label">${label}</span><strong>${B.esc(c.title)}</strong><span>${B.esc(B.sizeText(c))} · ${B.euro(c.price)}</span></figcaption></figure>`;
-    sheet = B.el(`<div class="mm-compare-layer" role="dialog" aria-label="Nebeneinander vergleichen"><div class="mm-compare">
+    sheet = B.el(`<div class="mm-compare-layer" role="dialog" aria-label="Nebeneinander vergleichen"><div class="mm-compare${works.length > 1 ? ' is-multi' : ''}">
       <div class="mm-compare-head"><p class="mm-compare-heading">Nebeneinander, im Größenverhältnis</p><button type="button" class="mm-works-close" aria-label="Schließen">×</button></div>
-      <div class="mm-compare-row">${fig(inCart, 'Im Warenkorb')}${fig(here, 'Dieses Werk')}</div>
+      <div class="mm-compare-row" style="--n:${works.length + 1}">${works.map(c => fig(c, 'Im Warenkorb')).join('')}${fig(here, 'Dieses Werk')}</div>
       <div class="mm-compare-actions">
-        <button type="button" class="btn btn-secondary mm-compare-add">Beide nehmen</button>
+        <button type="button" class="btn btn-secondary mm-compare-add">${works.length > 1 ? 'Auch nehmen' : 'Beide nehmen'}</button>
         <a class="btn btn-primary mm-compare-go" href="#checkout">Zur Kasse</a>
       </div></div></div>`);
     document.body.appendChild(sheet);
     requestAnimationFrame(() => sheet && sheet.classList.add('is-on'));
-    B.track('compare_open', { mm_cart_sku: inCart.sku, mm_sku: here.sku });
+    B.track('compare_open', { mm_cart_items: cart.length, mm_sku: here.sku });
     sheet.addEventListener('click', e => { if (e.target === sheet) closeCompare(); });
     sheet.querySelector('.mm-works-close').addEventListener('click', closeCompare);
     sheet.querySelector('.mm-compare-go').addEventListener('click', e => { e.preventDefault(); B.track('cartbar_click', { mm_target: 'checkout_compare' }); B.toast('Prototyp: hier geht es direkt zur Kasse.'); });

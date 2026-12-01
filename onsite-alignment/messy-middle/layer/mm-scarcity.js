@@ -1,66 +1,63 @@
-/* Idea 6: Scarcity only when true.
+/* Idea 6: Urgency only where the data holds.
  * PROTO HEADER
  *   ID:          PROTO-2026-MM6
- *   Hypothesis:  [ASSUMPTION] Replacing the demand indicator's sell-out claims with the one fact that always holds
- *                (an edition's price rises in steps as it sells), and showing it only to visitors who are already
- *                weighing a work, keeps revenue per product-page visitor level or better, because the paper found
- *                scarcity the weakest of six biases and off-putting to explorers, and 501 sizes now say
- *                "bald ausverkauft" with a median of 15 years left to sell out.
- *   Prior:       PDP urgency indicator red-team 17 Nov 2026 (never tested, live 100%); Edition Register decision:
- *                no copy counts; brandbook s14: no extra urgency layer, no "!".
+ *   Hypothesis:  [ASSUMPTION] If the demand indicator keeps production's real data (stage, share sold, copies left
+ *                at this price) but takes one compact line, and appears only on sizes where its claim comes true
+ *                within 12 months at the last 12 months' sales pace, revenue per product-page visitor holds or
+ *                rises, because 501 sizes say "bald ausverkauft" with a median of 15 years left to sell out, and a
+ *                claim that doesn't come true costs trust with returning collectors.
+ *   Prior:       PDP urgency indicator red-team 17 Nov 2026 (never tested, live 100%); brandbook s14: no "!".
  *   Goals:       primary ATC, revenue per PDP visitor · secondary demand_view [UNBOUND]
- *   Variants:    ?mm-scar=a today (control) | b the true fact, hidden for explorers (default) | c no indicator
+ *   Variants:    ?mm-scar=a today (control) | b compact, every size | c compact, only where it holds (default)
+ *                | d no indicator (holdback)
  *   Status:      exploration
+ *
+ * The rule needs two numbers per size that the shop feed already carries: copies available (copies_available_sap)
+ * and copies sold in the last 365 days (soldCounter365days). In production it would be a flag computed with the
+ * indicator in FrontendProductBuilder; here the values for the captured pages are copied from the DE feed.
  */
 (function () {
   const B = window.MM;
   if (!B || !B.on('scarcity')) return;
   const qs = new URLSearchParams(location.search);
-  const variant = qs.get('mm-scar') || 'b';   // from the link only, so arms can sit side by side
+  const variant = qs.get('mm-scar') || 'c';   // from the link only, so arms can sit side by side
   if (variant === 'a') return;
 
-  // The fact behind every stage: production raises an edition's price at fixed shares of the edition sold
-  // (FrontendProductBuilder::getStage). No copy count, no sell-out claim.
-  const TRUE_TEXT = {
-    discovery: 'Neue Edition zum Startpreis. Der Preis steigt in Stufen, je mehr Exemplare verkauft sind.',
-    popular: 'Der Preis dieser Edition steigt in Stufen, je mehr Exemplare verkauft sind.',
-    high: 'Der Preis dieser Edition steigt in Stufen, je mehr Exemplare verkauft sind.',
-    last: 'Diese Edition ist in ihrer letzten Preisstufe.',   // stage last = status LAST_PRINTS, the top price tier
+  // DE feed, 1 Dec 2026: [copies available, sold in the last 365 days]
+  const PACE = {
+    LDR12: [60, 3], LDR11: [66, 4], LDR19: [52, 0],
+    IME112: [74, 22], IME111: [36, 40], IME110: [27, 30], IME109: [70, 3],
+    MCS54: [96, 4], MCS53: [90, 10], MCS52: [97, 3], ACR30: [97, 3], APU03: [114, 1],
   };
+  const HORIZON = 12;   // months within which the claim has to come true
 
-  function stageOf(di) {
-    const a = di.querySelector('.active');
-    return a ? [...a.classList].find(k => TRUE_TEXT[k]) : 'popular';
+  // Months until the claim comes true at the current pace: sell-out for "high" and "last" (their copy promises a
+  // sell-out), the next price step for "discovery" and "popular" (copies left at this price).
+  function monthsToClaim(di) {
+    const pace = PACE[di.dataset.sku];
+    if (!pace || !pace[1]) return Infinity;
+    const stage = di.querySelector('.active')?.classList;
+    const left = stage && (stage.contains('high') || stage.contains('last')) ? pace[0] : +di.dataset.copiesLeft || pace[0];
+    return (left / pace[1]) * 12;
   }
 
   function apply() {
-    const hide = variant === 'c' || B.mode === 'exploring';
-    document.documentElement.classList.toggle('mm-scar-hidden', hide);
-    if (hide) return;
+    const root = document.documentElement;
+    root.classList.toggle('mm-scar-hidden', variant === 'd');
+    root.classList.add('mm-di-compact');
     document.querySelectorAll('demand-indicator').forEach(di => {
       const p = di.querySelector('p');
-      if (p && !p.dataset.mmTrue) { p.textContent = TRUE_TEXT[stageOf(di)]; p.dataset.mmTrue = '1'; }
-    });
-  }
-
-  // The social proof bar can rotate to "Preis steigt in N Editionen", a copy count; one truthful line is enough.
-  function quietProofBar() {
-    document.querySelectorAll('social-proof-bar').forEach(bar => {
-      bar.setAttribute('data-edition-eligible', '');
-      bar.setAttribute('data-copies-until-price-rise', '0');
-      new MutationObserver(() => {
-        bar.classList.toggle('mm-hide-count', /Preis steigt in/.test(bar.textContent));
-      }).observe(bar, { childList: true, subtree: true, characterData: true });
+      if (p && !p.dataset.mmText) { p.dataset.mmText = '1'; p.textContent = p.textContent.replace(/\s*!+\s*$/, ''); }
+      di.classList.toggle('mm-di-off', variant === 'c' && monthsToClaim(di) > HORIZON);
     });
   }
 
   B.ready(() => {
     if (!document.querySelector('demand-indicator')) return;
-    quietProofBar();
     apply();
-    // production swaps the visible indicator per size; keep every one truthful
+    // production renders one indicator per size and shows the selected one
     new MutationObserver(apply).observe(document.querySelector('.pdp-container') || document.body, { childList: true, subtree: true });
-    B.track('demand_view', { mm_variant: variant, mm_hidden: document.documentElement.classList.contains('mm-scar-hidden') });
+    const di = document.querySelector('demand-indicator:not([hidden])');
+    B.track('demand_view', { mm_variant: variant, mm_sku: di?.dataset.sku, mm_shown: !!di && !di.classList.contains('mm-di-off') });
   });
-  document.addEventListener('mm-cart-add', apply);
 })();
