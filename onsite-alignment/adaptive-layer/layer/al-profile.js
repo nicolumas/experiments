@@ -113,7 +113,7 @@
   const want = qs.get('al-preset');
   if (want) { if (!S.get('al-consent', true)) S.set('al-consent', true); preset(want); }
 
-  // The adaptive arm switches the resume pieces (mm-return, mm-works) on; arm A and no consent switch them off.
+  // arm A and no consent switch every adaptive piece off
   const baseOn = B.on;
   B.on = name => ((name === 'return' || name === 'works') ? adaptive() && baseOn(name) : baseOn(name));
 

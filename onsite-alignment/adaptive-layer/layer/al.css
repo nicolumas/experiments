@@ -1,34 +1,44 @@
-/* Adaptive layer proof of concept: layout only, V2 colours from mm.css. */
+/* Adaptive layer proof of concept. Production's components carry the look; this file only adds the
+ * homepage row, the one-line way back and the demo panel. V2 colours (mm.css tokens). */
 
-/* Artwork page blocks, below the buy box */
-.al-pdp { margin: 24px 0 8px; padding-top: 20px; border-top: 1px solid var(--mm-line); text-align: left; }
-.al-pdp-eyebrow { font: 600 12px/1.2 var(--mm-body); letter-spacing: .1em; text-transform: uppercase; color: var(--mm-muted); margin: 0 0 12px; }
-.al-pdp-sub { font: 400 14px/1.4 var(--mm-body); color: var(--mm-muted); margin: -6px 0 14px; }
-.al-pdp-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
-.al-pdp a { display: grid; gap: 2px; color: var(--mm-ink); text-decoration: none; }
-.al-pdp-img { display: grid; place-items: end center; aspect-ratio: 1; background: #fff; margin-bottom: 6px; }
-.al-pdp-img img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-.al-pdp-title { font: 400 15px/1.25 var(--mm-display); }
-.al-pdp-artist { font: 400 13px/1.3 var(--mm-body); color: var(--mm-muted); }
-.al-pdp-price { font: 600 13px/1.3 var(--mm-body); }
-.al-pdp a:hover .al-pdp-title { text-decoration: underline; }
+/* Homepage: one slim row above the campaign stage */
+.al-continue { background: #fff; border-bottom: 1px solid var(--mm-line); animation: al-rise .42s var(--mm-ease); }
+.al-continue.is-leaving { opacity: 0; transition: opacity .2s; }
+.al-continue-inner { display: flex; align-items: center; gap: 16px; min-height: 76px; padding-top: 10px; padding-bottom: 10px; }
+.al-continue-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; color: var(--mm-ink); text-decoration: none; }
+.al-continue-art { height: 56px; width: auto; max-width: 84px; object-fit: contain; display: block; flex: none; }
+.al-continue-text { display: grid; gap: 2px; min-width: 0; text-align: left; }
+.al-continue-title { font: 400 19px/1.2 var(--mm-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-continue-meta { font: 400 14px/1.3 var(--mm-body); color: var(--mm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-continue-price { margin-left: auto; font: 600 15px/1 var(--mm-body); white-space: nowrap; }
+.al-continue-link:hover .al-continue-title { text-decoration: underline; text-underline-offset: 3px; }
+.al-continue-atc { flex: none; height: 40px; padding: 0 18px; border: 1px solid var(--mm-ink); background: #fff; color: var(--mm-ink); font: 600 12px/1 var(--mm-body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: background .2s var(--mm-ease), color .2s var(--mm-ease); }
+.al-continue-atc:hover { background: var(--mm-ink); color: #fff; }
+.al-continue-atc:disabled { border-color: var(--mm-line); color: var(--mm-muted); background: #fff; cursor: default; }
+.al-continue-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; border: 0; background: none; color: var(--mm-muted); cursor: pointer; }
+.al-continue-x:hover { color: var(--mm-ink); }
+@keyframes al-rise { from { transform: translateY(-6px); } to { transform: none; } }   /* transform only: a paused animation never hides the row */
 
-.al-pdp-compare-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
-.al-pdp-compare-row li .al-pdp-img { aspect-ratio: auto; height: auto; }
-.al-pdp-compare-row li .al-pdp-img img { width: var(--al-w); max-height: 150px; height: auto; }
-.al-pdp-compare-row a[aria-current] .al-pdp-title::after { content: 'diese Seite'; display: block; font: 400 12px/1.3 var(--mm-body); color: var(--mm-muted); }
-.al-pdp-room { margin-top: 14px; background: none; border: 0; padding: 0; font: 600 14px/1.3 var(--mm-body); color: var(--mm-ink); text-decoration: underline; cursor: pointer; }
+@media (max-width: 767px) {
+  .al-continue-inner { gap: 8px; min-height: 68px; }
+  .al-continue-link { gap: 12px; }
+  .al-continue-art { height: 48px; max-width: 64px; }
+  .al-continue-title { font-size: 17px; }
+  .al-continue-meta { font-size: 13px; }
+  .al-continue-price { display: none; }
+  .al-continue-atc { display: none; }
+}
 
-/* Phone: the way back to "Deine Werke" */
-.al-pdp-works { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; margin: 16px 0 0; padding: 12px 14px; background: var(--mm-ivory); border: 0; border-radius: 4px; text-align: left; color: var(--mm-ink); cursor: pointer; }
-.al-pdp-works-text { display: grid; gap: 2px; font: 400 13px/1.3 var(--mm-body); color: var(--mm-muted); }
-.al-pdp-works-text strong { font: 600 14px/1.3 var(--mm-body); color: var(--mm-ink); }
+/* Artwork page: one quiet line back to the carousel */
+.al-wayback { display: block; margin-top: 8px; font: 400 13px/1.4 var(--mm-body); color: var(--mm-ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Mark what adapts (demo) */
-[data-al-mark] .mm-return, [data-al-mark] .mm-works-entry, [data-al-mark] .al-pdp, [data-al-mark] .al-pdp-works,
+[data-al-mark] .al-continue, [data-al-mark] .al-rec, [data-al-mark] .al-wayback,
 [data-al-mark] product-card[data-al-boost] { outline: 2px dashed #c2410c !important; outline-offset: 4px; }
 
-/* Demo panel */
+@media (prefers-reduced-motion: reduce) { .al-continue { animation: none; } }
+
+/* Demo panel (not part of the shop) */
 .al-insp { position: fixed; left: 16px; bottom: 16px; z-index: 2147483000; font: 400 14px/1.4 var(--mm-body); color: var(--mm-ink); }
 .al-insp-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--mm-ink); color: #fff; border: 0; border-radius: 999px; font: 600 13px/1 var(--mm-body); cursor: pointer; box-shadow: 0 6px 20px rgba(28, 26, 24, .18); }
 .al-insp-dot { width: 8px; height: 8px; border-radius: 50%; background: #e7a15a; }
@@ -43,7 +53,7 @@
 .al-insp-seg button { border: 0; background: none; padding: 8px; border-radius: 4px; font: 600 13px/1 var(--mm-body); color: var(--mm-muted); cursor: pointer; }
 .al-insp-seg button[aria-pressed="true"] { background: #fff; color: var(--mm-ink); box-shadow: 0 1px 3px rgba(28, 26, 24, .12); }
 .al-insp section { padding: 12px 0; border-top: 1px solid var(--mm-line); }
-.al-insp h4 { margin: 0 0 8px; font: 600 11px/1.2 var(--mm-body); letter-spacing: .1em; text-transform: uppercase; color: var(--mm-muted); text-align: left; }
+.al-insp h4 { margin: 0 0 8px; font: 600 12px/1.2 var(--mm-body); color: var(--mm-muted); text-align: left; }
 .al-insp-mode { margin: 0 0 4px; display: flex; gap: 8px; align-items: baseline; }
 .al-insp-mode b { font: 400 18px/1.2 var(--mm-display); }
 .al-insp-mode em { font: 600 12px/1 var(--mm-body); font-style: normal; background: var(--mm-ivory); padding: 4px 8px; border-radius: 999px; }
@@ -52,23 +62,16 @@
 .al-insp-bars li { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; font-size: 13px; }
 .al-insp-bars span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .al-insp-bars i { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--mm-ink) var(--v), var(--mm-line) var(--v)); }
-.al-insp-works { display: flex; gap: 6px; }
-.al-insp-works img { width: 44px; height: 44px; object-fit: cover; background: var(--mm-ivory); }
+.al-insp-works { display: flex; gap: 6px; align-items: flex-end; }
+.al-insp-works img { height: 40px; width: auto; max-width: 64px; object-fit: contain; }
 .al-insp-slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .al-insp-slots li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--mm-muted); }
 .al-insp-slots li.is-on { color: var(--mm-ink); }
 .al-insp-slots li.is-on small { color: #2f6b3a; font-weight: 600; }
 .al-insp-slots small { white-space: nowrap; font-size: 12px; }
 .al-insp-personas { display: flex; flex-wrap: wrap; gap: 6px; }
-.al-insp-personas button { border: 1px solid var(--mm-bone); background: #fff; border-radius: 999px; padding: 6px 10px; font: 600 12px/1 var(--mm-body); cursor: pointer; color: var(--mm-ink); }
+.al-insp-personas button { border: 1px solid var(--mm-bone); background: #fff; border-radius: 999px; padding: 8px 12px; font: 600 12px/1 var(--mm-body); cursor: pointer; color: var(--mm-ink); }
 .al-insp-personas button:hover { background: var(--mm-ivory); }
 .al-insp-toggles { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--mm-line); font-size: 13px; }
 .al-insp-toggles label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
-.al-insp-toggles label span::before { display: none; }
-
-@media (max-width: 1023px) {
-  .al-insp { left: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
-}
-@media (max-width: 767px) {
-  .al-pdp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+@media (max-width: 1023px) { .al-insp { left: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); } }

@@ -20,15 +20,15 @@
   function slotsHere() {
     const p = B.path();
     const out = [];
-    if (p === '/') out.push(['Willkommen zurück auf der Startseite', !!document.querySelector('.mm-return'), 'nur wer wiederkommt']);
-    if (!B.mobile()) out.push(['Zuletzt angesehen im Header', !!document.querySelector('.mm-works-entry'), 'ab einem angesehenen Werk']);
+    if (p === '/') out.push(['„Weiter mit“ über der Bühne', !!document.querySelector('.al-continue'), 'nur wer wiederkommt']);
     if (document.querySelector('.search-results')) {
       const n = +(document.querySelector('.search-results')?.dataset.alLeaned || 0);
       out.push([`Liste nach Vorlieben${n ? `, ${n} Werke weiter oben` : ''}`, n > 0, 'erste vier bleiben']);
     }
     if (document.querySelector('.pdp-container')) {
-      out.push(['Werkseite passend zum Modus', !!document.querySelector('.al-pdp'), 'Stöbert oder Vergleicht']);
-      if (B.mobile()) out.push(['Deine Werke unter dem Kaufbereich', !!document.querySelector('.al-pdp-works'), 'nur wer wiederkommt']);
+      const rec = document.querySelector('.al-rec .like-h2')?.textContent;
+      out.push([rec ? `Karussell „${rec}“` : 'Karussell nach Modus', !!rec, 'Stöbert, Vergleicht oder kommt zurück']);
+      out.push(['Eine Zeile zurück unter dem Kaufbereich', !!document.querySelector('.al-wayback'), 'nur wer wiederkommt']);
     }
     return out;
   }

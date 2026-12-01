@@ -1,25 +1,24 @@
-/* Adaptive layer: the artwork page answers the mode (spec 6.4.3), below the buy box, never inside it.
- *   exploring   "In diese Richtung": works close to this one and to what the visitor leans towards
- *   evaluating  the works they keep coming back to, side by side at true relative size, plus the room view
- *   decided/new nothing extra
- * Phones also get the way back to "Deine Werke" for returning visitors (spec 6.4.1).
+/* Adaptive layer: the artwork page answers the mode (spec 6.4.1 and 6.4.3), with production's own module.
+ * Nothing is added inside or around the buy box except one quiet line for returning visitors.
+ * Below the fold, next to production's "Weitere Werke von …", one carousel in production's markup:
+ *   returning or comparing  "Zuletzt angesehen": their works in the size and frame they chose
+ *   exploring               "In diese Richtung": works close to this one and to their taste
+ *   new or decided          nothing; the page stays as today
  */
 (function () {
   const B = window.MM;
   const AL = window.AL;
   if (!B || !AL) return;
 
-  const fromCents = c => (c ? 'ab ' + B.euro(c) : '');
-
-  function similar(here) {
+  function similar() {
+    const here = AL.catalogueFor(B.path());
     const int = AL.interests();
     const seen = new Set(B.recent().map(w => w.url));
     const ht = new Set(here?.topic || []);
     const hc = new Set((here?.colors || []).filter(c => c !== 'colorful'));
-    return AL.CAT.filter(w => w.url !== B.path() && !seen.has(w.url) && w.image)
+    return AL.CAT.filter(w => w.url !== B.path() && !seen.has(w.url) && w.image && (!here || w.artist !== here.artist))
       .map(w => {
         let s = 0;
-        if (here && w.artist === here.artist) s += 1.2;
         w.topic.forEach(t => { if (ht.has(t)) s += 1; s += (int.tp[t] || 0) / 100; });
         w.colors.forEach(c => { if (hc.has(c)) s += 0.5; s += (int.co[c] || 0) / 200; });
         s += (int.ar[w.artist] || 0) / 100;
@@ -27,78 +26,74 @@
       })
       .filter(x => x.s > 0.9)
       .sort((a, b) => b.s - a.s)
-      .slice(0, 6)
+      .slice(0, 10)
       .map(x => x.w);
   }
 
-  function exploringBlock() {
-    const here = AL.catalogueFor(B.path());
-    const works = similar(here);
-    if (works.length < 4) return null;
-    return B.el(`<section class="al-pdp al-pdp-similar" aria-label="In diese Richtung">
-      <p class="al-pdp-eyebrow">In diese Richtung</p>
-      <ul class="al-pdp-grid">${works.map(w => `<li><a href="${B.esc(w.url)}">
-        <span class="al-pdp-img"><img src="${B.esc(w.image)}" alt="" loading="lazy"></span>
-        <span class="al-pdp-title">${B.esc(w.title)}</span><span class="al-pdp-artist">${B.esc(w.artist)}</span>
-        <span class="al-pdp-price">${B.esc(fromCents(w.price))}</span></a></li>`).join('')}</ul>
+  // production's carousel item, filled with our work
+  function item(href, img, title, line) {
+    return `<div class="item"><a href="${B.esc(href)}">
+      <picture class="image-container"><img alt="${B.esc(title)}" src="${B.esc(img)}" style="aspect-ratio: 1" onload="this.style.aspectRatio = this.naturalWidth / this.naturalHeight"></picture>
+      <div class="artwork-container"><div><p class="artwork">${B.esc(title)}</p><p class="motive-group">${B.esc(line)}</p></div></div>
+    </a></div>`;
+  }
+
+  function carousel() {
+    const m = AL.mode();
+    const mine = B.recent().filter(w => w.url !== B.path());
+    let heading;
+    let items;
+    if ((AL.returning() || m === 'evaluating') && mine.length) {
+      heading = 'Zuletzt angesehen';
+      items = mine.map(w => item(B.restoreUrl(w), B.asset(w.thumb || w.image), w.title, `${B.sizeText(w)} · ${B.euro(w.price)}`));
+    } else if (m === 'exploring') {
+      const works = similar();
+      if (works.length < 4) return null;
+      heading = 'In diese Richtung';
+      items = works.map(w => item(w.url, w.image, w.title, w.artist));
+    } else return null;
+    return B.el(`<section class="recommendations other-works container al-rec">
+      <div class="like-h2">${heading}</div>
+      <div aria-label="${heading}" class="product-carousel" role="region" style="white-space: nowrap; overflow-x: auto; width: 100%;" tabindex="0">${items.join('')}</div>
     </section>`);
   }
 
-  function evaluatingBlock() {
-    const here = B.currentConfig();
-    if (!here) return null;
-    const v = AL.views();
-    const others = B.recent().filter(w => w.abstractId !== here.abstractId).sort((a, b) => (v[b.abstractId]?.n || 0) - (v[a.abstractId]?.n || 0)).slice(0, 2);
-    if (!others.length) return null;
-    const set = [here, ...others];
-    const maxW = Math.max(...set.map(w => w.w || 0)) || 1;
-    const roomBtn = document.querySelector('.pdp-container use[href="#room"]')?.closest('button, a');
-    return B.el(`<section class="al-pdp al-pdp-compare" aria-label="Deine Auswahl im Vergleich">
-      <p class="al-pdp-eyebrow">Deine Auswahl im Vergleich</p>
-      <p class="al-pdp-sub">In den Größen, die du gewählt hast, maßstabsgetreu zueinander.</p>
-      <ul class="al-pdp-compare-row">${set.map((w, i) => `<li style="--al-w:${Math.max(28, Math.round((w.w || maxW) / maxW * 100))}%">
-        <a href="${B.esc(i === 0 ? '#' : B.restoreUrl(w))}" ${i === 0 ? 'aria-current="page"' : ''}>
-          <span class="al-pdp-img"><img src="${B.esc(B.asset(w.thumb || w.image))}" alt=""></span>
-          <span class="al-pdp-title">${B.esc(w.title)}</span>
-          <span class="al-pdp-artist">${B.esc(B.sizeText(w))}</span>
-          <span class="al-pdp-price">${B.esc(B.euro(w.price))}</span></a></li>`).join('')}</ul>
-      ${roomBtn ? '<button type="button" class="al-pdp-room mm-textlink">In deinem Raum ansehen</button>' : ''}
-    </section>`);
-  }
-
-  function worksEntry() {
-    if (!B.mobile() || !AL.returning()) return null;
-    const n = B.recent().filter(w => w.url !== B.path()).length;
-    if (!n) return null;
-    const thumbs = B.recent().filter(w => w.url !== B.path()).slice(0, 3);
-    const btn = B.el(`<button type="button" class="al-pdp-works">
-      <span class="mm-works-thumbs">${thumbs.map(w => `<img src="${B.esc(B.asset(w.thumb || w.image))}" alt="">`).join('')}</span>
-      <span class="al-pdp-works-text"><strong>Deine Werke</strong><span>${n} ${n === 1 ? 'Werk' : 'Werke'} in deiner Größe und Rahmung</span></span>
-      <span aria-hidden="true">→</span></button>`);
-    btn.addEventListener('click', () => B.openWorks && B.openWorks('pdp'));
-    return btn;
+  function wayBack(rec) {
+    if (!rec || !AL.returning()) return null;
+    const mine = B.recent().filter(w => w.url !== B.path());
+    if (!mine.length) return null;
+    const rest = mine.length - 1;
+    const a = B.el(`<a class="al-wayback" href="#al-rec">Zuletzt angesehen: ${B.esc(mine[0].title)}${rest ? ` und ${rest} ${rest === 1 ? 'weiteres Werk' : 'weitere'}` : ''}</a>`);
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.getElementById('al-rec');
+      const header = document.querySelector('site-header')?.getBoundingClientRect().height || 60;
+      window.scrollTo({ top: scrollY + target.getBoundingClientRect().top - header - 16, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      B.track('al_resume_select', { al_placement: 'pdp_wayback' });
+    });
+    return a;
   }
 
   function render() {
-    document.querySelectorAll('.al-pdp, .al-pdp-works').forEach(n => n.remove());
-    const anchor = document.querySelector('.pdp-container .pdp-more-info');
-    if (!anchor || !AL.adaptive()) { document.dispatchEvent(new CustomEvent('al-slots-change')); return; }
-    const parts = [];
-    const entry = worksEntry();
-    if (entry) parts.push(entry);
-    const m = AL.mode();
-    const block = m === 'exploring' ? exploringBlock() : m === 'evaluating' ? evaluatingBlock() : null;
-    if (block) parts.push(block);
-    let after = anchor;
-    parts.forEach(p => { after.insertAdjacentElement('afterend', p); after = p; });
-    const room = document.querySelector('.al-pdp-room');
-    if (room) room.addEventListener('click', () => document.querySelector('.pdp-container use[href="#room"]')?.closest('button, a')?.click());
-    if (block) B.track('al_pdp_view', { al_kind: m });
+    document.querySelectorAll('.al-rec, .al-rec-divider, .al-wayback').forEach(n => n.remove());
+    const anchor = document.querySelector('.pdp-content section.other-works');
+    if (anchor && AL.adaptive()) {
+      const rec = carousel();
+      if (rec) {
+        rec.id = 'al-rec';
+        anchor.parentNode.insertBefore(rec, anchor);
+        anchor.parentNode.insertBefore(B.el('<hr class="divider al-rec-divider">'), anchor);
+        const back = wayBack(rec);
+        const meta = document.querySelector('.pdp-container .pdp-more-info');
+        if (back && meta) meta.appendChild(back);
+        B.track('al_pdp_view', { al_kind: rec.querySelector('.like-h2').textContent });
+      }
+    }
     document.dispatchEvent(new CustomEvent('al-slots-change'));
   }
 
-  let lastMode = '';
-  function maybeRender() { const m = AL.mode(); if (m !== lastMode) { lastMode = m; render(); } }
-  B.ready(() => setTimeout(() => { lastMode = AL.mode(); render(); }, 1000));
-  document.addEventListener('al-mode-change', maybeRender);
+  let lastKey = '';
+  const key = () => [AL.mode(), AL.returning()].join('.');
+  B.ready(() => setTimeout(() => { lastKey = key(); render(); }, 900));
+  document.addEventListener('al-mode-change', () => { if (key() !== lastKey) { lastKey = key(); render(); } });
 })();
