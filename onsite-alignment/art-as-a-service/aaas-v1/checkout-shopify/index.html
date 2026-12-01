@@ -311,6 +311,13 @@
   .totRow.was span:last-child{text-decoration:line-through;color:var(--text-tertiary);}
   .totRow.save span:last-child,.totRow.save span:first-child{color:var(--error);}
   .totRow .lft{display:flex;align-items:center;gap:6px;}
+  /* A qualifier belongs under its label, not beside it: inline it wrapped to a
+     second line and squeezed the amount until "€" and the figure broke apart. */
+  .totRow{align-items:flex-start;gap:16px;}
+  .totRow .lft{flex-direction:column;align-items:flex-start;gap:2px;}
+  .totRow .lft .subtle{line-height:1.35;}
+  .totRow>span:last-child{white-space:nowrap;}
+  .totRow.aaasAfter{color:var(--text-tertiary);}
   .totRow .lft svg{width:15px;height:15px;color:var(--text-tertiary);}
   .infoBtn{display:inline-flex;background:none;border:none;padding:0;margin:0;cursor:pointer;color:inherit;line-height:0;}
   .tooltipWrap{position:relative;display:inline-flex;}
@@ -958,6 +965,7 @@ function totals(){
     rows += `<div class="totRow"><span class="lft">Monatlich <span class="subtle">Mindestlaufzeit ${TERMS.months} Monate</span></span><span>${fmt(c.q.monthly)}</span></div>`;
     rows += `<div class="totRow"><span class="lft">Bereitstellungsentgelt <span class="subtle">einmalig, entspricht einem Monatsbetrag</span></span><span>${fmt(c.q.provisioning)}</span></div>`;
     rows += `<div class="totRow"><span class="lft">Versand <span class="subtle">einmalig</span></span><span>${fmt(c.q.shipping)}</span></div>`;
+    rows += `<div class="totRow aaasAfter"><span>Ab Monat 2 monatlich</span><span>${fmt(c.q.monthly)}</span></div>`;
     const rentTax = c.vatValid ? 'zzgl. 0% USt · Reverse-Charge-Verfahren' : `inkl. MwSt ${fmt(c.tax)}`;
     return `<div class="totals">
       ${rows}
@@ -965,7 +973,6 @@ function totals(){
         <span class="gl">Heute fällig</span>
         <span class="gr"><div><span class="amt">${fmt(c.q.dueToday)}</span></div><div class="tax grandTaxNote">${rentTax}</div></span>
       </div>
-      <div class="totRow"><span>Ab Monat 2 monatlich</span><span>${fmt(c.q.monthly)}</span></div>
     </div>`;
   }
   if(state.saleDemo){
