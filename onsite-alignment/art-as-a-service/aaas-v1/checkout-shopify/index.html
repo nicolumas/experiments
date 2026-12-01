@@ -106,7 +106,11 @@
   .tpWord .pin svg{width:12px;height:12px;fill:#fff;}
 
   /* ---------- Art as a Service ---------- */
-  .aaasChoice{border:1px solid var(--border,#e2d8cc);background:#fff;padding:16px;display:flex;flex-direction:column;gap:10px;}
+  /* The summary column is 436px of content and every block in it caps itself at
+     400px; without that cap this box stretched the full width and hung over the
+     product row above and the totals below. border-box keeps its own padding
+     inside the cap. */
+  .aaasChoice{box-sizing:border-box;max-width:400px;border:1px solid var(--border,#e2d8cc);background:#fff;padding:16px;display:flex;flex-direction:column;gap:10px;}
   .aaasChoiceLabel{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-tertiary,#75726c);}
   .aaasSwitch{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;}
   .aaasTrack{flex:none;width:44px;height:24px;border-radius:999px;background:#c7c3be;position:relative;transition:background .2s;}
