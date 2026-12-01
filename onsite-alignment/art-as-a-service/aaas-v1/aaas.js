@@ -342,8 +342,13 @@
             'festes Enddatum. \u00dcbernehmen kannst du jederzeit' +
             (q ? ', ab Monat ' + q.ownedFromMonth + ' ohne weitere Zahlung' : '') +
             '. Zahlung per SEPA-Lastschrift oder ' +
-            'Kreditkarte. Art as a Service w\u00e4hlst du sp\u00e4ter im Warenkorb, f\u00fcr ' +
-            'deine ganze Bestellung.</p>' +
+            'Kreditkarte.' +
+            // true on the PDP, where the cart is still ahead; in a checkout the
+            // choice is the switch in the summary beside this panel
+            (document.querySelector('.pdp-price-container')
+              ? ' Art as a Service w\u00e4hlst du sp\u00e4ter im Warenkorb, f\u00fcr deine ganze Bestellung.'
+              : '') +
+            '</p>' +
         '</div>' +
         '</div>' +
       '</div>';
