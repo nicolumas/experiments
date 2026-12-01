@@ -23,6 +23,7 @@
       },
       "notify": {
         "companyId": "S4rPDR",
+        "listId": "TsiFtJ",
         "event": "Advent Calendar Signup",
         "live": false
       },

@@ -101,16 +101,32 @@
     return h('p', { class: 'offer-code' }, `${t('code')} `, h('b', {}, entry.voucher), ' ', btn);
   }
 
-  /* the sign-up goes straight from the page to Klaviyo as an event (config.notify.event; user, 1.12.2026: "switch it to
-     events"), sent with the public site key (config.notify.companyId; no private key ever reaches the browser). The
-     event creates or updates the profile; CRM's flow on that event sends the code. The live build shows the form only
-     once config.notify.live is set (the flow is live); the demo shows it always. */
+  /* the sign-up goes straight from the page to Klaviyo with the public site key (config.notify.companyId; no private key
+     ever reaches the browser), twice at once (user, 1.12.2026: events, "its just one list in general"):
+     - onto the general newsletter list (config.notify.listId) with consent, so Klaviyo's double opt-in follows and the
+       Art News promised in the consent line arrive once confirmed;
+     - as the event config.notify.event, which CRM's flow sends the code on.
+     The live build shows the form only once config.notify.live is set (the flow is live). The demo always shows it but
+     sends to Klaviyo only with ?klaviyo in its address, the deliberate test send. */
   const NOTIFIED = () => ((G.BUILD && G.BUILD.demo) ? 'lumasAdvent.demo.notify' : 'lumasAdvent.notify');
   const notified = () => { try { return localStorage.getItem(NOTIFIED()) === '1'; } catch (e) { return false; } };
   const markNotified = () => { try { localStorage.setItem(NOTIFIED(), '1'); } catch (e) { /* the thank-you still shows */ } };
   const KLAVIYO_REVISION = '2026-10-15';
-  async function sendSignup(email, n, props) {
-    const data = {
+  const klaviyo = (path, n, data) => fetch(`https://a.klaviyo.com/client/${path}?company_id=${encodeURIComponent(n.companyId)}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/vnd.api+json', accept: 'application/vnd.api+json', revision: KLAVIYO_REVISION },
+    body: JSON.stringify({ data }),
+  }).then((res) => { if (!res.ok) throw new Error(`klaviyo ${path} ${res.status}`); });
+  async function sendSignup(email, n, props, source) {
+    const subscription = {
+      type: 'subscription',
+      attributes: {
+        custom_source: source,
+        profile: { data: { type: 'profile', attributes: { email, subscriptions: { email: { marketing: { consent: 'SUBSCRIBED' } } } } } },
+      },
+      relationships: { list: { data: { type: 'list', id: n.listId } } },
+    };
+    const event = {
       type: 'event',
       attributes: {
         properties: props,
@@ -118,12 +134,7 @@
         profile: { data: { type: 'profile', attributes: { email, properties: { advent_lang: props.advent_lang } } } },
       },
     };
-    const res = await fetch(`https://a.klaviyo.com/client/events?company_id=${encodeURIComponent(n.companyId)}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/vnd.api+json', accept: 'application/vnd.api+json', revision: KLAVIYO_REVISION },
-      body: JSON.stringify({ data }),
-    });
-    if (!res.ok) throw new Error(`klaviyo ${res.status}`);
+    await Promise.all([klaviyo('subscriptions', n, subscription), klaviyo('events', n, event)]);
   }
   /* the sign-up is for a general price advantage (user, 1.12.2026: no daily emails, "just sign up to get a discount",
      "a general discount code, it doesnt need to be tied to the works"); CRM sends the code. It sits under the works
@@ -133,8 +144,8 @@
     const { t, config } = D;
     const demo = !!(G.BUILD && G.BUILD.demo);
     const n = config.notify || {};
-    /* the live build asks for addresses only once there is a list to subscribe them to, with consent */
-    if (!demo && !(n.companyId && n.event && n.live)) return null;
+    if (!demo && !(n.companyId && n.listId && n.event && n.live)) return null;
+    const send = n.companyId && n.listId && n.event && (!demo || /[?&]klaviyo\b/.test(location.search));
     if (!entry || entry.type !== 'work' || notified()) return null;
     const done = () => h('p', { class: 'offer-notified' }, t('notifyDone'));
     const input = h('input', { type: 'email', id: 'notifyEmail', name: 'email', autocomplete: 'email', inputmode: 'email', placeholder: t('notifyPlaceholder'), required: true });
@@ -145,7 +156,7 @@
       h('label', { for: 'notifyEmail' }, t('notifyOffer')),
       h('div', { class: 'row' }, input, btn),
       msg,
-      h('p', { class: 'fine' }, t('notifyFine'), privacy ? ['\u00a0', h('a', { class: 'link', href: privacy }, t('privacy')), '.'] : null));
+      h('p', { class: 'fine' }, `${t('notifyTerms')} ${t('notifyFine')}`, privacy ? ['\u00a0', h('a', { class: 'link', href: privacy }, t('privacy')), '.'] : null));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = input.value.trim().toLowerCase();
@@ -159,12 +170,12 @@
       msg.textContent = '';
       btn.disabled = true;
       try {
-        if (n.companyId && n.event) {
+        if (send) {
           await sendSignup(email, n, {
             advent_2026_notify: true, advent_2026_next_door: next.day, advent_2026_signup_door: today ? today.day : null,
             advent_lang: lang, advent_source: demo ? 'pitch demo' : 'advent calendar',
             advent_2026_offer_door: entry.day, advent_2026_offer_sku: entry.work.sku,
-          });
+          }, demo ? 'LUMAS Adventskalender (demo)' : 'LUMAS Adventskalender');
         }
         markNotified();
         D.track('gal_notify', { gal_day: next.day });
