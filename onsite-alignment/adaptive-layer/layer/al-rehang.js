@@ -79,7 +79,7 @@
 
     // one line in the listing's own toolbar, next to the result count (its own line on phones)
     const name = anchor.abstract_name || anchor.title || '';
-    const note = B.el(`<div class="al-rehang-note" role="status"><span>Neu gehängt nach <span class="al-rehang-name">${B.esc(name)}</span></span><button type="button">Rückgängig</button></div>`);
+    const note = B.el(`<div class="al-rehang-note" role="status"><span>Re-hung after <span class="al-rehang-name">${B.esc(name)}</span></span><button type="button">Undo</button></div>`);
     note.querySelector('button').addEventListener('click', () => {
       const f2 = new Map(after.map(el => [el, el.getBoundingClientRect()]));
       AL.reflow(grid, before);

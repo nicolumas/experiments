@@ -30,14 +30,14 @@
     if (!host || document.querySelector('.al-night')) return;
     const ws = works().slice(0, 3);
     if (ws.length < 3) return;
-    const band = B.el(`<section class="al-night" aria-label="Nach Ladenschluss">
+    const band = B.el(`<section class="al-night" aria-label="After hours">
       <div class="al-night-copy">
-        <h2 class="al-night-title">Nach Ladenschluss</h2>
-        <p class="al-night-text">Die Galerie gehört jetzt dir. Werke für die Nacht, gehängt nach deinem Blick.</p>
-        <a class="btn btn-primary-inverse al-night-cta" href="search-q-new-20york-colors-blackwhite.html">Werke für die Nacht</a>
+        <h2 class="al-night-title">After hours</h2>
+        <p class="al-night-text">The gallery is yours now. Works for the night, hung to your eye.</p>
+        <a class="btn btn-primary-inverse al-night-cta" href="search-q-new-20york-colors-blackwhite.html">Works for the night</a>
       </div>
       <div class="al-night-wall">${ws.map((w, i) => `<a class="al-night-work n${i}" href="${B.esc(w.url)}">
-        <span class="al-night-frame"><img src="${B.esc(w.image)}" alt="${B.esc(w.title)} von ${B.esc(w.artist)}" onerror="this.closest('a').remove()"></span>
+        <span class="al-night-frame"><img src="${B.esc(w.image)}" alt="${B.esc(w.title)} by ${B.esc(w.artist)}" onerror="this.closest('a').remove()"></span>
         <span class="al-night-label"><span class="al-night-name">${B.esc(w.title)}</span><span class="al-night-artist">${B.esc(w.artist)}</span></span></a>`).join('')}</div>
     </section>`);
     [...host.children].slice(0, 2).forEach(el => { if (/hidden-(md|xs)/.test(el.className)) el.classList.add('al-night-hidden'); });

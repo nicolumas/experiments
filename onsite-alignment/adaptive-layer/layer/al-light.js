@@ -28,7 +28,7 @@
     // the control sits on the lit stage itself: desktop image wall, phone artwork slide
     const stage = document.querySelector('.pdp-preview-desktop .image-wrapper') || document.querySelector('.pdp-mobile-preview-container .artwork-stage');
     if (stage && !document.querySelector('.al-gallery-exit')) {
-      const exit = B.el('<button type="button" class="al-gallery-exit">Normale Ansicht</button>');
+      const exit = B.el('<button type="button" class="al-gallery-exit">Normal view</button>');
       exit.addEventListener('click', e => {
         e.stopPropagation();
         html.classList.remove('al-gallery');

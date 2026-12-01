@@ -61,7 +61,7 @@
   function strip(where) {
     const works = list().filter(w => !opened().has(w.url) && w.url !== B.path());
     if (works.length < MIN) return null;
-    const s = AL.carouselModule({ cls: 'al-strip al-strip-' + where, heading: 'Noch einmal ansehen', sub: 'Hier hast du beim Stöbern verweilt', works });
+    const s = AL.carouselModule({ cls: 'al-strip al-strip-' + where, heading: 'Take another look', sub: 'Works you lingered on while browsing', works });
     s.addEventListener('click', e => { if (e.target.closest('.item a')) B.track('al_glance_select', { al_placement: where }); });
     B.track('al_glance_view', { al_placement: where, al_count: works.length });
     return s;

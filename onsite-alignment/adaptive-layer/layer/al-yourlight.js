@@ -13,9 +13,9 @@
   const qs = new URLSearchParams(location.search);
 
   const ROOM = { src: 'assets/al-room-living.jpg', w: 1920, h: 1080, cmPerPx: 0.38, cx: 964, bottom: 548, lamp: [1368, 582], pendant: [588, 423] };
-  const PHASES = { morning: 'Morgen', midday: 'Mittag', evening: 'Abend', night: 'Nacht' };
-  const WHEN = { morning: 'heute Morgen', midday: 'heute Mittag', evening: 'heute Abend', night: 'heute Nacht' };
-  const WEATHER = { clear: 'Sonne', cloudy: 'Wolken', rain: 'Regen' };
+  const PHASES = { morning: 'Morning', midday: 'Midday', evening: 'Evening', night: 'Night' };
+  const WHEN = { morning: 'this morning', midday: 'this afternoon', evening: 'this evening', night: 'tonight' };
+  const WEATHER = { clear: 'Sun', cloudy: 'Clouds', rain: 'Rain' };
   const hour = new Date().getHours();
   const nowPhase = hour >= 6 && hour < 11 ? 'morning' : hour >= 11 && hour < 16 ? 'midday' : hour >= 16 && hour < 20 ? 'evening' : 'night';
 
@@ -25,7 +25,7 @@
     if (code >= 2) return 'cloudy';
     return 'clear';
   }
-  const tabs = (k, map) => `<div class="al-yl-tabs" role="group" aria-label="${k === 'phase' ? 'Tageszeit' : 'Wetter'}" data-k="${k}">${Object.entries(map).map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`;
+  const tabs = (k, map) => `<div class="al-yl-tabs" role="group" aria-label="${k === 'phase' ? 'Time of day' : 'Weather'}" data-k="${k}">${Object.entries(map).map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`;
 
   function render() {
     if (!AL.ideaOn('yourlight') || !AL.returning() || B.mode === 'decided') return;
@@ -36,7 +36,7 @@
     let weather = qs.get('al-weather') || 'clear';
     const href = B.esc(B.restoreUrl(c));
     const pct = (v, of) => (v / of * 100).toFixed(3) + '%';
-    const s = B.el(`<section class="al-yourlight" aria-label="${B.esc(c.title)}, so hängt es bei dir">
+    const s = B.el(`<section class="al-yourlight" aria-label="${B.esc(c.title)} at your place">
       <div class="al-yl-stage">
         <div class="al-yl-room">
           <img class="al-yl-photo" src="${ROOM.src}" alt="" width="${ROOM.w}" height="${ROOM.h}">
@@ -51,11 +51,11 @@
         <div class="al-yl-controls">${tabs('phase', PHASES)}${tabs('weather', WEATHER)}</div>
       </div>
       <div class="al-yl-copy">
-        <h2 class="al-yl-title"><a href="${href}">${B.esc(c.title)}</a>, <span class="al-yl-when"></span> bei dir</h2>
+        <h2 class="al-yl-title"><a href="${href}">${B.esc(c.title)}</a> at your place, <span class="al-yl-when"></span></h2>
         <p class="al-yl-artist">${B.esc(c.artist)}</p>
         <p class="al-yl-meta">${B.esc(B.sizeText(c))}${c.header ? ' · ' + B.esc(c.header) : ''}</p>
         <p class="al-yl-price">${B.euro(c.price)}</p>
-        <div class="al-yl-actions"><button type="button" class="btn btn-primary al-yl-atc">In den Warenkorb</button><a class="al-yl-link" href="${href}">Zur Werkseite</a></div>
+        <div class="al-yl-actions"><button type="button" class="btn btn-primary al-yl-atc">Add to cart</button><a class="al-yl-link" href="${href}">View the work</a></div>
       </div>
     </section>`);
     const apply = () => {
@@ -70,7 +70,7 @@
     s.querySelector('.al-yl-atc').addEventListener('click', async e => {
       const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true;
       try { await fetch(`/cart/add/${encodeURIComponent(c.sku)}/`, { method: 'POST', body: 'quantity=1', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }); } catch (err) { /* swallowed */ }
-      B.addToCart(c, 'yourlight'); btn.textContent = 'Im Warenkorb';
+      B.addToCart(c, 'yourlight'); btn.textContent = 'In your cart';
     });
     apply();
 
