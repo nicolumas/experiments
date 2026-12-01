@@ -521,10 +521,29 @@ body { font-size: 16px; }
   .strip-card { flex-basis: 108px; }
   .strip-img { height: 84px; }
 }
-</style>
-</head>
-<body>
 
+.type-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.type-chip { border: 1px solid var(--charcoal-300); background: #fff; border-radius: 2px; padding: 8px 11px; min-height: 36px; font: 500 13px/1 var(--font-text); cursor: pointer; }
+.type-chip[aria-pressed="true"] { background: var(--charcoal); border-color: var(--charcoal); color: var(--ivory); }
+.room-more { margin-top: 12px; font-size: 12px; }
+.strip-title-main { font-size: 24px; }
+.strip-card { flex-basis: 156px; gap: 3px; }
+.strip-img { height: 118px; margin-bottom: 8px; }
+.strip-title { font-size: 17px; }
+.strip-meta { font-size: 14px; }
+@media (max-width: 899px) {
+  .strip-title-main { font-size: 19px; }
+  .strip-card { flex-basis: 128px; }
+  .strip-img { height: 96px; }
+  .strip-title { font-size: 16px; }
+  .strip-meta { font-size: 13px; }
+  .room-grid .room-tile { flex: 0 0 120px; }
+}
+
+.piece, .piece.selected { box-shadow: 0 10px 22px -10px rgba(28,26,24,.45), 0 2px 5px rgba(28,26,24,.18); }
+.piece.dragging { box-shadow: 0 22px 40px -12px rgba(28,26,24,.5), 0 4px 10px rgba(28,26,24,.2); opacity: 1; transition: none; }
+.stage.is-dragging .piece:not(.dragging) { transition: left .7s var(--ease), top .7s var(--ease); }
+</style>
 
 <header class="chrome">
   <span class="chrome-title">Wall Curator · Prototyp · Einstieg</span>
@@ -555,6 +574,12 @@ body { font-size: 16px; }
     </div>
     <div id="pieces"></div>
 
+    <div class="stage-ui tidy pill" id="tidyWrap" hidden>
+      <button type="button" class="ui-btn" id="tidy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>
+        Automatisch anordnen
+      </button>
+    </div>
     <p class="empty-hint" id="emptyHint" hidden>Tippe unten auf eine Edition. Sie hängt sofort in echter Größe an der Wand.</p>
     <p class="stage-ui notice" id="notice" role="status" hidden></p>
   </section>
@@ -584,7 +609,9 @@ body { font-size: 16px; }
       </div>
       <section class="block" aria-labelledby="roomLabel">
         <h2 class="block-title" id="roomLabel">Raum</h2>
+        <div class="type-chips" id="roomTypes" role="group" aria-label="Raumart"></div>
         <div class="room-grid" id="roomGrid"></div>
+        <button type="button" class="ghost room-more" id="roomMore" hidden></button>
         <p class="room-hint" id="roomHint" hidden></p>
       </section>
       <section class="block block-last" aria-labelledby="listLabel">
@@ -883,9 +910,10 @@ const HANG = (() => {
   }
 
   const ROOM_PREFERENCE = { wohnen: 0, salon: 0.04, sideboard: 0.08, arbeiten: 0.1, essen: 0.12, schlafen: 0.16, gallery: 0.4 };
+  const DEFAULT_PREFERENCE = 0.2;
 
   function widthScore(layout, room) {
-    const bias = ROOM_PREFERENCE[room.id] || 0;
+    const bias = room.id in ROOM_PREFERENCE ? ROOM_PREFERENCE[room.id] : DEFAULT_PREFERENCE;
     if (!room.furniture) return bias;
     const ratio = layout.w / (room.furniture.x2 - room.furniture.x1);
     if (ratio < 0.45) return bias + (0.45 - ratio) * 1.5;
@@ -955,12 +983,30 @@ const HANG = (() => {
     return problems;
   }
 
-  return { RULES, ROOM_PLANS, roomInCm, galleryRoom, solve, fits, positionsOf, validate, sizeClass, GALLERY_WALL_CM };
+  function allowedRect(rect, room, others) {
+    const wall = room.wall;
+    const F = room.furniture;
+    const top = wall.top + RULES.ceilingClearCm;
+    const bottom = F ? F.top - F.clear : wall.floor - RULES.minBottomCm;
+    if (rect.x1 < wall.x1 + RULES.wallEdgeCm - 0.01 || rect.x2 > wall.x2 - RULES.wallEdgeCm + 0.01) return false;
+    if (rect.y1 < top - 0.01 || rect.y2 > bottom + 0.01) return false;
+    const c = RULES.obstacleClearCm;
+    if (room.obstacles.some(o => intersects(rect, { x1: o.x1 - c, x2: o.x2 + c, y1: o.y1 - c, y2: o.y2 + c }))) return false;
+    const gap = 4;
+    return others.every(o => !intersects(rect, { x1: o.x1 - gap, x2: o.x2 + gap, y1: o.y1 - gap, y2: o.y2 + gap }));
+  }
+
+  function addPlans(plans) {
+    Object.assign(ROOM_PLANS, plans);
+  }
+
+  return { RULES, ROOM_PLANS, addPlans, allowedRect, roomInCm, galleryRoom, solve, fits, positionsOf, validate, sizeClass, GALLERY_WALL_CM };
 })();
 
 if (typeof module !== 'undefined') module.exports = HANG;
 
-const ROOMS = [{"id": "wohnen", "label": "Wohnzimmer", "img": "rooms/wohnen.jpg", "thumb": "rooms/wohnen-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 316.4, "safe": [0.24, 0.07, 0.81, 0.62], "hangX": 0.436, "hangCentre": 0.477, "hangBottom": 0.62, "minViewShare": 0.72, "source": "JBS22_diasec_size-na_berlin-concrete-loft_v1_empty"}, {"id": "sideboard", "label": "Lesezimmer", "img": "rooms/sideboard.jpg", "thumb": "rooms/sideboard-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 447.3, "safe": [0.31, 0.06, 0.85, 0.54], "hangX": 0.53, "hangCentre": 0.4, "hangBottom": 0.54, "minViewShare": 0.72, "source": "LWE01_framed_180cm_berlin-crittall-salon_v1_empty"}, {"id": "essen", "label": "Esszimmer", "img": "rooms/essen.jpg", "thumb": "rooms/essen-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 368.7, "safe": [0.14, 0.06, 0.67, 0.58], "hangX": 0.45, "hangCentre": 0.41, "hangBottom": 0.58, "minViewShare": 0.72, "source": "DBU31_framed_180cm_zurich-altbau-dining_v1_empty"}, {"id": "schlafen", "label": "Schlafzimmer", "img": "rooms/schlafen.jpg", "thumb": "rooms/schlafen-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 364.5, "safe": [0.15, 0.06, 0.84, 0.6], "hangX": 0.59, "hangCentre": 0.45, "hangBottom": 0.6, "minViewShare": 0.72, "source": "DGO401_diasec_size-na_milan-monochrome-bedroom_v1_empty"}, {"id": "arbeiten", "label": "Arbeitszimmer", "img": "rooms/arbeiten.jpg", "thumb": "rooms/arbeiten-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 438.7, "safe": [0.15, 0.07, 0.77, 0.64], "hangX": 0.5, "hangCentre": 0.46, "hangBottom": 0.64, "minViewShare": 0.72, "source": "JPD02_framed_128cm_midcentury-nyc-office_v1_empty"}, {"id": "salon", "label": "Salon", "img": "rooms/salon.jpg", "thumb": "rooms/salon-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 413.6, "safe": [0.17, 0.1, 0.87, 0.56], "hangX": 0.5, "hangCentre": 0.45, "hangBottom": 0.56, "minViewShare": 0.72, "source": "HDZ184_diasec_550cm_berlin-altbau-salon_v1_empty"}];
+const ROOMS = [{"id": "r000", "type": "Esszimmer", "city": "Milan", "img": "r/r000.jpg", "thumb": "r/t/r000.jpg", "verified": true, "manual": false, "source": "ABR38_framed_120cm_milan-dining-crittall_v1_empty"}, {"id": "r001", "type": "Esszimmer", "city": "Milan", "img": "r/r001.jpg", "thumb": "r/t/r001.jpg", "verified": true, "manual": false, "source": "ADV02_framed_64cm_milan-pop-dining_v1_empty"}, {"id": "r002", "type": "Esszimmer", "city": "Amsterdam", "img": "r/r002.jpg", "thumb": "r/t/r002.jpg", "verified": true, "manual": false, "source": "ALA13_framed_120cm_amsterdam-canal-dining_v1_empty"}, {"id": "r003", "type": "Schlafzimmer", "city": "Paris", "img": "r/r003.jpg", "thumb": "r/t/r003.jpg", "verified": true, "manual": false, "source": "AMN39_framed_60cm_paris-artdeco-dressing_v1_empty"}, {"id": "r004", "type": "Arbeitszimmer", "city": "Copenhagen", "img": "r/r004.jpg", "thumb": "r/t/r004.jpg", "verified": true, "manual": false, "source": "AMR01_diasec_120cm_copenhagen-architect-studio_v1_empty"}, {"id": "r005", "type": "Wohnzimmer", "city": "Madrid", "img": "r/r005.jpg", "thumb": "r/t/r005.jpg", "verified": true, "manual": false, "source": "APL04_framed_60cm_madrid-teak-bedroom_v1_empty"}, {"id": "r006", "type": "Wohnzimmer", "city": "Lisbon", "img": "r/r006.jpg", "thumb": "r/t/r006.jpg", "verified": true, "manual": false, "source": "ASH15_diasec_180cm_lisbon-boho-salon_v1_empty"}, {"id": "r007", "type": "Wohnzimmer", "city": "Berlin", "img": "r/r007.jpg", "thumb": "r/t/r007.jpg", "verified": true, "manual": false, "source": "ASP23_framed_60cm_berlin-altbau-salon_v1_empty"}, {"id": "r008", "type": "Esszimmer", "city": "Berlin", "img": "r/r008.jpg", "thumb": "r/t/r008.jpg", "verified": true, "manual": false, "source": "ASP23_framed_60cm_berlin-eclectic-dining_v1_empty"}, {"id": "r009", "type": "Wohnzimmer", "city": "Copenhagen", "img": "r/r009.jpg", "thumb": "r/t/r009.jpg", "verified": true, "manual": false, "source": "ASP23_framed_60cm_copenhagen-teak-bedroom_v1_empty"}, {"id": "r010", "type": "Wohnzimmer", "city": "Milan", "img": "r/r010.jpg", "thumb": "r/t/r010.jpg", "verified": true, "manual": false, "source": "BLB44_framed_94cm_milan-cortile-salon_v1_empty"}, {"id": "r011", "type": "Esszimmer", "city": "Pop", "img": "r/r011.jpg", "thumb": "r/t/r011.jpg", "verified": true, "manual": false, "source": "CAL02_framed_54cm_pop-checkerboard-kitchen_v1_empty"}, {"id": "r012", "type": "Wohnzimmer", "city": "Rome", "img": "r/r012.jpg", "thumb": "r/t/r012.jpg", "verified": true, "manual": false, "source": "CAL02_framed_54cm_rome-midcentury-salon_v1_empty"}, {"id": "r013", "type": "Wohnzimmer", "city": "Detroit", "img": "r/r013.jpg", "thumb": "r/t/r013.jpg", "verified": true, "manual": false, "source": "CHY03_framed_60cm_detroit-loft-kitchen_v1_empty"}, {"id": "r014", "type": "Arbeitszimmer", "city": "Paris", "img": "r/r014.jpg", "thumb": "r/t/r014.jpg", "verified": true, "manual": false, "source": "CJA900_diasec_40cm_paris-bureau-corner_v1_empty"}, {"id": "r015", "type": "Arbeitszimmer", "city": "Berlin", "img": "r/r015.jpg", "thumb": "r/t/r015.jpg", "verified": true, "manual": false, "source": "CMN01_framed_225cm_berlin-executive-office_v1_empty"}, {"id": "r016", "type": "Wohnzimmer", "city": "Berlin", "img": "r/r016.jpg", "thumb": "r/t/r016.jpg", "verified": true, "manual": false, "source": "CPO01_framed_120cm_berlin-mitte-loft_v1_empty"}, {"id": "r017", "type": "Esszimmer", "city": "Coastal", "img": "r/r017.jpg", "thumb": "r/t/r017.jpg", "verified": true, "manual": false, "source": "CSO01_framed_120cm_coastal-mas-dining_v1_empty"}, {"id": "r018", "type": "Esszimmer", "city": "Berlin", "img": "r/r018.jpg", "thumb": "r/t/r018.jpg", "verified": true, "manual": false, "source": "CSO09_framed_50cm_berlin-altbau-dining_v1_empty"}, {"id": "r019", "type": "Flur", "city": "Haussmann", "img": "r/r019.jpg", "thumb": "r/t/r019.jpg", "verified": true, "manual": false, "source": "CSO09_framed_50cm_haussmann-ivory-bedroom_v1_empty"}, {"id": "r020", "type": "Wohnzimmer", "city": "Nakashima", "img": "r/r020.jpg", "thumb": "r/t/r020.jpg", "verified": true, "manual": false, "source": "CSO09_framed_50cm_nakashima-japandi-corner_v1_empty"}, {"id": "r021", "type": "Wohnzimmer", "city": "Berlin", "img": "r/r021.jpg", "thumb": "r/t/r021.jpg", "verified": true, "manual": false, "source": "CWD19_framed_222cm_berlin-warehouse-loft_v1_empty"}, {"id": "r022", "type": "Wohnzimmer", "city": "Berlin", "img": "r/r022.jpg", "thumb": "r/t/r022.jpg", "verified": true, "manual": false, "source": "DBR18_framed_90cm_berlin-architect-studio_v1_empty"}, {"id": "essen", "type": "Esszimmer", "city": "Zurich", "img": "r/essen.jpg", "thumb": "r/t/essen.jpg", "verified": true, "manual": true, "source": "DBU31_framed_180cm_zurich-altbau-dining_v1_empty"}, {"id": "r024", "type": "Küche", "city": "Milan", "img": "r/r024.jpg", "thumb": "r/t/r024.jpg", "verified": true, "manual": false, "source": "DGO12_framed_60cm_milan-loft-kitchen_v1_empty"}, {"id": "r025", "type": "Esszimmer", "city": "Paris", "img": "r/r025.jpg", "thumb": "r/t/r025.jpg", "verified": true, "manual": false, "source": "DGO400_diasec_size-na_paris-deco-dining_v1_empty"}, {"id": "schlafen", "type": "Schlafzimmer", "city": "Milan", "img": "r/schlafen.jpg", "thumb": "r/t/schlafen.jpg", "verified": true, "manual": true, "source": "DGO401_diasec_size-na_milan-monochrome-bedroom_v1_empty"}, {"id": "r027", "type": "Wohnzimmer", "city": "Mod", "img": "r/r027.jpg", "thumb": "r/t/r027.jpg", "verified": true, "manual": false, "source": "DGO401_diasec_size-na_mod-london-salon_v1_empty"}, {"id": "r028", "type": "Flur", "city": "Paris", "img": "r/r028.jpg", "thumb": "r/t/r028.jpg", "verified": true, "manual": false, "source": "DGO404_diasec_size-na_paris-deco-hallway_v1_empty"}, {"id": "r029", "type": "Küche", "city": "Paris", "img": "r/r029.jpg", "thumb": "r/t/r029.jpg", "verified": true, "manual": false, "source": "DME03_framed_70cm_paris-artdeco-kitchen_v1_empty"}, {"id": "r030", "type": "Küche", "city": "Zurich", "img": "r/r030.jpg", "thumb": "r/t/r030.jpg", "verified": true, "manual": false, "source": "DMR01_framed_100cm_zurich-altbau-kitchen_v1_empty"}, {"id": "r031", "type": "Arbeitszimmer", "city": "Berlin", "img": "r/r031.jpg", "thumb": "r/t/r031.jpg", "verified": true, "manual": false, "source": "DPI04_framed_105cm_berlin-loft-office_v1_empty"}, {"id": "r032", "type": "Wohnzimmer", "city": "Frederiksberg", "img": "r/r032.jpg", "thumb": "r/t/r032.jpg", "verified": true, "manual": false, "source": "DSZ03_framed_60cm_frederiksberg-hallway_v1_empty"}, {"id": "r033", "type": "Arbeitszimmer", "city": "Berlin", "img": "r/r033.jpg", "thumb": "r/t/r033.jpg", "verified": true, "manual": false, "source": "DTH02_framed_50cm_berlin-chalk-office_v1_empty"}, {"id": "r034", "type": "Wohnzimmer", "city": "Milan", "img": "r/r034.jpg", "thumb": "r/t/r034.jpg", "verified": true, "manual": false, "source": "ENA02_diasec_40cm_milan-amber-corner_v1_empty"}, {"id": "r035", "type": "Schlafzimmer", "city": "Valencia", "img": "r/r035.jpg", "thumb": "r/t/r035.jpg", "verified": true, "manual": false, "source": "ENA10_diasec_60cm_valencia-bedroom_v1_empty"}, {"id": "r036", "type": "Esszimmer", "city": "Barcelona", "img": "r/r036.jpg", "thumb": "r/t/r036.jpg", "verified": true, "manual": false, "source": "ENA10_framed_60cm_barcelona-boho-dining_v1_empty"}, {"id": "r037", "type": "Küche", "city": "London", "img": "r/r037.jpg", "thumb": "r/t/r037.jpg", "verified": true, "manual": false, "source": "FAZ08_framed_40cm_london-townhouse-kitchen_v1_empty"}, {"id": "r038", "type": "Wohnzimmer", "city": "Lisbon", "img": "r/r038.jpg", "thumb": "r/t/r038.jpg", "verified": true, "manual": false, "source": "FBE08_framed_50cm_lisbon-boho-corner_v1_empty"}, {"id": "r039", "type": "Wohnzimmer", "city": "Manhattan", "img": "r/r039.jpg", "thumb": "r/t/r039.jpg", "verified": true, "manual": false, "source": "GCR02_framed_180cm_manhattan-deco-salon_v1_empty"}, {"id": "r040", "type": "Wohnzimmer", "city": "Berlin", "img": "r/r040.jpg", "thumb": "r/t/r040.jpg", "verified": true, "manual": false, "source": "GRI02_framed_65cm_berlin-altbau-dining_v1_empty"}, {"id": "r041", "type": "Wohnzimmer", "city": "Copenhagen", "img": "r/r041.jpg", "thumb": "r/t/r041.jpg", "verified": true, "manual": false, "source": "GRI04_framed_65cm_copenhagen-ash-salon_v1_empty"}, {"id": "r042", "type": "Flur", "city": "Berlin", "img": "r/r042.jpg", "thumb": "r/t/r042.jpg", "verified": true, "manual": false, "source": "GTU01_diasec_size-na_berlin-marble-hall_v1_empty"}, {"id": "r043", "type": "Arbeitszimmer", "city": "Zurich", "img": "r/r043.jpg", "thumb": "r/t/r043.jpg", "verified": true, "manual": false, "source": "GUA50_framed_184cm_zurich-studio-office_v1_empty"}, {"id": "r044", "type": "Flur", "city": "Berlin", "img": "r/r044.jpg", "thumb": "r/t/r044.jpg", "verified": true, "manual": false, "source": "GVE403_diasec_33cm_berlin-chalk-entryway_v1_empty"}, {"id": "r045", "type": "Esszimmer", "city": "Berlin", "img": "r/r045.jpg", "thumb": "r/t/r045.jpg", "verified": true, "manual": false, "source": "GVE403_framed_33cm_berlin-industrial-dining_v1_empty"}, {"id": "r046", "type": "Wohnzimmer", "city": "Helsinki", "img": "r/r046.jpg", "thumb": "r/t/r046.jpg", "verified": true, "manual": false, "source": "HBO98_framed_240cm_helsinki-architects-studio_v1_empty"}, {"id": "salon", "type": "Wohnzimmer", "city": "Berlin", "img": "r/salon.jpg", "thumb": "r/t/salon.jpg", "verified": true, "manual": true, "source": "HDZ184_diasec_550cm_berlin-altbau-salon_v1_empty"}, {"id": "r048", "type": "Schlafzimmer", "city": "Berlin", "img": "r/r048.jpg", "thumb": "r/t/r048.jpg", "verified": true, "manual": false, "source": "HKN19_framed_70cm_berlin-deco-bedroom_v1_empty"}, {"id": "r049", "type": "Wohnzimmer", "city": "Nordic", "img": "r/r049.jpg", "thumb": "r/t/r049.jpg", "verified": true, "manual": false, "source": "HKN19_framed_70cm_nordic-wabi-living_v1_empty"}, {"id": "r050", "type": "Arbeitszimmer", "city": "Berlin", "img": "r/r050.jpg", "thumb": "r/t/r050.jpg", "verified": true, "manual": false, "source": "HML62_framed_15cm_berlin-writers-study_v1_empty"}, {"id": "r051", "type": "Flur", "city": "Chalk", "img": "r/r051.jpg", "thumb": "r/t/r051.jpg", "verified": true, "manual": false, "source": "HPO08_artbox-holz-weiss_110x80cm_chalk-entryway_v1_empty"}, {"id": "r052", "type": "Wohnzimmer", "city": "Milan", "img": "r/r052.jpg", "thumb": "r/t/r052.jpg", "verified": true, "manual": false, "source": "HPO13_framed_50cm_milan-travertine-salon_v1_empty"}, {"id": "r053", "type": "Arbeitszimmer", "city": "Cerulean", "img": "r/r053.jpg", "thumb": "r/t/r053.jpg", "verified": true, "manual": false, "source": "HPO17_diasec_69x50cm_cerulean-study_v1_empty"}, {"id": "r054", "type": "Küche", "city": "Kitchen", "img": "r/r054.jpg", "thumb": "r/t/r054.jpg", "verified": true, "manual": false, "source": "IME100_diasec_90x45cm_kitchen-luminous-airy_v1_empty"}, {"id": "r055", "type": "Esszimmer", "city": "Dining", "img": "r/r055.jpg", "thumb": "r/t/r055.jpg", "verified": true, "manual": false, "source": "IME118_schattenfuge-schwarz_180x90cm_dining-room_v1_empty"}, {"id": "r057", "type": "Arbeitszimmer", "city": "Home", "img": "r/r057.jpg", "thumb": "r/t/r057.jpg", "verified": true, "manual": false, "source": "IME98_diasec-frameless_180x90cm_home-office-study_v1_empty"}, {"id": "r059", "type": "Küche", "city": "Copenhagen", "img": "r/r059.jpg", "thumb": "r/t/r059.jpg", "verified": true, "manual": false, "source": "IWE06_framed_60cm_copenhagen-kitchen-crittall_v1_empty"}, {"id": "r060", "type": "Wohnzimmer", "city": "Berlin", "img": "r/r060.jpg", "thumb": "r/t/r060.jpg", "verified": true, "manual": false, "source": "JBL12_diasec_size-na_berlin-crittall-salon_v1_empty"}, {"id": "wohnen", "type": "Wohnzimmer", "city": "Berlin", "img": "r/wohnen.jpg", "thumb": "r/t/wohnen.jpg", "verified": true, "manual": true, "source": "JBS22_diasec_size-na_berlin-concrete-loft_v1_empty"}, {"id": "r062", "type": "Esszimmer", "city": "Berlin", "img": "r/r062.jpg", "thumb": "r/t/r062.jpg", "verified": true, "manual": false, "source": "JGH08_framed_80cm_berlin-japandi-dining_v1_empty"}, {"id": "arbeiten", "type": "Arbeitszimmer", "city": "Midcentury", "img": "r/arbeiten.jpg", "thumb": "r/t/arbeiten.jpg", "verified": true, "manual": true, "source": "JPD02_framed_128cm_midcentury-nyc-office_v1_empty"}, {"id": "r064", "type": "Wohnzimmer", "city": "Copenhagen", "img": "r/r064.jpg", "thumb": "r/t/r064.jpg", "verified": true, "manual": false, "source": "KFR29_framed_60cm_copenhagen-chalk-living_v1_empty"}, {"id": "r065", "type": "Esszimmer", "city": "Berlin", "img": "r/r065.jpg", "thumb": "r/t/r065.jpg", "verified": true, "manual": false, "source": "KKO01_framed_130cm_berlin-altbau-dining_v1_empty"}, {"id": "r066", "type": "Esszimmer", "city": "Berlin", "img": "r/r066.jpg", "thumb": "r/t/r066.jpg", "verified": true, "manual": false, "source": "KKR400_framed_40cm_berlin-loft-dining_v1_empty"}, {"id": "r067", "type": "Wohnzimmer", "city": "Amsterdam", "img": "r/r067.jpg", "thumb": "r/t/r067.jpg", "verified": true, "manual": false, "source": "KWO01_framed_180cm_amsterdam-canal-salon_v1_empty"}, {"id": "r068", "type": "Arbeitszimmer", "city": "Berlin", "img": "r/r068.jpg", "thumb": "r/t/r068.jpg", "verified": true, "manual": false, "source": "LDR19_framed_230cm_berlin-loft-office_v1_empty"}, {"id": "r070", "type": "Arbeitszimmer", "city": "Copenhagen", "img": "r/r070.jpg", "thumb": "r/t/r070.jpg", "verified": true, "manual": false, "source": "LKA01_diasec_14cm_copenhagen-home-office_v1_empty"}, {"id": "r071", "type": "Wohnzimmer", "city": "Copenhagen", "img": "r/r071.jpg", "thumb": "r/t/r071.jpg", "verified": true, "manual": false, "source": "LKA02_diasec_size-na_copenhagen-linen-salon_v1_empty"}, {"id": "r072", "type": "Esszimmer", "city": "Paris", "img": "r/r072.jpg", "thumb": "r/t/r072.jpg", "verified": true, "manual": false, "source": "LMU02_framed_50cm_paris-deco-kitchen_v1_empty"}, {"id": "r073", "type": "Flur", "city": "Chalk", "img": "r/r073.jpg", "thumb": "r/t/r073.jpg", "verified": true, "manual": false, "source": "LOO401_framed_33cm_chalk-corridor-neon_v1_empty"}, {"id": "r074", "type": "Wohnzimmer", "city": "Copenhagen", "img": "r/r074.jpg", "thumb": "r/t/r074.jpg", "verified": true, "manual": false, "source": "LOO401_framed_33cm_copenhagen-midcentury-corner_v1_empty"}, {"id": "sideboard", "type": "Wohnzimmer", "city": "Berlin", "img": "r/sideboard.jpg", "thumb": "r/t/sideboard.jpg", "verified": true, "manual": true, "source": "LWE01_framed_180cm_berlin-crittall-salon_v1_empty"}, {"id": "r076", "type": "Esszimmer", "city": "Copenhagen", "img": "r/r076.jpg", "thumb": "r/t/r076.jpg", "verified": true, "manual": false, "source": "MCN57_diasec_60cm_copenhagen-dining-alcove_v1_empty"}, {"id": "r077", "type": "Schlafzimmer", "city": "Brussels", "img": "r/r077.jpg", "thumb": "r/t/r077.jpg", "verified": true, "manual": false, "source": "MCN905_diasec_40cm_brussels-belle-epoque-bedroom_v1_empty"}, {"id": "r078", "type": "Wohnzimmer", "city": "Milan", "img": "r/r078.jpg", "thumb": "r/t/r078.jpg", "verified": true, "manual": false, "source": "MCS01_diasec_120cm_milan-vault-salon_v1_empty"}, {"id": "r079", "type": "Arbeitszimmer", "city": "Milan", "img": "r/r079.jpg", "thumb": "r/t/r079.jpg", "verified": true, "manual": false, "source": "MCS03_diasec_40cm_milan-chandigarh-study_v1_empty"}, {"id": "r080", "type": "Esszimmer", "city": "Nordic", "img": "r/r080.jpg", "thumb": "r/t/r080.jpg", "verified": true, "manual": false, "source": "MCS10_diasec_size-na_nordic-japoniste-dining_v1_empty"}, {"id": "r081", "type": "Wohnzimmer", "city": "Kyoto", "img": "r/r081.jpg", "thumb": "r/t/r081.jpg", "verified": true, "manual": false, "source": "MCS40_diasec_size-na_kyoto-celadon-salon_v1_empty"}, {"id": "r082", "type": "Küche", "city": "Berlin", "img": "r/r082.jpg", "thumb": "r/t/r082.jpg", "verified": true, "manual": false, "source": "MGI48_framed_40cm_berlin-kitchen-marmorino_v1_empty"}, {"id": "r083", "type": "Schlafzimmer", "city": "Concrete", "img": "r/r083.jpg", "thumb": "r/t/r083.jpg", "verified": true, "manual": false, "source": "MGI48_framed_40cm_concrete-loft-berlin_v1_empty"}, {"id": "r084", "type": "Esszimmer", "city": "Prague", "img": "r/r084.jpg", "thumb": "r/t/r084.jpg", "verified": true, "manual": false, "source": "MJU02_diasec_size-na_prague-altbau-kitchen_v1_empty"}, {"id": "r085", "type": "Arbeitszimmer", "city": "Vienna", "img": "r/r085.jpg", "thumb": "r/t/r085.jpg", "verified": true, "manual": false, "source": "MKI01_framed_150cm_vienna-private-study_v1_empty"}, {"id": "r086", "type": "Arbeitszimmer", "city": "Manhattan", "img": "r/r086.jpg", "thumb": "r/t/r086.jpg", "verified": true, "manual": false, "source": "MSH01_diasec_148cm_manhattan-classic-study_v1_empty"}, {"id": "r087", "type": "Schlafzimmer", "city": "Oslo", "img": "r/r087.jpg", "thumb": "r/t/r087.jpg", "verified": true, "manual": false, "source": "MTA08_framed_40cm_oslo-ash-bedroom_v1_empty"}, {"id": "r088", "type": "Wohnzimmer", "city": "London", "img": "r/r088.jpg", "thumb": "r/t/r088.jpg", "verified": true, "manual": false, "source": "NHA04_framed_60cm_london-eclectic-salon_v1_empty"}, {"id": "r089", "type": "Esszimmer", "city": "Milan", "img": "r/r089.jpg", "thumb": "r/t/r089.jpg", "verified": true, "manual": false, "source": "NHA13_diasec_80cm_milan-coffers-dining_v1_empty"}, {"id": "r090", "type": "Esszimmer", "city": "Berlin", "img": "r/r090.jpg", "thumb": "r/t/r090.jpg", "verified": true, "manual": false, "source": "NHA13_framed_80cm_berlin-altbau-dining_v1_empty"}, {"id": "r091", "type": "Wohnzimmer", "city": "London", "img": "r/r091.jpg", "thumb": "r/t/r091.jpg", "verified": true, "manual": false, "source": "NHA900_framed_40cm_london-eclectic-corner_v1_empty"}, {"id": "r092", "type": "Wohnzimmer", "city": "Mitte", "img": "r/r092.jpg", "thumb": "r/t/r092.jpg", "verified": true, "manual": false, "source": "OHA49_framed_60cm_mitte-loft-corner_v1_empty"}, {"id": "r093", "type": "Schlafzimmer", "city": "Paris", "img": "r/r093.jpg", "thumb": "r/t/r093.jpg", "verified": true, "manual": false, "source": "OHA49_framed_60cm_paris-deco-bedroom_v1_empty"}, {"id": "r094", "type": "Flur", "city": "Vienna", "img": "r/r094.jpg", "thumb": "r/t/r094.jpg", "verified": true, "manual": false, "source": "OHA49_framed_60cm_vienna-altbau-hallway_v1_empty"}, {"id": "r096", "type": "Schlafzimmer", "city": "Berlin", "img": "r/r096.jpg", "thumb": "r/t/r096.jpg", "verified": true, "manual": false, "source": "PBL31_diasec_150cm_berlin-loft-bedroom_v1_empty"}, {"id": "r097", "type": "Flur", "city": "Berlin", "img": "r/r097.jpg", "thumb": "r/t/r097.jpg", "verified": true, "manual": false, "source": "PBL32_diasec_150cm_berlin-altbau-entry_v1_empty"}, {"id": "r098", "type": "Esszimmer", "city": "Lisbon", "img": "r/r098.jpg", "thumb": "r/t/r098.jpg", "verified": true, "manual": false, "source": "PFU74_diasec_120cm_lisbon-barrel-vault-dining_v1_empty"}, {"id": "r099", "type": "Wohnzimmer", "city": "Milan", "img": "r/r099.jpg", "thumb": "r/t/r099.jpg", "verified": true, "manual": false, "source": "PFU74_diasec_120cm_milan-travertine-salon_v1_empty"}, {"id": "r100", "type": "Arbeitszimmer", "city": "Berlin", "img": "r/r100.jpg", "thumb": "r/t/r100.jpg", "verified": true, "manual": false, "source": "PFU86_diasec_120cm_berlin-altbau-office_v1_empty"}, {"id": "r101", "type": "Wohnzimmer", "city": "California", "img": "r/r101.jpg", "thumb": "r/t/r101.jpg", "verified": true, "manual": false, "source": "PMI02_framed_105cm_california-postbeam-salon_v1_empty"}, {"id": "r102", "type": "Küche", "city": "Nordic", "img": "r/r102.jpg", "thumb": "r/t/r102.jpg", "verified": true, "manual": false, "source": "RLF03_framed_60cm_nordic-amber-kitchen_v1_empty"}, {"id": "r103", "type": "Küche", "city": "Berlin", "img": "r/r103.jpg", "thumb": "r/t/r103.jpg", "verified": true, "manual": false, "source": "RUE34_diasec_60cm_berlin-crittall-kitchen_v1_empty"}, {"id": "r104", "type": "Esszimmer", "city": "Milan", "img": "r/r104.jpg", "thumb": "r/t/r104.jpg", "verified": true, "manual": false, "source": "SAN11_diasec_size-na_milan-pop-dining_v1_empty"}, {"id": "r105", "type": "Esszimmer", "city": "Brussels", "img": "r/r105.jpg", "thumb": "r/t/r105.jpg", "verified": true, "manual": false, "source": "SDL01_diasec_120cm_brussels-kitchen-dining_v1_empty"}, {"id": "r106", "type": "Arbeitszimmer", "city": "Berlin", "img": "r/r106.jpg", "thumb": "r/t/r106.jpg", "verified": true, "manual": false, "source": "SHA22_framed_220cm_berlin-executive-studio_v1_empty"}, {"id": "r107", "type": "Esszimmer", "city": "Viennese", "img": "r/r107.jpg", "thumb": "r/t/r107.jpg", "verified": true, "manual": false, "source": "SMN13_framed_90cm_viennese-altbau-salon_v1_empty"}, {"id": "r108", "type": "Arbeitszimmer", "city": "Artdeco", "img": "r/r108.jpg", "thumb": "r/t/r108.jpg", "verified": true, "manual": false, "source": "SOH03_framed_80cm_artdeco-manhattan-office_v1_empty"}, {"id": "r109", "type": "Esszimmer", "city": "Milan", "img": "r/r109.jpg", "thumb": "r/t/r109.jpg", "verified": true, "manual": false, "source": "SOL02_framed_48cm_milan-maiolica-kitchen_v1_empty"}, {"id": "r110", "type": "Esszimmer", "city": "Berlin", "img": "r/r110.jpg", "thumb": "r/t/r110.jpg", "verified": true, "manual": false, "source": "SPC01_framed_150cm_berlin-factory-dining_v1_empty"}, {"id": "r111", "type": "Wohnzimmer", "city": "Berlin", "img": "r/r111.jpg", "thumb": "r/t/r111.jpg", "verified": true, "manual": false, "source": "SPF01_framed_140cm_berlin-altbau-living_v1_empty"}, {"id": "r112", "type": "Flur", "city": "Berlin", "img": "r/r112.jpg", "thumb": "r/t/r112.jpg", "verified": true, "manual": false, "source": "SPP04_framed_50cm_berlin-boho-kitchen_v1_empty"}, {"id": "r113", "type": "Wohnzimmer", "city": "Eclectic", "img": "r/r113.jpg", "thumb": "r/t/r113.jpg", "verified": true, "manual": false, "source": "SRA50_diasec_size-na_eclectic-london-salon_v1_empty"}, {"id": "r114", "type": "Wohnzimmer", "city": "Berlin", "img": "r/r114.jpg", "thumb": "r/t/r114.jpg", "verified": true, "manual": false, "source": "TBA13_framed_180cm_berlin-altbau-studio_v1_empty"}, {"id": "r115", "type": "Küche", "city": "Japandi", "img": "r/r115.jpg", "thumb": "r/t/r115.jpg", "verified": true, "manual": false, "source": "TKT01_diasec_50cm_japandi-altbau-kitchen_v1_empty"}, {"id": "r116", "type": "Wohnzimmer", "city": "Berlin", "img": "r/r116.jpg", "thumb": "r/t/r116.jpg", "verified": true, "manual": false, "source": "TMA06_framed_80cm_berlin-loft-industrial_v1_empty"}, {"id": "r117", "type": "Wohnzimmer", "city": "Milanese", "img": "r/r117.jpg", "thumb": "r/t/r117.jpg", "verified": true, "manual": false, "source": "TRN905_diasec_30x40cm_milanese-living-room_v1_empty"}, {"id": "r118", "type": "Esszimmer", "city": "Copenhagen", "img": "r/r118.jpg", "thumb": "r/t/r118.jpg", "verified": true, "manual": false, "source": "WDR01_framed_120cm_copenhagen-japandi-dining_v1_empty"}, {"id": "r119", "type": "Arbeitszimmer", "city": "Berlin", "img": "r/r119.jpg", "thumb": "r/t/r119.jpg", "verified": true, "manual": false, "source": "WJO400_diasec_30cm_berlin-studio-office_v1_empty"}, {"id": "r120", "type": "Esszimmer", "city": "Milan", "img": "r/r120.jpg", "thumb": "r/t/r120.jpg", "verified": true, "manual": false, "source": "WJO400_diasec_30cm_milan-dining-corner_v1_empty"}, {"id": "r121", "type": "Wohnzimmer", "city": "Paris", "img": "r/r121.jpg", "thumb": "r/t/r121.jpg", "verified": true, "manual": false, "source": "WJO400_framed_30cm_paris-deco-corner_v1_empty"}, {"id": "r122", "type": "Schlafzimmer", "city": "Parisian", "img": "r/r122.jpg", "thumb": "r/t/r122.jpg", "verified": true, "manual": false, "source": "WJO400_framed_30cm_parisian-bedroom-nightstand_v1_empty"}, {"id": "r123", "type": "Wohnzimmer", "city": "Bern", "img": "r/r123.jpg", "thumb": "r/t/r123.jpg", "verified": true, "manual": false, "source": "WPT01_framed_225cm_bern-alpine-salon_v1_empty"}, {"id": "r125", "type": "Wohnzimmer", "city": "Aarhus", "img": "r/r125.jpg", "thumb": "r/t/r125.jpg", "verified": true, "manual": false, "source": "WUH76_framed_270cm_aarhus-coastal-salon_v1_empty"}, {"id": "r126", "type": "Flur", "city": "Berlin", "img": "r/r126.jpg", "thumb": "r/t/r126.jpg", "verified": true, "manual": false, "source": "XDL06_framed_60cm_berlin-chalk-corner_v1_empty"}, {"id": "r127", "type": "Wohnzimmer", "city": "Tokyo", "img": "r/r127.jpg", "thumb": "r/t/r127.jpg", "verified": true, "manual": false, "source": "XPO01_framed_150cm_tokyo-aoyama-living_v1_empty"}, {"id": "r128", "type": "Wohnzimmer", "city": "London", "img": "r/r128.jpg", "thumb": "r/t/r128.jpg", "verified": true, "manual": false, "source": "YEL03_framed_100cm_london-eclectic-collector_v1_empty"}, {"id": "r129", "type": "Wohnzimmer", "city": "Paris", "img": "r/r129.jpg", "thumb": "r/t/r129.jpg", "verified": true, "manual": false, "source": "YGU01_framed_120cm_paris-haussmann-salon_v1_empty"}, {"id": "r130", "type": "Wohnzimmer", "city": "Flemish", "img": "r/r130.jpg", "thumb": "r/t/r130.jpg", "verified": true, "manual": false, "source": "scale-49_IME120_diasec_90x45cm_flemish-nocturnal-salon_v1_empty"}, {"id": "r131", "type": "Arbeitszimmer", "city": "New", "img": "r/r131.jpg", "thumb": "r/t/r131.jpg", "verified": true, "manual": false, "source": "scale-70_LDR81_diasec-frameless_150x100cm_new-york-study_v1_empty"}];
+const EXTRA_ROOM_PLANS = {"r000": {"cmPerPx": 0.36516, "wall": [575.7035272209444, 183.20352722094427, 1045.9631394457224, 1107.7051155657794], "furniture": {"box": [644.1666666666667, 620.2475627122358, 977.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r001": {"cmPerPx": 0.261, "wall": [485.8812260536399, 46.71455938697318, 1134.1187739463603, 1294.616858237548], "furniture": {"box": [581.6666666666667, 612.6245210727969, 1038.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r002": {"cmPerPx": 0.47052, "wall": [526.0339624245516, 213.5339624245516, 1101.4660375754486, 926.7283006035875], "furniture": {"box": [579.1666666666667, 548.4234463997279, 1048.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r003": {"cmPerPx": 0.33708, "wall": [585.8336299988133, 147.50029666548002, 1082.49970333452, 1184.99762667616], "furniture": {"box": [660.0, 656.933072267711, 1008.3333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r004": {"cmPerPx": 0.29484, "wall": [342.70824854158184, 73.54158187491521, 1158.1250847917515, 1211.6673450006783], "furniture": {"box": [427.5, 607.9500746167413, 1073.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r005": {"cmPerPx": 0.29016, "wall": [527.1739729804247, 3.840639647091251, 1234.4926936862423, 1254.27488282327], "furniture": {"box": [613.3333333333334, 640.8202371105597, 1148.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r006": {"cmPerPx": 0.39996, "wall": [664.9937493749375, 133.32708270827084, 1060.839583958396, 1050.8833383338333], "furniture": {"box": [727.5, 605.8388338833884, 998.3333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r007": {"cmPerPx": 0.34559999999999996, "wall": [807.6620370370371, 36.828703703703695, 1287.337962962963, 1088.703703703704], "furniture": {"box": [880.0, 573.6574074074074, 1215.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r008": {"cmPerPx": 0.36684, "wall": [541.0170646603425, 161.8503979936757, 1030.6496020063244, 1025.1968160505944], "furniture": {"box": [609.1666666666667, 539.9716497655654, 962.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r009": {"cmPerPx": 0.327, "wall": [612.7140672782875, 68.5474006116208, 1029.7859327217125, 1177.454128440367], "furniture": {"box": [689.1666666666667, 633.1116207951071, 953.3333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r010": {"cmPerPx": 0.41796, "wall": [560.1856636998756, 131.01899703320893, 1124.8143363001245, 971.8480237343288], "furniture": {"box": [620.0, 545.9699492774429, 1065.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r011": {"cmPerPx": 0.261, "wall": [300.04789272030655, 30.04789272030652, 1104.9521072796936, 1279.616858237548], "furniture": {"box": [395.83333333333337, 597.6245210727969, 1009.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r012": {"cmPerPx": 0.3108, "wall": [530.3957528957529, 75.3957528957529, 1082.1042471042472, 1141.0006435006435], "furniture": {"box": [610.8333333333334, 568.2850707850707, 1001.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r013": {"cmPerPx": 0.34415999999999997, "wall": [546.5260344026035, 78.19270106927011, 1041.80729893073, 1170.2917247791725], "furniture": {"box": [619.1666666666667, 653.0904230590423, 969.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r014": {"cmPerPx": 0.39024, "wall": [196.77019270192704, 91.77019270192703, 1057.3964739647397, 1079.1717917179171], "furniture": {"box": [260.83333333333337, 623.0422304223043, 993.3333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r015": {"cmPerPx": 0.5316, "wall": [369.6388261851016, 175.47215951843492, 1170.3611738148986, 913.7227238525207], "furniture": {"box": [416.6666666666667, 578.8844996237773, 1123.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r016": {"cmPerPx": 0.43571999999999994, "wall": [500.1237032956945, 167.62370329569447, 1146.5429633709723, 988.177040301111], "furniture": {"box": [557.5, 579.6578077664556, 1089.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r017": {"cmPerPx": 0.33047999999999994, "wall": [580.185790365529, 55.185790365528916, 1058.1475429678044, 1100.1803437424355], "furniture": {"box": [655.8333333333334, 561.5698378116679, 982.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r018": {"cmPerPx": 0.32364, "wall": [621.9203435916451, 24.420343591645036, 1136.4129897416883, 1101.3039179335065], "furniture": {"box": [699.1666666666667, 551.3100976393524, 1059.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r019": {"cmPerPx": 0.33768, "wall": [500.13207770670465, 160.1320777067046, 1033.2012556266288, 1160.6100450130302], "furniture": {"box": [574.1666666666667, 633.4837716181, 959.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r020": {"cmPerPx": 0.28824, "wall": [421.6000555092978, 108.26672217596447, 1151.7332778240354, 1331.3662225922842], "furniture": {"box": [508.33333333333337, 713.8252844851513, 1065.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r021": {"cmPerPx": 0.6666, "wall": [465.8295829582959, 263.3295829582959, 1130.837083708371, 846.6966696669667], "furniture": {"box": [503.33333333333337, 579.6699669966997, 1093.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r022": {"cmPerPx": 0.43548, "wall": [546.7587489666575, 215.92541563332418, 1123.2412510333427, 989.2633416000735], "furniture": {"box": [604.1666666666667, 580.5189675760081, 1065.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r024": {"cmPerPx": 0.26448, "wall": [501.3082274652148, 98.80822746521477, 1203.6917725347853, 1266.2008469449486], "furniture": {"box": [595.8333333333334, 593.1820931639444, 1109.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r025": {"cmPerPx": 0.4506, "wall": [432.0184198845983, 161.185086551265, 1204.6482467820683, 1006.3526409232135], "furniture": {"box": [487.5, 611.3237905015535, 1149.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r027": {"cmPerPx": 0.33347999999999994, "wall": [620.8663188197194, 88.36631881971933, 1181.6336811802807, 1121.402782775579], "furniture": {"box": [695.8333333333334, 587.637639438647, 1106.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r028": {"cmPerPx": 0.39635999999999993, "wall": [309.42602684428294, 235.25936017761634, 1003.9073064890504, 1152.0917852457362], "furniture": {"box": [372.5, 703.005096377031, 940.8333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r029": {"cmPerPx": 0.33959999999999996, "wall": [573.0506478209659, 157.2173144876325, 1089.4493521790341, 1113.0948174322734], "furniture": {"box": [646.6666666666667, 588.9487632508835, 1015.8333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r030": {"cmPerPx": 0.3684, "wall": [510.4723127035831, 118.80564603691641, 1086.1943539630836, 1068.7214983713357], "furniture": {"box": [578.3333333333334, 585.5510314875136, 1018.3333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r031": {"cmPerPx": 0.40571999999999997, "wall": [285.8811495612738, 139.21448289460713, 1044.1188504387262, 1028.7841368431432], "furniture": {"box": [347.5, 590.0579217194124, 982.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r032": {"cmPerPx": 0.31235999999999997, "wall": [541.6308106031503, 80.79747726981688, 1105.0358560635163, 1191.9535151747984], "furniture": {"box": [621.6666666666667, 622.0982200025612, 1025.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r033": {"cmPerPx": 0.20687999999999998, "wall": [511.6569992266048, 130.82366589327148, 1185.8430007733953, 1543.4106728538286], "furniture": {"box": [632.5, 683.0085073472545, 1065.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r034": {"cmPerPx": 0.36432, "wall": [600.5456741326307, 124.71234079929732, 985.2876592007028, 1019.8012736056215], "furniture": {"box": [669.1666666666667, 531.2198067632851, 916.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r035": {"cmPerPx": 0.30251999999999996, "wall": [459.8608356472299, 115.69416898056326, 1172.63916435277, 1188.6133148221606], "furniture": {"box": [542.5, 600.2224646304377, 1090.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r036": {"cmPerPx": 0.318, "wall": [579.7169811320755, 101.38364779874215, 1132.7830188679245, 1159.764150943396], "furniture": {"box": [658.3333333333334, 600.0157232704403, 1054.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r037": {"cmPerPx": 0.28092, "wall": [575.173358963406, 66.84002563007263, 1199.826641036594, 1303.6131282927524], "furniture": {"box": [664.1666666666667, 669.9807774455362, 1110.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r038": {"cmPerPx": 0.38351999999999997, "wall": [566.4810179390906, 142.31435127242386, 1050.185648727576, 1075.6518564872758], "furniture": {"box": [631.6666666666667, 611.5300375469337, 985.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r039": {"cmPerPx": 0.46548, "wall": [328.7919996562688, 169.62533298960216, 1129.5413336770646, 993.8306694165163], "furniture": {"box": [382.5, 611.4297069691502, 1075.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r040": {"cmPerPx": 0.34608, "wall": [564.4290337494222, 97.76236708275543, 1091.4042995839113, 1165.4010633379567], "furniture": {"box": [636.6666666666667, 651.0691169671752, 1019.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r041": {"cmPerPx": 0.37211999999999995, "wall": [686.984037407288, 153.65070407395464, 1163.0159625927122, 1144.1277007416963], "furniture": {"box": [754.1666666666667, 665.78738041492, 1095.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r042": {"cmPerPx": 0.49452, "wall": [437.7792606972418, 198.6125940305751, 1041.387405969425, 1031.9325810887326], "furniture": {"box": [488.33333333333337, 671.9875839197606, 990.8333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r043": {"cmPerPx": 0.47052, "wall": [601.0339624245516, 171.0339624245516, 1221.4660375754486, 940.0616339369209], "furniture": {"box": [654.1666666666667, 561.7567797330613, 1168.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r044": {"cmPerPx": 0.12876, "wall": [384.1736564150358, -139.9930102516309, 1404.1596769182975, 2141.610748679714], "furniture": {"box": [578.3333333333334, 759.1938490214352, 1210.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r045": {"cmPerPx": 0.31572, "wall": [386.6492461674902, 34.98257950082352, 1157.5174204991768, 1202.639363993412], "furniture": {"box": [465.83333333333337, 638.8486633726087, 1078.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r046": {"cmPerPx": 0.52176, "wall": [555.4185832566698, 197.91858325666973, 1062.0814167433302, 928.3180006133089], "furniture": {"box": [603.3333333333334, 587.164980067464, 1014.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r048": {"cmPerPx": 0.34224, "wall": [546.1185133239833, 151.11851332398317, 969.7148200093502, 1095.2185600748014], "furniture": {"box": [619.1666666666667, 575.1157082748948, 896.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r049": {"cmPerPx": 0.3684, "wall": [524.6389793702497, 68.80564603691641, 1116.1943539630838, 1092.8881650380022], "furniture": {"box": [592.5, 609.7176981541802, 1048.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r050": {"cmPerPx": 0.15191999999999997, "wall": [402.10637177461825, -78.72696155871515, 1150.393628225382, 1894.8156924697214], "furniture": {"box": [566.6666666666667, 723.146392838336, 985.8333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r051": {"cmPerPx": 0.6846, "wall": [765.9823254455156, 219.31565877884896, 1096.5176745544843, 849.641396435875], "furniture": {"box": [802.5, 589.6355536079462, 1060.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r052": {"cmPerPx": 0.375, "wall": [605.8333333333334, 95.83333333333333, 1083.3333333333335, 1095.8333333333335], "furniture": {"box": [672.5, 621.1666666666666, 1016.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r053": {"cmPerPx": 0.35004, "wall": [451.9129242372301, 113.5795909038967, 1203.9204090961034, 1163.0299394354931], "furniture": {"box": [523.3333333333334, 654.5166266712376, 1132.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r054": {"cmPerPx": 0.24996000000000002, "wall": [385.8173307729237, 88.31733077292368, 1205.849335893743, 1315.9613538166107], "furniture": {"box": [485.83333333333337, 603.8474155864939, 1105.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r055": {"cmPerPx": 0.45755999999999997, "wall": [473.6956901827083, 197.86235684937495, 1192.9709764839586, 931.2678118716672], "furniture": {"box": [528.3333333333334, 542.2477926392168, 1138.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r057": {"cmPerPx": 0.40703999999999996, "wall": [465.24764150943406, 227.74764150943398, 1135.5856918238994, 1051.3522012578617], "furniture": {"box": [526.6666666666667, 614.0487421383648, 1074.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r059": {"cmPerPx": 0.20387999999999998, "wall": [390.7121836374338, 99.87885030410044, 1281.7878163625662, 1555.1358642338632], "furniture": {"box": [513.3333333333334, 682.0732783990584, 1159.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r060": {"cmPerPx": 0.37764, "wall": [520.4660523249656, 45.466052324965574, 1098.700614341701, 1019.6049147336088], "furniture": {"box": [586.6666666666667, 548.256540620697, 1032.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r062": {"cmPerPx": 0.3264, "wall": [667.5735294117648, 186.7401960784314, 1109.0931372549019, 1168.578431372549], "furniture": {"box": [744.1666666666667, 623.2352941176471, 1032.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r064": {"cmPerPx": 0.33696, "wall": [447.47388414055087, 73.30721747388414, 1020.0261158594492, 1125.2089268755935], "furniture": {"box": [521.6666666666667, 596.9563152896487, 945.8333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r065": {"cmPerPx": 0.34919999999999995, "wall": [550.9077892325315, 207.57445589919817, 1065.7588774341352, 1132.7376861397481], "furniture": {"box": [622.5, 623.0011454753723, 994.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r066": {"cmPerPx": 0.297, "wall": [613.3249158249158, 58.32491582491582, 1155.0084175084176, 1185.9006734006734], "furniture": {"box": [697.5, 586.5740740740741, 1070.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r067": {"cmPerPx": 0.46152, "wall": [531.6644999133299, 197.49783324666322, 1090.002166753337, 931.6840006933611], "furniture": {"box": [585.8333333333334, 546.0019067429364, 1035.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r068": {"cmPerPx": 0.62352, "wall": [323.23838850397743, 162.4050551706441, 1010.9282781626893, 904.926225301514], "furniture": {"box": [363.33333333333337, 619.4502181165, 970.8333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r070": {"cmPerPx": 0.19512, "wall": [518.5403854038541, -28.126281262812626, 1168.1262812628127, 1505.8435834358343], "furniture": {"box": [646.6666666666667, 593.5844608446084, 1040.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r071": {"cmPerPx": 0.4038, "wall": [590.5881624566617, 164.7548291233284, 1186.0785042100051, 986.1280336800396], "furniture": {"box": [652.5, 545.315750371471, 1124.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r072": {"cmPerPx": 0.2364, "wall": [192.58037225042307, -18.252961082910318, 1040.7529610829104, 1263.5236886632824], "furniture": {"box": [298.33333333333337, 510.5626057529611, 935.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r073": {"cmPerPx": 0.17688, "wall": [317.82790592492086, -29.67209407507913, 1101.3387607417458, 1726.5434192672997], "furniture": {"box": [459.1666666666667, 720.2114427860697, 960.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r074": {"cmPerPx": 0.23304, "wall": [562.7222794370065, 71.05561277033986, 1032.2777205629934, 1366.5550978372812], "furniture": {"box": [670.0, 602.7377274287676, 925.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r076": {"cmPerPx": 0.35591999999999996, "wall": [587.2594965160711, 151.4261631827377, 1117.740503483929, 1053.5906945380984], "furniture": {"box": [657.5, 553.4783097325242, 1047.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r077": {"cmPerPx": 0.39132, "wall": [528.6136665644485, 78.61366656444854, 1048.0530001022182, 1003.5906674844117], "furniture": {"box": [592.5, 548.7199734232853, 984.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r078": {"cmPerPx": 0.41712, "wall": [481.73187571921756, 117.56520905255081, 1098.2681242807826, 1015.3116609129268], "furniture": {"box": [541.6666666666667, 588.5759493670887, 1038.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r079": {"cmPerPx": 0.20364, "wall": [405.56766843449225, -0.265664898841095, 1330.2656648988411, 1462.1253191907288], "furniture": {"box": [528.3333333333334, 588.0337851109801, 1207.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r080": {"cmPerPx": 0.42119999999999996, "wall": [461.47910731244065, 244.812440645774, 1096.8542260208926, 970.6671415004749], "furniture": {"box": [520.8333333333334, 548.0650522317189, 1037.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r081": {"cmPerPx": 0.40907999999999994, "wall": [598.8872592158014, 156.3872592158013, 1251.1127407841986, 1087.235259606923], "furniture": {"box": [660.0, 652.1125452234282, 1190.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r082": {"cmPerPx": 0.19464, "wall": [525.7244143033292, -69.27558569667077, 1172.6089190300042, 1495.0380189066996], "furniture": {"box": [654.1666666666667, 580.529182079737, 1044.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r083": {"cmPerPx": 0.30263999999999996, "wall": [309.8936029606133, -28.439730372720064, 881.7730637060534, 1136.6845096484271], "furniture": {"box": [392.5, 548.5269627279937, 799.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r084": {"cmPerPx": 0.44171999999999995, "wall": [503.40306076247396, 190.90306076247396, 1087.4302725708594, 961.9421805668751], "furniture": {"box": [560.0, 558.9719731956895, 1030.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r085": {"cmPerPx": 0.40907999999999994, "wall": [643.8872592158014, 100.55392588246798, 1341.9460741175321, 978.0685929402563], "furniture": {"box": [705.0, 542.9458785567615, 1280.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r086": {"cmPerPx": 0.34824, "wall": [327.377096255456, 159.04376292212268, 1273.4562370778774, 1108.483229956352], "furniture": {"box": [399.1666666666667, 597.3414886285321, 1201.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r087": {"cmPerPx": 0.34236, "wall": [608.6441173034234, 73.64411730342331, 1155.5225493632433, 1041.680394905947], "furniture": {"box": [681.6666666666667, 521.7598434396541, 1082.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r088": {"cmPerPx": 0.32676, "wall": [610.1579140653691, 126.82458073203576, 1073.1754192679643, 1165.403354143714], "furniture": {"box": [686.6666666666667, 620.6610356224753, 996.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r089": {"cmPerPx": 0.34776, "wall": [493.1113411548194, 136.44467448815277, 1094.3886588451805, 1117.6092707614448], "furniture": {"box": [565.0, 605.7620197837589, 1022.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r090": {"cmPerPx": 0.41856, "wall": [395.2714067278288, 197.77140672782875, 1202.2285932721713, 1025.32874617737], "furniture": {"box": [455.0, 600.0611620795107, 1142.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r091": {"cmPerPx": 0.30132, "wall": [642.0317270675694, 117.86506040090269, 1145.4682729324306, 1274.5795167927786], "furniture": {"box": [725.0, 683.8454135138724, 1062.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r092": {"cmPerPx": 0.33336, "wall": [553.3393328533717, 196.6726661867051, 1048.327333813295, 1142.4520038396927], "furniture": {"box": [628.3333333333334, 608.4947204223662, 973.3333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r093": {"cmPerPx": 0.39275999999999994, "wall": [608.0145636011814, 117.18123026784805, 994.4854363988187, 1129.2168245238822], "furniture": {"box": [671.6666666666667, 676.013850697627, 930.8333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r094": {"cmPerPx": 0.21264, "wall": [359.9303987960873, 19.930398796087275, 995.9029345372461, 1575.5568096313018], "furniture": {"box": [477.5, 738.4612490594432, 878.3333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r096": {"cmPerPx": 0.40296, "wall": [449.62576930712726, 151.29243597379394, 1032.0408973595395, 987.1605122096487], "furniture": {"box": [511.6666666666667, 545.429323009728, 970.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r097": {"cmPerPx": 0.37764, "wall": [493.7993856582989, 142.13271899163226, 1209.5339476750346, 1158.7715814002754], "furniture": {"box": [560.0, 687.4232072873638, 1143.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r098": {"cmPerPx": 0.4596, "wall": [591.4382071366406, 109.7715404699739, 1072.7284595300262, 995.9943429068755], "furniture": {"box": [645.8333333333334, 608.7010443864231, 1018.3333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r099": {"cmPerPx": 0.45252, "wall": [616.4204897021127, 139.75382303544595, 1071.9128436312208, 1035.3027490497657], "furniture": {"box": [671.6666666666667, 641.9499690621409, 1016.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r100": {"cmPerPx": 0.46895999999999993, "wall": [607.5238826339133, 109.19054930058, 991.6427840327534, 980.6422722620267], "furniture": {"box": [660.8333333333334, 601.0789832821563, 938.3333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r101": {"cmPerPx": 0.4614, "wall": [572.4837451235371, 187.48374512353706, 1209.1829215431296, 925.9633723450369], "furniture": {"box": [626.6666666666667, 540.1809709579541, 1155.0], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r102": {"cmPerPx": 0.21276, "wall": [514.9967099078774, -17.503290092122583, 1125.8366234254559, 1353.359654070314], "furniture": {"box": [632.5, 516.7362286144013, 1008.3333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r103": {"cmPerPx": 0.29832, "wall": [575.364038616251, -42.13596138374899, 1179.6359613837492, 1124.587691069992], "furniture": {"box": [659.1666666666667, 527.9129793510325, 1095.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r104": {"cmPerPx": 0.45516, "wall": [423.4075929343528, 163.40759293435275, 1032.4257403989807, 985.239256525178], "furniture": {"box": [478.33333333333337, 594.1679848844362, 977.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r105": {"cmPerPx": 0.4482, "wall": [606.7213297634985, 129.22132976349843, 1214.9453369031683, 943.7293618920125], "furniture": {"box": [662.5, 546.5852298081214, 1159.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r106": {"cmPerPx": 0.49079999999999996, "wall": [606.5627546862265, 185.72942135289324, 1161.770578647107, 999.1646291768543], "furniture": {"box": [657.5, 636.4914425427874, 1110.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r107": {"cmPerPx": 0.47052, "wall": [656.8672957578849, 188.5339624245516, 995.6327042421151, 928.3949672702543], "furniture": {"box": [710.0, 550.0901130663947, 942.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r108": {"cmPerPx": 0.3792, "wall": [551.5717299578059, 191.5717299578059, 973.4282700421941, 1085.759493670886], "furniture": {"box": [617.5, 616.3502109704642, 907.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r109": {"cmPerPx": 0.26088, "wall": [371.6704998466728, 21.670499846672797, 1041.6628334866605, 1287.469334559951], "furniture": {"box": [467.5, 605.1632934682613, 945.8333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r110": {"cmPerPx": 0.42347999999999997, "wall": [489.29866817795414, 160.13200151128746, 1136.5346651553793, 979.777321243034], "furniture": {"box": [548.3333333333334, 559.4505053367337, 1077.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r111": {"cmPerPx": 0.32436, "wall": [464.5918115673943, 112.09181156739427, 1136.241521765939, 1119.9321741275126], "furniture": {"box": [541.6666666666667, 571.1592058206932, 1059.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r112": {"cmPerPx": 0.23004, "wall": [572.1565814640933, 16.323248130759865, 1236.1767518692402, 1426.0806816205877], "furniture": {"box": [680.8333333333334, 652.3022083115981, 1127.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r113": {"cmPerPx": 0.37968, "wall": [575.8217446270544, 89.1550779603877, 1040.011588706279, 1005.9260429835651], "furniture": {"box": [641.6666666666667, 537.1101980615255, 974.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r114": {"cmPerPx": 0.50004, "wall": [523.337333013359, 190.0039996800256, 1136.6626669866412, 1009.1346692264619], "furniture": {"box": [573.3333333333334, 653.1631469482442, 1086.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r115": {"cmPerPx": 0.17388, "wall": [411.2226823096388, -67.94398435702783, 1082.9439843570278, 1683.5518748562226], "furniture": {"box": [555.0, 659.8573729008511, 939.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r116": {"cmPerPx": 0.34176, "wall": [456.01591760299635, 141.8492509363296, 1026.4840823970037, 1170.205992509363], "furniture": {"box": [529.1666666666667, 649.37265917603, 953.3333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r117": {"cmPerPx": 0.31572, "wall": [414.1492461674902, -35.01742049917648, 1122.5174204991768, 1071.8060306600787], "furniture": {"box": [493.33333333333337, 508.01533003927534, 1043.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r118": {"cmPerPx": 0.41196, "wall": [498.48116321973015, 116.8144965530634, 1216.51883678027, 969.6506942421595], "furniture": {"box": [559.1666666666667, 537.5699096999709, 1155.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r119": {"cmPerPx": 0.19632, "wall": [290.15688671556643, -51.50977995110024, 940.6764466177669, 1525.4115729421353], "furniture": {"box": [417.5, 618.7286063569683, 813.3333333333334], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r120": {"cmPerPx": 0.32412, "wall": [599.5347402196718, 143.70140688633842, 1044.6319264469948, 1115.3887449092929], "furniture": {"box": [676.6666666666667, 566.2094286066889, 967.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r121": {"cmPerPx": 0.28859999999999997, "wall": [695.0415800415801, 34.208246708246705, 1152.45841995842, 1236.3340263340265], "furniture": {"box": [781.6666666666667, 619.5634095634096, 1065.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r122": {"cmPerPx": 0.24479999999999996, "wall": [515.375816993464, 9.542483660130713, 1086.2908496732027, 1389.4934640522877], "furniture": {"box": [617.5, 662.3692810457517, 984.1666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r123": {"cmPerPx": 0.57144, "wall": [414.58420831583373, 187.08420831583368, 1080.4157916841664, 879.9930001399972], "furniture": {"box": [458.33333333333337, 568.4992300153997, 1036.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r125": {"cmPerPx": 0.49476, "wall": [551.1371169860136, 138.63711698601344, 1086.3628830139867, 890.9030641118927], "furniture": {"box": [601.6666666666667, 531.1326703856415, 1035.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r126": {"cmPerPx": 0.20987999999999998, "wall": [665.884314846579, 9.21764817991233, 1260.7823518200878, 1593.7588145607015], "furniture": {"box": [785.0, 745.6551362683439, 1141.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r127": {"cmPerPx": 0.46656, "wall": [506.41632373113856, 143.91632373113853, 1099.4170096021949, 912.8360768175584], "furniture": {"box": [560.0, 531.3203017832648, 1045.8333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r128": {"cmPerPx": 0.41988, "wall": [584.6258454796609, 182.9591788129942, 1132.8741545203393, 991.3265694960465], "furniture": {"box": [644.1666666666667, 567.3959226445651, 1073.3333333333335], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r129": {"cmPerPx": 0.39996, "wall": [596.6604160416042, 153.32708270827084, 1009.1729172917293, 1003.3833383338334], "furniture": {"box": [659.1666666666667, 558.3388338833884, 946.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r130": {"cmPerPx": 0.33336, "wall": [393.3393328533718, 175.00599952003842, 1232.4940004799616, 1122.4520038396927], "furniture": {"box": [468.33333333333337, 588.4947204223662, 1157.5], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}, "r131": {"cmPerPx": 0.4476, "wall": [464.9798927613941, 236.64655942806075, 1142.520107238606, 1082.6608579088472], "furniture": {"box": [520.8333333333334, 684.9843610366399, 1086.6666666666667], "clear": "furniture", "name": "M\u00f6bel"}, "obstacles": []}};
 
 const BOUGHT_TOGETHER = `DPI400 DPI401 808|DPI400 DPI402 50|DPI401 DPI402 44|SAA28 SAA48 32|MCS03 MCS18 18|DPI400 RJA401 15|IME108 IME112 14|DPI402 FNE400 11|FNE400 RJA401 11|MCS36 MCS39 11|MCS03 MCS43 11|DPI401 RJA401 11|MCN904 MCN905 11|DPI400 FNE400 11|SAA114 SAA116 10|IME157 IME161 8|IME404 IME406 8|MCS03 MCS36 8|SAA114 SAA119 8|DPI902 RJA902 8|MCS03 MCS39 8|DPI401 FNE400 8|MGI45 MGI48 7|MCS33 MCS39 7|SAA115 SAA120 7|MCS18 MCS43 7|SAA115 SAA119 7|MCN905 RJA902 7|SAA114 SAA122 7|SAA115 SAA118 7|EBG901 WUH901 6|SAA119 SAA122 6|SAA119 SAA120 6|SAA116 SAA122 6|SAA116 SAA119 6|SAA114 SAA115 6|MCS33 MCS36 6|IME112 IME157 6|DPI402 RJA401 6|DPI402 TBA400 6|CMU400 FNE400 5|DPI400 TBA400 5|IME100 IME157 5|IME108 IME157 5|SAA114 SAA117 5|SAA115 SAA116 5|SAA117 SAA122 5|SAA118 SAA120 5|SAA116 SAA118 4|SAA114 SAA120 4|SAA118 SAA119 4|ALA900 DPI902 4|SAA116 SAA120 4|SAA118 SAA122 4|SAA114 SAA118 4|RJA401 RJA902 4|SAA115 SAA122 4|SAA117 SAA119 4|SAA116 SAA117 4|EBG901 MCN905 4|MCN904 RJA902 4|SAA120 SAA121 3|CDU03 MCS39 3|SAA114 SAA121 3|CDU03 MCS36 3|SAA120 SAA122 3|SAA115 SAA117 3|CDU03 MCS33 3|SAA119 SAA121 3|IME112 IME84 3|SAA115 SAA121 3|DPI400 RJA06 3|SAA116 SAA121 3|ALA900 MCN905 3|SAA117 SAA118 3|SAA117 SAA120 3|SAA117 SAA121 3|SAA121 SAA122 3|SAA118 SAA121 3|ALA900 MCN904 3|IME157 IME406 3|IME100 IME161 3|DPI902 MCN905 3|MCN70 TMR03 3|DPI902 WUH901 3|MCS400 MCS401 3|MCN904 WUH901 3|IME100 IME108 3|IME108 IME161 3|CMU400 MCS400 3|IME108 IME406 3|ALA900 DPI402 3|DPI401 TBA400 3|MCS03 MCS57 3|EBG901 RJA902 3|CMU400 DPI401 3|CMU400 DPI400 3|ALA900 WUH901 2|ALA900 SRA901 2|DPI902 EBG901 2|DPI902 MCN904 2|DPI402 WUH901 2|DPI902 SRA901 2|RJA902 WUH901 2|DPI402 RJA902 2|FNE400 TBA400 2|GUA46 SAA28 2|IME100 IME112 2|IME100 IME120 2|DPI401 RJA06 2|ALA900 EBG901 2|IME108 IME84 2|DPI400 TRN900 2|IME112 IME161 2|IME161 IME406 2|CMU400 TBA400 2|IME406 MCN905 2|IME406 MCS400 2|IME406 RJA401 2|MCN55 MCN66 2|MCN55 MCN70 2|MCN55 TMR03 2|MCN66 MCN70 2|MCN70 MCN82 2|MCN70 MCN905 2|MCN70 MCS39 2|CMU400 RJA902 2|CMU400 RJA401 2|MCN905 SRA901 2|CMU400 MCN905 2|CMU400 DPI402 2|MCS18 MCS36 2|CGO408 RJA401 2|MCS33 MCS400 2|MCS33 MCS63 2|CGO408 IME406 2|MCS36 MCS43 2|MCS36 MCS57 2|MCS39 MCS43 2|MCS39 MCS48 2|MCS400 RJA401 2|MCS54 MCS57 2|CGO157 CGO408 2|MGI45 MGI51 2|MGI48 MGI51 2|RJA401 RWA35 2|RJA902 SRA901 2|EBG901 MCN904 2|RLE80 TMR03 2|CDU03 MCS48 2|CDU03 MCS400 2|AMR400 DPI402 2`
   .split('|')
@@ -978,8 +1024,12 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
 
   const WORK = Object.fromEntries(WORKS.map(work => [work.id, work]));
   const PHOTO_ROOMS = Object.fromEntries(ROOMS.map(room => [room.id, room]));
+  HANG.addPlans(EXTRA_ROOM_PLANS);
   const PHOTO_IDS = ROOMS.map(room => room.id);
-  const ROOM_IN = { wohnen: 'im Wohnzimmer', sideboard: 'im Lesezimmer', essen: 'im Esszimmer', schlafen: 'im Schlafzimmer', arbeiten: 'im Arbeitszimmer', salon: 'im Salon', gallery: 'an einer leeren Galeriewand' };
+  const PRECISE_IDS = ROOMS.filter(room => room.manual).map(room => room.id);
+  const ROOM_TYPES = ['Wohnzimmer', 'Esszimmer', 'Schlafzimmer', 'Arbeitszimmer', 'Küche', 'Flur'];
+  const TYPE_IN = { Wohnzimmer: 'im Wohnzimmer', Esszimmer: 'im Esszimmer', Schlafzimmer: 'im Schlafzimmer', Arbeitszimmer: 'im Arbeitszimmer', Küche: 'in der Küche', Flur: 'im Flur' };
+  const ROOM_IN = new Proxy({}, { get: (_, id) => (id === 'gallery' ? 'an einer leeren Galeriewand' : TYPE_IN[PHOTO_ROOMS[id]?.type] || 'in diesem Raum') });
   const GALLERY = { personCm: 172 };
   const MAX_WORKS = 9;
 
@@ -995,9 +1045,12 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
     items: [],
     order: [],
     userOrder: false,
+    manual: false,
     selected: null,
     details: false,
-    room: PHOTO_IDS[0],
+    room: 'wohnen',
+    roomType: 'Wohnzimmer',
+    roomsExpanded: false,
     autoRoom: true,
     result: null,
     notice: '',
@@ -1101,16 +1154,17 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
     return HANG.solve(sizes, roomIds, { order, photoOnly: true }) || (order ? HANG.solve(sizes, roomIds, { photoOnly: true }) : null);
   }
   function arrange() {
+    state.manual = false;
     if (!state.items.length) {
       state.result = null;
       state.order = [];
-      if (state.room === 'gallery') state.room = PHOTO_IDS[0];
+      if (state.room === 'gallery') state.room = 'wohnen';
       return;
     }
     const stay = !state.autoRoom && state.room !== 'gallery';
     let result = stay ? solveIn([state.room]) : null;
     if (!result) {
-      result = solveIn(PHOTO_IDS);
+      result = solveIn(PRECISE_IDS) || solveIn(PHOTO_IDS);
       if (result && stay) state.notice = `Deine Auswahl ist für diesen Raum zu groß. Wir zeigen sie ${ROOM_IN[result.room.id]}.`;
     }
     if (!result) {
@@ -1119,9 +1173,10 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
     }
     state.autoRoom = false;
     applyResult(result);
+    if (state.room !== 'gallery') state.roomType = PHOTO_ROOMS[state.room].type;
   }
   function fitsCurrentRoom() {
-    const rooms = state.room === 'gallery' || state.autoRoom ? PHOTO_IDS : [state.room];
+    const rooms = state.room === 'gallery' || state.autoRoom ? PRECISE_IDS : [state.room];
     return Boolean(solveIn(rooms));
   }
 
@@ -1407,6 +1462,7 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
       }
     });
     $('#emptyHint').hidden = state.items.length > 0;
+    $('#tidyWrap').hidden = !(state.manual || state.userOrder) || state.items.length < 2;
     const notice = $('#notice');
     notice.textContent = state.notice;
     notice.hidden = !state.notice;
@@ -1436,12 +1492,12 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
   function renderStrip() {
     const list = rowWorks();
     const hasTogether = list.some(entry => entry.together);
-    $('#stripTitle').textContent = state.collection ? 'Aus der Kollektion' : state.query.trim() ? 'Suchergebnisse' : hasTogether ? 'Oft zusammen gekauft' : 'Bestseller';
+    $('#stripTitle').textContent = state.collection ? 'Aus der Kollektion' : state.query.trim() ? 'Suchergebnisse' : hasTogether ? 'Oft gemeinsam gesammelt' : 'Bestseller';
     const row = $('#stripRow');
     row.innerHTML = '';
     if (!list.length) row.appendChild(el('p', 'strip-empty', state.collection ? 'Alle Editionen der Kollektion hängen an der Wand.' : 'Keine Edition gefunden.'));
     const full = state.items.length >= MAX_WORKS;
-    list.forEach(({ work, reason }) => {
+    list.forEach(({ work }) => {
       const option = previewOption(work);
       const card = el('button', 'strip-card');
       card.type = 'button';
@@ -1449,7 +1505,6 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
       card.setAttribute('aria-label', `${work.title} von ${work.artist}, ab ${euro(minPrice(work))}. An die Wand hängen.`);
       card.innerHTML = `
         <span class="strip-img">${mediaHtml(work, option, true)}<span class="strip-add" aria-hidden="true">+</span></span>
-        ${reason ? `<span class="strip-reason">${reason}</span>` : '<span class="strip-reason">&nbsp;</span>'}
         <span class="strip-title">${escapeHtml(work.title)}</span>
         <span class="strip-meta">${escapeHtml(work.artist)}</span>
         <span class="strip-meta">ab ${euro(minPrice(work))}</span>`;
@@ -1462,34 +1517,57 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
   function fitsRoom(id) {
     if (!state.items.length) return true;
     const sizes = engineSizes();
-    const key = `${id}|${sizes.map(s => `${Math.round(s.w)}x${Math.round(s.h)}`).sort().join(',')}`;
-    if (!fitCache.has(key)) fitCache.set(key, Boolean(HANG.solve(sizes, [id], { photoOnly: true })));
+    const order = currentOrder();
+    const key = `${id}|${sizes.map(s => `${Math.round(s.w)}x${Math.round(s.h)}`).join(',')}`;
+    if (!fitCache.has(key)) fitCache.set(key, Boolean(HANG.solve(sizes, [id], { order, photoOnly: true }) || HANG.solve(sizes, [id], { photoOnly: true })));
     return fitCache.get(key);
   }
 
+  function chooseRoom(id) {
+    state.autoRoom = false;
+    state.notice = '';
+    state.room = id;
+    arrange();
+    render();
+    announce(`Deine Wand ${ROOM_IN[state.room]}.`);
+  }
+
   function renderRooms() {
+    const chips = $('#roomTypes');
+    chips.innerHTML = '';
+    ROOM_TYPES.forEach(type => {
+      const chip = el('button', 'type-chip', type);
+      chip.type = 'button';
+      chip.setAttribute('aria-pressed', String(state.roomType === type));
+      chip.addEventListener('click', () => {
+        state.roomType = type;
+        state.roomsExpanded = false;
+        renderRooms();
+      });
+      chips.appendChild(chip);
+    });
     const grid = $('#roomGrid');
     grid.innerHTML = '';
-    ROOMS.forEach(room => {
-      const fits = fitsRoom(room.id);
+    const ofType = ROOMS.filter(room => room.type === state.roomType);
+    const fitting = ofType.filter(room => fitsRoom(room.id));
+    const ordered = [...fitting.filter(room => room.id === state.room), ...fitting.filter(room => room.manual && room.id !== state.room), ...fitting.filter(room => !room.manual && room.id !== state.room)];
+    const shown = state.roomsExpanded ? ordered : ordered.slice(0, 6);
+    shown.forEach(room => {
       const button = el('button', 'room-tile');
       button.type = 'button';
-      button.disabled = !fits;
       button.setAttribute('aria-pressed', String(state.room === room.id));
-      button.innerHTML = `<span class="room-thumb"><img alt="" src="${room.thumb}"></span><span class="room-name">${room.label}</span>${fits ? '' : '<span class="room-note">zu klein</span>'}`;
-      button.addEventListener('click', () => {
-        state.autoRoom = false;
-        state.notice = '';
-        state.room = room.id;
-        arrange();
-        render();
-        announce(`Deine Wand ${ROOM_IN[state.room]}.`);
-      });
+      button.setAttribute('aria-label', `${room.type} in ${room.city}`);
+      button.innerHTML = `<span class="room-thumb"><img alt="" loading="lazy" src="${room.thumb}"></span><span class="room-name">${room.city}</span>`;
+      button.addEventListener('click', () => chooseRoom(room.id));
       grid.appendChild(button);
     });
+    const more = $('#roomMore');
+    more.hidden = ordered.length <= 6;
+    more.textContent = state.roomsExpanded ? 'Weniger Räume' : `Alle ${ordered.length} Räume zeigen`;
     const hint = $('#roomHint');
-    hint.hidden = state.room !== 'gallery';
-    hint.textContent = 'Deine Auswahl ist für diese Räume zu groß. Wir zeigen sie an einer leeren Wand mit einer Person zum Größenvergleich.';
+    const tooBig = !fitting.length;
+    hint.hidden = state.room !== 'gallery' && !tooBig;
+    hint.textContent = tooBig ? `${state.roomType === 'Küche' ? 'Keine Küche' : `Kein ${state.roomType}`} ist groß genug für deine Auswahl.` : 'Deine Auswahl ist für alle Räume zu groß. Wir zeigen sie an einer leeren Wand mit einer Person zum Größenvergleich.';
   }
 
   function renderList() {
@@ -1644,28 +1722,73 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
   function onPiecePointerDown(event) {
     if (event.button !== 0) return;
     const uid = Number(event.currentTarget.dataset.uid);
+    const item = state.items.find(candidate => candidate.uid === uid);
     event.preventDefault();
     const node = stageNodes.get(uid);
-    drag = { uid, startX: event.clientX, startY: event.clientY, moved: false, node, target: null };
+    drag = { uid, startX: event.clientX, startY: event.clientY, originX: item.x, originY: item.y, moved: false, node, target: null };
     node.setPointerCapture(event.pointerId);
     node.addEventListener('pointermove', onPiecePointerMove);
     node.addEventListener('pointerup', onPiecePointerUp, { once: true });
     node.addEventListener('pointercancel', onPiecePointerUp, { once: true });
   }
 
+  function rectAt(item, x, y) {
+    const d = outerOf(item);
+    return { x1: x - d.w / 2, x2: x + d.w / 2, y1: y - d.h / 2, y2: y + d.h / 2 };
+  }
+
+  function snap(item, x, y) {
+    const d = outerOf(item);
+    const others = state.items.filter(other => other.uid !== item.uid);
+    const tolerance = 4;
+    let best = { dx: tolerance + 1, dy: tolerance + 1 };
+    others.forEach(other => {
+      const o = outerOf(other);
+      [[x, other.x], [x - d.w / 2, other.x - o.w / 2], [x + d.w / 2, other.x + o.w / 2]].forEach(([mine, theirs]) => {
+        if (Math.abs(theirs - mine) < Math.abs(best.dx)) best.dx = theirs - mine;
+      });
+      [[y, other.y], [y - d.h / 2, other.y - o.h / 2], [y + d.h / 2, other.y + o.h / 2]].forEach(([mine, theirs]) => {
+        if (Math.abs(theirs - mine) < Math.abs(best.dy)) best.dy = theirs - mine;
+      });
+    });
+    return { x: x + (Math.abs(best.dx) <= tolerance ? best.dx : 0), y: y + (Math.abs(best.dy) <= tolerance ? best.dy : 0) };
+  }
+
+  function tryMove(item, x, y) {
+    const room = currentGeometry();
+    const others = state.items.filter(other => other.uid !== item.uid).map(other => rectAt(other, other.x, other.y));
+    const snapped = snap(item, x, y);
+    const attempts = [snapped, { x, y }, { x: snapped.x, y: item.y }, { x: item.x, y: snapped.y }];
+    const valid = attempts.find(p => HANG.allowedRect(rectAt(item, p.x, p.y), room, others));
+    if (!valid) return false;
+    item.x = valid.x;
+    item.y = valid.y;
+    return true;
+  }
+
+  function placeNode(item) {
+    const { s, tx, ty } = state.camera;
+    const d = outerOf(item);
+    setBox(stageNodes.get(item.uid), tx + (item.x - d.w / 2) * s, ty + (item.y - d.h / 2) * s, d.w * s, d.h * s);
+  }
+
   function onPiecePointerMove(event) {
     if (!drag) return;
-    const dx = event.clientX - drag.startX;
-    const dy = event.clientY - drag.startY;
-    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    const dxPx = event.clientX - drag.startX;
+    const dyPx = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dxPx, dyPx) < 6) return;
     if (!drag.moved) {
       drag.moved = true;
       drag.node.classList.add('dragging');
+      $('#stage').classList.add('is-dragging');
     }
-    drag.node.style.transform = `translate(${dx}px, ${dy}px)`;
+    const item = state.items.find(candidate => candidate.uid === drag.uid);
+    const { s } = state.camera;
     const target = document.elementsFromPoint(event.clientX, event.clientY).find(node => node.classList && node.classList.contains('piece') && node !== drag.node);
     stageNodes.forEach(node => node.classList.toggle('swap-target', node === target));
     drag.target = target ? Number(target.dataset.uid) : null;
+    if (!drag.target) tryMove(item, drag.originX + dxPx / s, drag.originY + dyPx / s);
+    placeNode(item);
   }
 
   function onPiecePointerUp() {
@@ -1674,13 +1797,18 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
     drag = null;
     node.removeEventListener('pointermove', onPiecePointerMove);
     node.classList.remove('dragging');
-    node.style.transform = '';
+    $('#stage').classList.remove('is-dragging');
     stageNodes.forEach(other => other.classList.remove('swap-target'));
     if (!moved) {
       select(state.selected === uid ? null : uid);
       return;
     }
-    if (target && swapOrder(uid, target)) announce('Plätze getauscht.');
+    if (target) {
+      if (swapOrder(uid, target)) announce('Plätze getauscht.');
+    } else {
+      state.manual = true;
+      announce('Verschoben.');
+    }
     render();
   }
 
@@ -1689,6 +1817,16 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       select(uid);
+    } else if (event.key.startsWith('Arrow')) {
+      event.preventDefault();
+      const item = state.items.find(candidate => candidate.uid === uid);
+      const step = event.shiftKey ? 10 : 2;
+      const delta = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
+      if (tryMove(item, item.x + delta[0], item.y + delta[1])) {
+        state.manual = true;
+        placeNode(item);
+        $('#tidyWrap').hidden = false;
+      }
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
       removeItem(uid);
@@ -1710,6 +1848,16 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
     $('#stage').addEventListener('pointerdown', event => {
       if (event.target.closest('.piece, .stage-ui')) return;
       if (state.selected) select(null);
+    });
+    $('#tidy').addEventListener('click', () => {
+      state.userOrder = false;
+      arrange();
+      render();
+      announce('Automatisch angeordnet.');
+    });
+    $('#roomMore').addEventListener('click', () => {
+      state.roomsExpanded = !state.roomsExpanded;
+      renderRooms();
     });
     $('#stripSearch').addEventListener('input', event => {
       state.query = event.target.value;
@@ -1744,6 +1892,3 @@ const WORKS = [{"id": "HTR900", "slug": "hans_truoel/flying_porsche-1", "title":
 })();
 
 </script>
-
-</body>
-</html>
