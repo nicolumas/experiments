@@ -58,7 +58,8 @@
         <button type="button" class="btn rl-kl-inbox">Zum Postfach</button>`;
       dlg.querySelector('.rl-kl-inbox').addEventListener('click', close);
     });
-    dlg.showModal();
+    // inside the overview's preview frames a modal would pull focus and scroll the overview; open it in place
+    if (window.top !== window) { dlg.classList.add('rl-inframe'); dlg.setAttribute('open', ''); } else dlg.showModal();
     B.track('clear_signup_open', { mm_page: R.isCheckout() ? 'checkout' : 'pdp' });
   }
 

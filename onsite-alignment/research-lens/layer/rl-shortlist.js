@@ -100,7 +100,8 @@
     const close = () => { dlg.close(); dlg.remove(); };
     dlg.querySelector('.rl-duel-x').addEventListener('click', close);
     dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
-    dlg.showModal();
+    // inside the overview's preview frames a modal would pull focus and scroll the overview; open it in place
+    if (window.top !== window) { dlg.classList.add('rl-inframe'); dlg.setAttribute('open', ''); } else dlg.showModal();
     const swap = html => {
       body.classList.add('is-swapping');
       setTimeout(() => { body.innerHTML = html(); body.classList.remove('is-swapping'); wire(); }, body.childElementCount ? 160 : 0);

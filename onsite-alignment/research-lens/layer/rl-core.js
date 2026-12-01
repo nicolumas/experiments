@@ -38,6 +38,15 @@
     close: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.4"/></svg>',
   };
 
+  // Inside the overview's preview frames, production's scrollIntoView (size picker, dialogs) would also scroll the
+  // overview around the frame; keep it to the frame's own page.
+  if (window.top !== window) {
+    Element.prototype.scrollIntoView = function () {
+      const r = this.getBoundingClientRect();
+      window.scrollTo(scrollX, Math.max(0, scrollY + r.top - innerHeight / 3));
+    };
+  }
+
   // overview previews: ?rl-scroll=<px> scrolls the page once it has settled
   if (qs.has('rl-scroll')) B.ready(() => setTimeout(() => window.scrollTo(0, +qs.get('rl-scroll') || 0), 2200));
 

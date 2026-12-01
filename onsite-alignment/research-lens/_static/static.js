@@ -71,6 +71,42 @@
     const term = (new URLSearchParams(m[2]).get('term') || '').toLowerCase();
     return JSON.stringify(S.suggest[m[1] + '|' + term] || []);
   }
+  // production builds a framed-render URL after a size or frame change; show the render captured for that variant
+  function framedFile(url) {
+    const m = String(url).match(/^(?:https?:\/\/[^/]+)?\/product\/image-with-frame\/?\?(.*)$/);
+    if (!m) return null;
+    const key = [...new URLSearchParams(m[1])].filter(([k]) => k !== 'size')
+      .sort((a, b) => (a[0] === b[0] ? (a[1] < b[1] ? -1 : 1) : (a[0] < b[0] ? -1 : 1)))   // as _publish.py framed_renders()
+      .map(([k, v]) => k + '=' + v).join('&');
+    return S.framed?.[key] ? '_framed/' + S.framed[key] : null;
+  }
+  const imgSrc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    ...imgSrc,
+    set(value) { imgSrc.set.call(this, framedFile(value) || value); },
+  });
+  const setAttribute = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function (name, value) {
+    const framed = name === 'src' && this instanceof HTMLImageElement ? framedFile(value) : null;
+    return setAttribute.call(this, name, framed || value);
+  };
+  // the gallery thumbnails carry it as an inline background
+  function swapFramedBackground(el) {
+    const style = el.getAttribute('style') || '';
+    if (!style.includes('image-with-frame')) return;
+    const swapped = style.replace(/url\((['"]?)([^'")]*image-with-frame[^'")]*)\1\)/g,
+      (all, quote, url) => { const file = framedFile(url); return file ? `url(${quote}${file}${quote})` : all; });
+    if (swapped !== style) el.setAttribute('style', swapped);
+  }
+  new MutationObserver(records => records.forEach(r => {
+    if (r.type === 'attributes') return swapFramedBackground(r.target);
+    r.addedNodes.forEach(n => {
+      if (n.nodeType !== 1) return;
+      swapFramedBackground(n);
+      n.querySelectorAll('[style*="image-with-frame"]').forEach(swapFramedBackground);
+    });
+  })).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
+
   const realFetch = window.fetch.bind(window);
   window.fetch = (input, init) => {
     const body = suggestion(typeof input === 'string' ? input : input?.url || '');

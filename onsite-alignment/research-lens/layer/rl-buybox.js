@@ -51,7 +51,7 @@
     };
     // phone: whenever the buy box is not on screen; desktop: only once it has scrolled away above
     new IntersectionObserver(([e]) => show(!e.isIntersecting && (B.mobile() || e.boundingClientRect.top < 0)),
-      { rootMargin: '0px 0px -56px 0px' }).observe(actions);
+      { root: document, rootMargin: '0px 0px -56px 0px' }).observe(actions);   // root: this page's own viewport, also inside a preview frame
     setInterval(fill, 800);
 
     bar.querySelector('.rl-bb-atc').addEventListener('click', () => {
