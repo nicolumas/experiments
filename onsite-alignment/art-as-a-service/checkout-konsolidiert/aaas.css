@@ -237,6 +237,26 @@
   color: var(--color-text-inverse);
 }
 
+/* Out of the way while anything is over the page. It is fixed to the viewport,
+   so with the cart drawer open it sat on top of "Zur Kasse", and over the
+   conditions pop-up it floated above the backdrop. The cart locks scrolling on
+   <html>, and the pop-up is a modal dialog. */
+html.scroll-locked .aaas-sale-switch,
+body:has(dialog[open]) .aaas-sale-switch { display: none; }
+
+/* The shop styles .campaign-old-price-container inside .cart-overlay only, so
+   the checkout's summary rows need the same treatment spelled out: struck, a
+   size down, on its own row under the price it replaced. */
+aside .cart-item .campaign-old-price-container {
+  margin-top: .7rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  letter-spacing: .015rem;
+  text-transform: uppercase;
+  text-decoration: line-through;
+  color: var(--color-text-secondary);
+}
+
 /* ---------- PDP entry point ---------- */
 
 .aaas-rent-line {

@@ -380,8 +380,18 @@
              'Mindestlaufzeit ' + TERMS.months + ' Monate.</div>';
   }
 
+  /* The shop's own campaign markup: the price being charged, then the old one
+   * struck on its own row beneath it. Same class the live cart uses, so the
+   * shop's CSS styles it rather than a second set of ours. */
+  function withOldPrice(now, was) {
+    return now + (saleOn() && was !== now
+      ? '<div class="campaign-old-price-container">' + was + '</div>'
+      : '');
+  }
+
   function cartLineMarkup(l, q, renting) {
     // Each line shows the mode the whole cart is in. There is no per-line control.
+    // l.gross is the list price; the quote carries both it and the sale price.
     var lq = quote(l.gross || 0, 0);
     return '<div class="item" data-sku="' + l.sku + '">' +
       '<a href="' + l.href + '"><picture class="product-image">' +
@@ -392,8 +402,8 @@
         '<div class="finishing">GRÖSSE: ' + l.size +
           (l.finishing ? '&nbsp;|&nbsp;' + l.finishing : '') + '</div>' +
         '<div class="price">' + (renting
-          ? money(lq.monthly) + ' im Monat'
-          : money(l.gross)) + '</div>' +
+          ? withOldPrice(money(lq.monthly) + ' im Monat', money(lq.listMonthly) + ' im Monat')
+          : withOldPrice(money(lq.gross), money(lq.listGross))) + '</div>' +
       '</div>' +
     '</div>';
   }
@@ -1039,9 +1049,11 @@
       var g = Number(row.dataset.aaasGross || 0);
       var el = row.querySelector('.article-price');
       if (!el || !g) return;
+      var lq = quote(g, 0);
       el.innerHTML = renting
-        ? money(quote(g, 0).monthly) + '<span class="aaas-sub">im Monat, ' + TERMS.months + ' Monate</span>'
-        : money(g);
+        ? withOldPrice(money(lq.monthly) + '<span class="aaas-sub">im Monat, ' +
+            TERMS.months + ' Monate</span>', money(lq.listMonthly))
+        : withOldPrice(money(lq.gross), money(lq.listGross));
     });
   }
 
