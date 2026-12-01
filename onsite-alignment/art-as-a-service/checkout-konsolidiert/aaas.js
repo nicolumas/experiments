@@ -1057,6 +1057,30 @@
     });
   }
 
+  /* Both checkout designs are on test, so the prototype carries both and lets
+   * you move between them where the difference is visible: on the checkout
+   * itself, not from the hub. State rides in sessionStorage, so the cart, the
+   * mode and the Art Week survive the jump. Sits above the Vorher/Nachher
+   * switch rather than beside it: two decisions, one column. */
+  function checkoutStyleSwitch(here) {
+    if (document.querySelector('.aaas-style-switch')) return;
+    var box = el('div', 'aaas-style-switch');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Checkout-Variante');
+    [['shop', 'Shop', 'checkout.html'], ['shopify', 'Shopify', 'checkout-shopify/']]
+      .forEach(function (pair) {
+        var b = el('button');
+        b.type = 'button';
+        b.textContent = pair[1];
+        b.setAttribute('aria-pressed', String(pair[0] === here));
+        if (pair[0] !== here) {
+          b.addEventListener('click', function () { location.href = pair[2]; });
+        }
+        box.appendChild(b);
+      });
+    document.body.appendChild(box);
+  }
+
   function initCheckout() {
     var aside = document.querySelector('aside');
     var priceEl = checkoutItemPrice();
@@ -1142,6 +1166,7 @@
     }
 
     applyCheckoutMode(q);
+    checkoutStyleSwitch('shop');
 
     /* The summary panel is a Vue subtree and re-renders after the layer first
      * runs, which blanks the sums rows. Fill them again whenever that happens.

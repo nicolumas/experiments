@@ -367,6 +367,7 @@
   <span class="brand">LUMAS · Checkout V2</span>
   <button data-v="dv1" class="active">Desktop</button>
   <button data-v="mv1">Mobile</button>
+  <button data-act="toStandard">← Shop-Checkout</button>
   <button data-act="toggleAaas" class="demo">Art as a Service</button>
   <button data-act="toggleSale" class="demo">Art Week</button>
   <button data-act="resetState">↺ Reset</button>
@@ -1025,6 +1026,11 @@ document.addEventListener('click', (e)=>{
       ssSet('aaas-sale', state.saleDemo ? 'on' : 'off');
       t.classList.toggle('active', state.saleDemo);
       rerender();
+      break;
+    case 'toStandard':
+      // the counterpart of the Shop/Shopify switch on the other checkout; the
+      // cart, the mode and the Art Week ride along in sessionStorage
+      location.href = '../checkout.html';
       break;
     case 'toggleAaas':
       state.aaas = !state.aaas;

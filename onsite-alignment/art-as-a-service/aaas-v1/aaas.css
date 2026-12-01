@@ -241,6 +241,40 @@
    so with the cart drawer open it sat on top of "Zur Kasse", and over the
    conditions pop-up it floated above the backdrop. The cart locks scrolling on
    <html>, and the pop-up is a modal dialog. */
+/* Stacked above the Vorher/Nachher switch, same shape, so the two prototype
+   controls read as one column of switches rather than competing chrome. */
+.aaas-style-switch {
+  position: fixed;
+  right: 16px;
+  bottom: 60px;
+  z-index: 2147483000;
+  display: flex;
+  border: 1px solid var(--color-text-primary);
+  background: var(--color-surface-page);
+  font-family: var(--font-body-bold);
+  font-size: 1.1rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.aaas-style-switch button {
+  border: 0;
+  background: none;
+  padding: 10px 14px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--color-text-primary);
+}
+
+.aaas-style-switch button[aria-pressed="true"] {
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
+  cursor: default;
+}
+
+html.scroll-locked .aaas-style-switch,
+body:has(dialog[open]) .aaas-style-switch { display: none; }
+
 html.scroll-locked .aaas-sale-switch,
 body:has(dialog[open]) .aaas-sale-switch { display: none; }
 
