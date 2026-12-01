@@ -75,7 +75,7 @@
       choose: 'Dieses Werk sagt es', back: 'Zurück',
       found: { birch: 'Gefunden am Birkenhang, im ersten Licht des Tages.', lake: 'Gefunden am See, als das Eis in der Sonne lag.', mountain: 'Gefunden oben am Berg, in der Mittagssonne.', village: 'Gefunden im Dorf, als die Lichter angingen.', shore: 'Gefunden am Meer, im letzten Licht.' },
       signedBy: 'Handsigniert von {artist}. Edition von {n}.', tapMore: 'Tippen zum Weiterlesen',
-      endEyebrow: 'Eine Nachricht ohne Worte', tagTo: 'Für {name}', tagNoName: 'Ohne Worte', secure: 'Werk sichern', again: 'Noch einmal fahren',
+      endEyebrow: 'Eine Nachricht ohne Worte', secure: 'Werk sichern', again: 'Noch einmal fahren',
       yourDoors: 'Deine Türen', close: 'Schließen',
     },
     en: {
@@ -105,7 +105,7 @@
       choose: 'This work says it', back: 'Back',
       found: { birch: 'Found on the birch slope, in the first light of the day.', lake: 'Found by the lake, while the ice lay in the sun.', mountain: 'Found high on the mountain, in the midday sun.', village: 'Found in the village, as the lights came on.', shore: 'Found by the sea, in the last light.' },
       signedBy: 'Hand-signed by {artist}. Edition of {n}.', tapMore: 'Tap to read on',
-      endEyebrow: 'A message without words', tagTo: 'For {name}', tagNoName: 'Without words', secure: 'Secure your edition', again: 'Ride again',
+      endEyebrow: 'A message without words', secure: 'Secure your edition', again: 'Ride again',
       yourDoors: 'Your doors', close: 'Close',
     },
   };
@@ -1425,13 +1425,13 @@
     Object.assign(M.work.style, { left: `${R.x}px`, top: `${R.y}px`, width: `${R.w}px`, height: `${R.h}px` });
     M.text.style.top = `${R.y + R.h + (portrait ? 26 : 34)}px`;
   }
-  /* three quiet beats: where you found it, what it says, who it is for */
+  /* three quiet beats: where you found it, what it says, and the work itself (its title, who signed it) */
   function beatSpec(i) {
     const { item } = M;
     const w = item.work;
     if (i === 0) return { eyebrow: t(`feel.${item.f}`), line: t(`found.${item.id}`) };
     if (i === 1) return { eyebrow: t(`feel.${item.f}`), line: t(`ded.${item.id}`) };
-    return { eyebrow: t('endEyebrow'), line: S.name ? t('tagTo', { name: S.name }) : t('tagNoName'), big: true, sub: t(w.signed ? 'signedBy' : 'byEdition', { artist: w.artist, n: fmtNum(w.ed) }) };
+    return { eyebrow: t(`feel.${item.f}`), line: w.title, big: true, sub: t(w.signed ? 'signedBy' : 'byEdition', { artist: w.artist, n: fmtNum(w.ed) }) };
   }
   function fillBeat() {
     if (!M.el || M.beat < 0) return;
