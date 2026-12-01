@@ -285,11 +285,15 @@
   /* ---------- conditions drawer (short, scannable) ---------- */
 
   function openConditions() {
-    // the fly-out opens from the checkout too, where there is no PDP price to read
-    var item = cartItem();
+    /* The fly-out opens from the checkout too, where there is no PDP price to
+     * read. With an empty cart there is no price anywhere, and quoting zero
+     * printed "€ 0,00 / Monat" and an ownedFromMonth of NaN, because the buyout
+     * divides by the monthly. Quote the whole cart, and when nothing is in it
+     * leave the amount out rather than inventing one. */
+    var lines = cartLines();
     var q = document.querySelector('.pdp-price-container')
       ? pdpQuote()
-      : quote((item && item.gross) || 0, (item && item.shipping) || FALLBACK_SHIPPING);
+      : (lines.length ? cartQuote() : null);
     var old = document.getElementById('aaas-drawer');
     if (old) old.remove();
 
@@ -314,7 +318,8 @@
           '<p class="aaas-lede">Deine Edition h\u00e4ngt vom ersten Tag an bei dir: ' +
             'handsigniert, fertig zum Aufh\u00e4ngen. Du zahlst monatlich und h\u00e4ltst ' +
             'dir alle Optionen offen.</p>' +
-          '<div class="aaas-offer-figure"><b>' + money(q.monthly) + '</b><span>/ Monat</span></div>' +
+          // no cart, no amount: the explainer still reads, a figure would lie
+          (q ? '<div class="aaas-offer-figure"><b>' + money(q.monthly) + '</b><span>/ Monat</span></div>' : '') +
           '<p class="aaas-figure-note">Kein Kaufpreis vorab, die erste Zahlung ist bei ' +
             'Bestellung f\u00e4llig. ' + Math.round(TERMS.credit * 100) + ' % jeder Zahlung ' +
             'werden auf den Kaufpreis angerechnet.</p>' +
@@ -334,8 +339,9 @@
           // actionable, so a bordered foot was 80px of chrome around a sentence
           // that belongs with the other qualifiers.
           '<p class="aaas-terms">Mindestlaufzeit ' + TERMS.months + ' Monate, danach ohne ' +
-            'festes Enddatum. \u00dcbernehmen kannst du jederzeit, ab Monat ' +
-            q.ownedFromMonth + ' ohne weitere Zahlung. Zahlung per SEPA-Lastschrift oder ' +
+            'festes Enddatum. \u00dcbernehmen kannst du jederzeit' +
+            (q ? ', ab Monat ' + q.ownedFromMonth + ' ohne weitere Zahlung' : '') +
+            '. Zahlung per SEPA-Lastschrift oder ' +
             'Kreditkarte. Art as a Service w\u00e4hlst du sp\u00e4ter im Warenkorb, f\u00fcr ' +
             'deine ganze Bestellung.</p>' +
         '</div>' +

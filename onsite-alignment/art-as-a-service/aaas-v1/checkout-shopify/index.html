@@ -106,7 +106,7 @@
   .tpWord .pin svg{width:12px;height:12px;fill:#fff;}
 
   /* ---------- Art as a Service ---------- */
-  .aaasChoice{border:1px solid var(--border,#e2d8cc);padding:16px;display:flex;flex-direction:column;gap:10px;}
+  .aaasChoice{border:1px solid var(--border,#e2d8cc);background:#fff;padding:16px;display:flex;flex-direction:column;gap:10px;}
   .aaasChoiceLabel{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-tertiary,#75726c);}
   .aaasSwitch{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;}
   .aaasTrack{flex:none;width:44px;height:24px;border-radius:999px;background:#c7c3be;position:relative;transition:background .2s;}
@@ -118,9 +118,17 @@
   .aaasInfoLink{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:.25em;}
 
   /* the explainer: two text sizes, as on the PDP */
-  .aaasDialog{border:2px solid #e2d8cc;padding:0;margin:auto;width:min(480px,calc(100vw - 32px));max-height:90vh;background:#fff;color:#1c1a18;}
+  .aaasDialog{border:2px solid #e2d8cc;padding:0;margin:auto;width:min(760px,calc(100vw - 32px));height:fit-content;max-height:90vh;background:#fff;color:#1c1a18;}
   .aaasDialog::backdrop{background:rgba(0,0,0,.3);}
-  .aaasDialogInner{display:flex;flex-direction:column;max-height:90vh;}
+  /* picture left, argument right, as on the PDP */
+  .aaasDialogInner{display:grid;grid-template-columns:300px minmax(0,1fr);max-height:90vh;}
+  .aaasDialogArt{display:block;width:100%;height:100%;object-fit:cover;object-position:center;}
+  .aaasDialogMain{display:flex;flex-direction:column;min-height:0;}
+  /* one screen on a phone, so the picture goes rather than pushing the terms off */
+  @media (max-width:760px){
+    .aaasDialogInner{grid-template-columns:minmax(0,1fr);}
+    .aaasDialogArt{display:none;}
+  }
   .aaasDialogHead{display:flex;align-items:baseline;justify-content:space-between;padding:20px 24px 12px;}
   .aaasEyebrow{margin:0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#75726c;}
   .aaasDialogClose{background:none;border:0;font-size:22px;line-height:1;cursor:pointer;color:#1c1a18;}
@@ -813,6 +821,8 @@ function aaasInfoDialog(){
   const owned = Math.ceil(c.q.gross / (TERMS.credit * c.q.monthly));
   return `<dialog class="aaasDialog" id="aaasInfo">
     <div class="aaasDialogInner">
+      <img class="aaasDialogArt" src="../img/aaas-room.jpg" alt="Eine Edition hängt im Wohnraum, daneben wird eine zweite aus der LUMAS Box ausgepackt." loading="lazy" width="760" height="1282">
+      <div class="aaasDialogMain">
       <div class="aaasDialogHead">
         <p class="aaasEyebrow">Art as a Service</p>
         <button type="button" class="aaasDialogClose" data-act="aaasInfoClose" aria-label="Schließen">&times;</button>
@@ -829,6 +839,7 @@ function aaasInfoDialog(){
           <dt>Zurückgeben</dt><dd>Du schickst das Werk zurück.</dd>
         </dl>
         <p class="aaasTerms">Mindestlaufzeit ${TERMS.months} Monate, danach ohne festes Enddatum. Übernehmen kannst du jederzeit, ab Monat ${owned} ohne weitere Zahlung. Zahlung per SEPA-Lastschrift oder Kreditkarte.</p>
+      </div>
       </div>
     </div>
   </dialog>`;
