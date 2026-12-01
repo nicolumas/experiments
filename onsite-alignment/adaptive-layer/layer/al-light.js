@@ -1,7 +1,7 @@
 /* Idea 3 · Galerielicht.
  * When a visitor is clearly deciding (back on this work a third time, or they changed size or frame), the page
- * dims the lights: campaign banners, ratings and everything below the buy box fade away, the ground warms to a
- * gallery wall and the work is lit. Price, sizes and add to cart stay exactly where they are.
+ * turns the lights to the work: the stage becomes a lit gallery wall and the work lifts off it, while the campaign
+ * box, ratings, social proof and thumbnails step back. Price, sizes and add to cart stay exactly where they are.
  * One quiet control brings the normal page back; once left, it stays off for this work in this visit.
  * Demo: ?al-light=1 switches it on for the page.
  */
@@ -25,10 +25,12 @@
     const c = B.currentConfig();
     if (!AL.ideaOn('light') || !c || B.session.get('al-light-off-' + c.abstractId) || !deciding()) return;
     html.classList.add('al-gallery');
-    const stage = document.querySelector('.pdp-preview');
+    // the control sits on the lit stage itself: desktop image wall, phone artwork slide
+    const stage = document.querySelector('.pdp-preview-desktop .image-wrapper') || document.querySelector('.pdp-mobile-preview-container .artwork-stage');
     if (stage && !document.querySelector('.al-gallery-exit')) {
       const exit = B.el('<button type="button" class="al-gallery-exit">Normale Ansicht</button>');
-      exit.addEventListener('click', () => {
+      exit.addEventListener('click', e => {
+        e.stopPropagation();
         html.classList.remove('al-gallery');
         B.session.set('al-light-off-' + c.abstractId, '1');
         exit.remove();

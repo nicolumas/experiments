@@ -29,7 +29,8 @@
   }
   // Refill the columns the way a masonry does: each card in turn goes to the shortest column.
   function reflow(grid, ordered) {
-    const cols = [...grid.querySelectorAll(':scope > .masonry-col')];
+    // only the columns on screen: phones show one column and hide the rest
+    const cols = [...grid.querySelectorAll(':scope > .masonry-col')].filter(c => getComputedStyle(c).display !== 'none');
     const heights = cols.map(() => 0);
     ordered.forEach(el => {
       if (!cols.length) { grid.appendChild(el); return; }

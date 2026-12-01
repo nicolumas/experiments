@@ -61,19 +61,8 @@
   function strip(where) {
     const works = list().filter(w => !opened().has(w.url) && w.url !== B.path());
     if (works.length < MIN) return null;
-    const s = B.el(`<section class="al-strip${where === 'home' ? ' container' : ''}" aria-label="Noch einmal ansehen">
-      <div class="al-strip-head"><h2 class="al-strip-title">Noch einmal ansehen</h2><p class="al-strip-sub">Was dir beim Stöbern aufgefallen ist</p></div>
-      <div class="al-strip-wrap">
-        <button type="button" class="al-strip-nav is-prev" aria-label="Zurück"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
-        <div class="al-strip-row">${works.map(w => `<a class="al-strip-item" href="${B.esc(w.url)}">
-          <img src="${B.esc(w.image)}" alt="${B.esc(w.title)}" loading="lazy" onerror="this.closest('.al-strip-item').remove()">
-          <span class="al-strip-name">${B.esc(w.title)}</span><span class="al-strip-artist">${B.esc(w.artist)}</span></a>`).join('')}</div>
-        <button type="button" class="al-strip-nav is-next" aria-label="Weiter"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
-      </div></section>`);
-    const row = s.querySelector('.al-strip-row');
-    s.querySelector('.is-prev').addEventListener('click', () => row.scrollBy({ left: -row.clientWidth * 0.8, behavior: 'smooth' }));
-    s.querySelector('.is-next').addEventListener('click', () => row.scrollBy({ left: row.clientWidth * 0.8, behavior: 'smooth' }));
-    s.addEventListener('click', e => { if (e.target.closest('.al-strip-item')) B.track('al_glance_select', { al_placement: where }); });
+    const s = AL.carouselModule({ cls: 'al-strip al-strip-' + where, heading: 'Noch einmal ansehen', sub: 'Hier hast du beim Stöbern verweilt', works });
+    s.addEventListener('click', e => { if (e.target.closest('.item a')) B.track('al_glance_select', { al_placement: where }); });
     B.track('al_glance_view', { al_placement: where, al_count: works.length });
     return s;
   }
@@ -81,12 +70,14 @@
   function show() {
     if (!AL.ideaOn('glance') || document.querySelector('.al-strip')) return;
     if (B.path() === '/') {
-      const host = document.querySelector('main .container-fluid');
+      // straight after the stage and the claim: the first module of the page
       const s = strip('home');
-      if (!host || !s) return;
-      const after = host.querySelector('.al-continue, .al-yourlight');
-      host.insertBefore(s, after ? after.nextSibling : host.firstElementChild);
+      const claims = document.querySelectorAll('main .container-fluid > .claim');
+      const after = claims[claims.length - 1]?.nextElementSibling;
+      if (!s || !after) return;
+      after.parentNode.insertBefore(s, after);
     } else {
+      // between the listing's intro and its toolbar
       const grid = document.querySelector('.search-results');
       const s = grid && strip('listing');
       if (!s) return;

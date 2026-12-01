@@ -159,7 +159,43 @@
   });
   document.addEventListener('mm-cart-add', () => { applyMode(); document.dispatchEvent(new CustomEvent('al-mode-change')); });
 
+  // Production's homepage carousel module (h2.like-h3 row + product-carousel-container), filled with our works.
+  // Injected after load, so production's script never wires its arrows: we do it here.
+  function carouselItem(w) {
+    const price = w.price ? `<div class="carousel-price"><div class="price"><span class="no-wrap">ab <strong>${B.euro(w.price)}</strong></span></div></div>` : '';
+    return `<div class="item"><a href="${B.esc(w.href || w.url)}">
+      <picture class="image-container"><img alt="${B.esc(w.title)}" src="${B.esc(w.image)}" style="aspect-ratio: ${w.ratio || 1}" onload="this.style.aspectRatio = this.naturalWidth / this.naturalHeight" onerror="this.closest('.item')?.remove()"></picture>
+      <div class="artwork-container"><div><p class="artwork">${B.esc(w.title)}</p><p class="artist">${B.esc(w.artist)}</p>${price}</div></div>
+    </a></div>`;
+  }
+  function carouselModule({ cls, heading, sub, works, label }) {
+    const s = B.el(`<section class="al-module ${cls}" aria-label="${B.esc(label || heading)}">
+      <div class="row mb-3 mx-1"><div class="col-md-12 text-center text-wrap-balance"><h2 class="like-h3">${B.esc(heading)}</h2>${sub ? `<p class="al-module-sub">${B.esc(sub)}</p>` : ''}</div></div>
+      <div class="row mb-1 mx-1"><div class="col-md-12"><section class="product-carousel-container has-nav">
+        <button type="button" class="prev" disabled aria-label="Zurück"><div class="icon-left-arrow"></div></button>
+        <div aria-label="${B.esc(heading)}" class="product-carousel" role="region" tabindex="0" style="white-space: nowrap; overflow-x: auto; width: 100%;">${works.map(carouselItem).join(' ')}</div>
+        <button type="button" class="next" aria-label="Weiter"><div class="icon-right-arrow"></div></button>
+      </section></div></div>
+    </section>`);
+    const row = s.querySelector('.product-carousel');
+    const prev = s.querySelector('.prev');
+    const next = s.querySelector('.next');
+    const step = () => (row.querySelector('.item')?.getBoundingClientRect().width || row.clientWidth * 0.8) + 16;
+    const sync = () => {
+      prev.disabled = row.scrollLeft <= 2;
+      const end = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
+      next.disabled = end; next.setAttribute('aria-disabled', String(end));
+    };
+    prev.addEventListener('click', () => row.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => row.scrollBy({ left: step(), behavior: 'smooth' }));
+    row.addEventListener('scroll', sync, { passive: true });
+    row.querySelectorAll('img').forEach(img => img.addEventListener('load', sync));
+    requestAnimationFrame(sync);
+    return s;
+  }
+
   window.AL = {
+    carouselModule,
     arm, consent, marked, mode, returning, adaptive, interests, views, top, catalogueFor, CAT, preset, applyMode, ideaOn, only,
     setArm: a => S.set('al-arm', a), setConsent: on => {
       S.set('al-consent', !!on);

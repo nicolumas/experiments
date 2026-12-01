@@ -57,37 +57,42 @@
     const after = [...rest.slice(0, insertAt), ...picks, ...rest.slice(insertAt)];
 
     // FLIP: measure, re-hang, then play each card from where it was to where it is
-    const first = new Map(before.map(el => [el, el.getBoundingClientRect()]));
+    const pos = el => { const r = el.getBoundingClientRect(); return { left: r.left + scrollX, top: r.top + scrollY }; };
+    const first = new Map(before.map(el => [el, pos(el)]));
     AL.reflow(grid, after);
     grid.dataset.alRehung = '1';
     const target = anchorEl || picks[0];
     const header = document.querySelector('site-header')?.getBoundingClientRect().height || 60;
     window.scrollTo(0, Math.max(0, scrollY + target.getBoundingClientRect().top - header - 140));
-    if (!reduce) {
+    // transform only: if the tab is paused mid-animation the cards are displaced, never invisible
+    if (!reduce && !document.hidden) {
       after.forEach(el => {
-        const a = first.get(el); const b = el.getBoundingClientRect();
+        const a = first.get(el); const b = pos(el);
         const dx = a.left - b.left; const dy = a.top - b.top;
         if (!dx && !dy) return;
         const moved = picks.includes(el);
-        el.animate([
-          { transform: `translate(${dx}px, ${moved ? Math.min(dy, 260) : dy}px)`, opacity: moved ? 0 : 1 },
-          { transform: 'none', opacity: 1 },
-        ], { duration: moved ? 1100 : 700, delay: moved ? 260 + picks.indexOf(el) * 90 : 0, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' });
+        el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+          { duration: moved ? 900 : 650, delay: moved ? 180 + picks.indexOf(el) * 70 : 0, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' });
       });
     }
     picks.forEach(el => el.setAttribute('data-al-rehung', ''));
-    setTimeout(() => picks.forEach(el => el.removeAttribute('data-al-rehung')), 3200);
 
-    const note = B.el(`<p class="al-rehang-note" role="status"><span>Neu gehängt nach <em>${B.esc(anchor.abstract_name || anchor.title || '')}</em></span><button type="button">Rückgängig</button></p>`);
+    // one line in the listing's own toolbar, next to the result count (its own line on phones)
+    const name = anchor.abstract_name || anchor.title || '';
+    const note = B.el(`<div class="al-rehang-note" role="status"><span>Neu gehängt nach <span class="al-rehang-name">${B.esc(name)}</span></span><button type="button">Rückgängig</button></div>`);
     note.querySelector('button').addEventListener('click', () => {
       const f2 = new Map(after.map(el => [el, el.getBoundingClientRect()]));
       AL.reflow(grid, before);
-      if (!reduce) before.forEach(el => { const a = f2.get(el); const b = el.getBoundingClientRect(); el.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }); });
+      picks.forEach(el => el.removeAttribute('data-al-rehung'));
+      if (!reduce) before.forEach(el => { const a = f2.get(el); const b = el.getBoundingClientRect(); if (a.left === b.left && a.top === b.top) return; el.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }); });
       note.remove();
       B.track('al_rehang_undo', {});
     });
-    const host = grid.closest('.row') || grid;
-    host.parentNode.insertBefore(note, host);
+    const count = document.querySelector('.filters-toolbar.is-desktop .results-count');
+    const toolbar = document.querySelector('.filters-toolbar');
+    if (count) count.after(note);
+    else if (toolbar) toolbar.after(note);
+    else { const host = grid.closest('.row') || grid; host.parentNode.insertBefore(note, host); }
     B.track('al_rehang', { al_moved: picks.length });
     document.dispatchEvent(new CustomEvent('al-slots-change'));
   }
