@@ -101,21 +101,24 @@
     return h('p', { class: 'offer-code' }, `${t('code')} `, h('b', {}, entry.voucher), ' ', btn);
   }
 
-  /* the sign-up for tomorrow's door goes straight from the page to Klaviyo with the public site key
-     (config.notify.companyId; no private key ever reaches the browser). Without a list it creates or updates the profile
-     with the advent properties (client profiles endpoint, no consent record); once config.notify.listId is set it
-     subscribes the address to that list instead, with marketing consent. The live build shows the form only once that
-     list is set; the demo shows it always and, with no site key, only says thank you. */
+  /* the sign-up goes straight from the page to Klaviyo as an event (config.notify.event; user, 1.12.2026: "switch it to
+     events"), sent with the public site key (config.notify.companyId; no private key ever reaches the browser). The
+     event creates or updates the profile; CRM's flow on that event sends the code. The live build shows the form only
+     once config.notify.live is set (the flow is live); the demo shows it always. */
   const NOTIFIED = () => ((G.BUILD && G.BUILD.demo) ? 'lumasAdvent.demo.notify' : 'lumasAdvent.notify');
   const notified = () => { try { return localStorage.getItem(NOTIFIED()) === '1'; } catch (e) { return false; } };
   const markNotified = () => { try { localStorage.setItem(NOTIFIED(), '1'); } catch (e) { /* the thank-you still shows */ } };
   const KLAVIYO_REVISION = '2026-10-15';
   async function sendSignup(email, n, props) {
-    const profile = { type: 'profile', attributes: { email, properties: props } };
-    const [path, data] = n.listId
-      ? ['subscriptions', { type: 'subscription', attributes: { custom_source: 'Advent calendar', profile: { data: { ...profile, attributes: { ...profile.attributes, subscriptions: { email: { marketing: { consent: 'SUBSCRIBED' } } } } } } }, relationships: { list: { data: { type: 'list', id: n.listId } } } }]
-      : ['profiles', profile];
-    const res = await fetch(`https://a.klaviyo.com/client/${path}?company_id=${encodeURIComponent(n.companyId)}`, {
+    const data = {
+      type: 'event',
+      attributes: {
+        properties: props,
+        metric: { data: { type: 'metric', attributes: { name: n.event } } },
+        profile: { data: { type: 'profile', attributes: { email, properties: { advent_lang: props.advent_lang } } } },
+      },
+    };
+    const res = await fetch(`https://a.klaviyo.com/client/events?company_id=${encodeURIComponent(n.companyId)}`, {
       method: 'POST',
       headers: { 'content-type': 'application/vnd.api+json', accept: 'application/vnd.api+json', revision: KLAVIYO_REVISION },
       body: JSON.stringify({ data }),
@@ -131,7 +134,7 @@
     const demo = !!(G.BUILD && G.BUILD.demo);
     const n = config.notify || {};
     /* the live build asks for addresses only once there is a list to subscribe them to, with consent */
-    if (!demo && !(n.companyId && n.listId)) return null;
+    if (!demo && !(n.companyId && n.event && n.live)) return null;
     if (!entry || entry.type !== 'work' || notified()) return null;
     const done = () => h('p', { class: 'offer-notified' }, t('notifyDone'));
     const input = h('input', { type: 'email', id: 'notifyEmail', name: 'email', autocomplete: 'email', inputmode: 'email', placeholder: t('notifyPlaceholder'), required: true });
@@ -142,7 +145,7 @@
       h('label', { for: 'notifyEmail' }, t('notifyOffer')),
       h('div', { class: 'row' }, input, btn),
       msg,
-      h('p', { class: 'fine' }, t('notifyFine'), privacy ? [' ', h('a', { class: 'link', href: privacy }, t('privacy'))] : null));
+      h('p', { class: 'fine' }, t('notifyFine'), privacy ? ['\u00a0', h('a', { class: 'link', href: privacy }, t('privacy')), '.'] : null));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = input.value.trim().toLowerCase();
@@ -156,7 +159,7 @@
       msg.textContent = '';
       btn.disabled = true;
       try {
-        if (n.companyId) {
+        if (n.companyId && n.event) {
           await sendSignup(email, n, {
             advent_2026_notify: true, advent_2026_next_door: next.day, advent_2026_signup_door: today ? today.day : null,
             advent_lang: lang, advent_source: demo ? 'pitch demo' : 'advent calendar',
