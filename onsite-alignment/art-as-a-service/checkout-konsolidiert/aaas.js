@@ -38,6 +38,27 @@
     exchangeEarlyShare: 0.30  // of the higher of the old or new work's price
   };
 
+  /* Art Week. The shop runs these often enough that the prototype has to be
+   * able to show one: 15 %, which is what the reference screenshot's 990 -> 841
+   * works out to, landed on whole euros the way the shop's own prices are.
+   *
+   * Applied inside quote(), so it carries the whole way through: pop-up, cart,
+   * checkout, success and account all quote the sale price. Only the PDP shows
+   * the old figure beside the new one; downstream states the price plainly. */
+  var SALE = { rate: 0.15 };
+  var SALE_KEY = 'aaas-sale';
+
+  function saleOn() { try { return sessionStorage.getItem(SALE_KEY) === 'on'; } catch (e) { return false; } }
+  function setSale(on) { try { sessionStorage.setItem(SALE_KEY, on ? 'on' : 'off'); } catch (e) {} }
+  function salePrice(gross) { return Math.round(gross * (1 - SALE.rate)); }
+
+  // the shop writes whole euros when there are no cents, so "€ 841" not "€ 841,00"
+  function priceLabel(n) {
+    return n % 1 === 0
+      ? '€ ' + n.toLocaleString('de-DE')
+      : money(n);
+  }
+
   // This clone is the AT store, so 20 %. Prices are gross, so the tax is the
   // share already inside the total, not something added to it.
   var VAT_RATE = 0.20;
@@ -70,12 +91,23 @@
 
   /* ---------- the model ---------- */
 
+  /* Takes the LIST price and applies the Art Week here, once, so every surface
+   * that quotes, the PDP, the pop-up, the cart, the checkout, the success page
+   * and the account, follows the sale without knowing about it. Callers must
+   * keep passing the shop's list price: pass a discounted figure back in and
+   * the sale compounds. listGross/listMonthly are kept for the struck amounts. */
   function quote(gross, shipping) {
-    var base = gross;                            // the rate is on the gross price
+    var list = gross;
+    // the rate is a share of the gross, so it is taken from the price actually
+    // charged, never from a monthly that has already been discounted
+    var base = saleOn() ? salePrice(list) : list;
     var monthly = round2(base * TERMS.rate);
     return {
       base: base,
-      gross: gross,
+      gross: base,
+      listGross: list,
+      listMonthly: round2(list * TERMS.rate),
+      saved: round2(list - base),
       shipping: shipping,
       monthly: monthly,
       provisioning: monthly,                       // exactly one month's rent
@@ -83,7 +115,7 @@
       // Buyout falls by 80 % of each month's rent and reaches zero here. For every
       // artwork that lands on month 34, two months BEFORE return and exchange
       // unlock at 36. Surfacing it is more honest than hiding it.
-      ownedFromMonth: Math.ceil(gross / (TERMS.credit * monthly))
+      ownedFromMonth: Math.ceil(base / (TERMS.credit * monthly))
     };
   }
 
@@ -212,7 +244,17 @@
   function pdpGross() {
     var c = document.querySelector('.pdp-price-container');
     if (!c) return null;
-    return parseMoney((c.querySelector('pdp-price') || c).textContent);
+    var p = c.querySelector('pdp-price');
+    if (p) return parseMoney(p.textContent);
+    // Fallback for a container without the shop's own element: read everything
+    // except the Art Week block, or the discounted figure would be parsed back
+    // in as the real price and the sale would compound on every render.
+    var txt = '';
+    Array.prototype.forEach.call(c.childNodes, function (n) {
+      var sale = n.nodeType === 1 && n.classList && n.classList.contains('aaas-sale-price');
+      if (!sale) txt += n.textContent || '';
+    });
+    return parseMoney(txt);
   }
 
   function pdpShipping() {
@@ -605,6 +647,9 @@
   function renderPdpLine() {
     var container = document.querySelector('.pdp-price-container');
     if (!container || !pdpGross()) return;
+    // every path that re-renders the line also redraws the sale, so changing
+    // size keeps the two prices in step
+    renderSalePrice();
     var q = pdpQuote();
 
     var line = document.getElementById('aaas-rent-line');
@@ -725,11 +770,75 @@
    * so the decision is made once, deliberately, in the fly-out. The offer is
    * never called renting, and the amount is exact rather than a "from" price. */
   function offerBlock(q) {
+    /* In an Art Week the monthly follows the sale price, because the rate is a
+     * share of the gross. Same grammar as the purchase price above it: the
+     * amount you pay, then "statt" and the one you would have paid. Reading the
+     * two lines then means reading the same shape twice. */
+    var amount = saleOn()
+      ? '<b>' + money(q.monthly) + '</b> statt <s>' + money(q.listMonthly) + '</s>'
+      : '<b>' + money(q.monthly) + '</b>';
+
     return '<div class="aaas-offer">' +
       '<span class="aaas-offer-text">Oder <button type="button" class="aaas-offer-link" ' +
-        'id="aaas-open">Art as a Service</button>: nur <b>' + money(q.monthly) +
-        '</b> im Monat</span>' +
+        'id="aaas-open">Art as a Service</button>: ' + amount +
+        ' im Monat</span>' +
     '</div>';
+  }
+
+  /* ---------- PDP: Art Week ----------
+   * The sale is drawn as its own block beside the shop's price element rather
+   * than into it. The shop's element stays the single source of the real price,
+   * so changing size still reads the right number: rewriting it would have fed
+   * the discounted figure straight back into pdpGross on the next render. */
+  function renderSalePrice() {
+    var c = document.querySelector('.pdp-price-container');
+    if (!c) return;
+    var gross = pdpGross();
+    var block = c.querySelector('.aaas-sale-price');
+
+    if (!saleOn() || !gross) {
+      c.removeAttribute('data-aaas-sale');
+      if (block) block.remove();
+      return;
+    }
+
+    var now = salePrice(gross);
+    if (!block) {
+      block = el('div', 'aaas-sale-price');
+      c.appendChild(block);
+    }
+    c.setAttribute('data-aaas-sale', 'on');
+    // the shop's own campaign classes, so the strike and the discount colour
+    // are the ones the live PDP uses rather than a second set of our own
+    block.innerHTML =
+      '<span class="aaas-sale-now">' + priceLabel(now) + '</span>' +
+      '<span class="aaas-sale-was">statt <span class="campaign-old-price">' +
+        priceLabel(gross) + '</span></span>' +
+      '<span class="campaign-message">Heute ' + priceLabel(gross - now) + ' sparen</span>';
+  }
+
+  function saleSwitch() {
+    if (document.querySelector('.aaas-sale-switch')) return;
+    var box = el('div', 'aaas-sale-switch');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Preisanzeige');
+    [['off', 'Normalpreis'], ['on', 'Art Week']].forEach(function (pair) {
+      var b = el('button');
+      b.type = 'button';
+      b.textContent = pair[1];
+      b.dataset.sale = pair[0];
+      b.setAttribute('aria-pressed', String((pair[0] === 'on') === saleOn()));
+      b.addEventListener('click', function () {
+        setSale(pair[0] === 'on');
+        box.querySelectorAll('button').forEach(function (n) {
+          n.setAttribute('aria-pressed', String((n.dataset.sale === 'on') === saleOn()));
+        });
+        renderSalePrice();
+        renderPdpLine();
+      });
+      box.appendChild(b);
+    });
+    document.body.appendChild(box);
   }
 
   function inlineControl(q, renting) {
@@ -838,6 +947,7 @@
 
   function initPdp() {
     if (!document.querySelector('.pdp-price-container')) return;
+    saleSwitch();
     renderPdpLine();
 
     // the buy box finishes rendering well after this runs, so re-render a few
@@ -954,7 +1064,9 @@
     var q = lines.length ? cartQuote()
                          : quote(gross, (item && item.shipping) || FALLBACK_SHIPPING);
     if (lines.length) renderSummaryLines(aside, lines);
-    priceEl.dataset.aaasBuy = money(gross);
+    // buy mode restores this string, and renderSums derives its subtotal from
+    // the quote, so both have to be the sale price or they contradict each other
+    priceEl.dataset.aaasBuy = money(saleOn() ? salePrice(gross) : gross);
 
     fillShopExpress();
     if (!priceEl.dataset.aaasBuy) priceEl.dataset.aaasBuy = priceEl.textContent.trim();

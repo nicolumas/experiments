@@ -171,7 +171,71 @@
    work's title, and 24px was still shouting. 20px reads first on weight and
    position rather than on size, and it lets the Art as a Service line sit
    directly under it at body size. */
-.pdp-price-container .price { font-size: 2rem; }      /* was 3.2rem */
+.pdp-price-container .price { font-size: 2.2rem; }    /* shop ships 3.2rem */
+
+/* ---------- PDP: Art Week ----------
+ * The sale is its own block: the shop's pdp-price element stays in the DOM and
+ * keeps the real price readable, and this hides it rather than overwriting it.
+ * Strike and discount colour come from the shop's campaign classes. */
+.pdp-price-container[data-aaas-sale] pdp-price { display: none; }
+
+.aaas-sale-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-2);
+  font-family: var(--font-body);
+}
+
+/* the sale price takes the weight the normal price has, so the two views sit
+   at the same size and only the extras beside it differ */
+.aaas-sale-now { font-size: 2.2rem; line-height: 1.2; }
+
+.aaas-sale-was { font-size: 1.7rem; color: var(--color-text-primary); }
+
+/* The saving keeps the shop's discount colour but drops the bold: colour alone
+   is enough to find it, and bold made a third thing shout on the line. */
+.aaas-sale-price .campaign-message {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 1.7rem;
+  background: none;
+  letter-spacing: 0;
+}
+
+/* Past prices recede by colour and the strike, not by size: they sit at the
+   block's one secondary size like everything else. */
+.aaas-offer s { color: var(--color-text-secondary); text-decoration-thickness: 1px; }
+
+/* A prototype control, not shop furniture: same shape as the checkout's
+   Vorher/Nachher switch so the two read as the same kind of thing. */
+.aaas-sale-switch {
+  position: fixed;
+  right: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: 9999;
+  display: flex;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-page);
+  font-family: var(--font-body);
+}
+
+.aaas-sale-switch button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: var(--sp-2) var(--sp-3);
+  font: inherit;
+  font-size: 1.2rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.aaas-sale-switch button[aria-pressed="true"] {
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
 
 /* ---------- PDP entry point ---------- */
 
@@ -281,18 +345,21 @@
   padding: 0 0 var(--sp-3);
   border-bottom: 1px solid var(--color-border-default);
   font-family: var(--font-body);
-  /* The buy price renders at 20px. This line runs at body size and carries its
-     weight in the bold amount alone, so it reads as the second way to own the
-     work without competing with the price. One line at 375px, no override. */
-  font-size: 1.4rem;
+  /* Two sizes carry this whole block: 22px for the live purchase price, 17px
+     for everything else, in one family. Weight marks the live monthly, colour
+     and a strike mark the past prices. Earlier versions ran to four sizes and
+     three accents across two adjacent lines, which is what made it noisy. */
+  font-size: 1.7rem;
   line-height: 1.4;
   color: var(--color-text-primary);
 }
 
+/* The live monthly is marked by weight alone, at the same size as the sentence
+   it sits in. Giving it its own size made a fourth step in a block that only
+   needs two. */
 .aaas-offer b {
   font-family: var(--font-body-bold);
   font-weight: 400;
-  font-size: 1.5rem;
   line-height: 1;
 }
 

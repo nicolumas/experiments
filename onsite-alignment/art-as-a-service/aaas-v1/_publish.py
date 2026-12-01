@@ -30,7 +30,9 @@ ROBOTS = '<meta name="robots" content="noindex, nofollow">'
 
 
 def rsync(src, dst):
-    cmd = ["rsync", "-a", "--delete", "--exclude", ".DS_Store",
+    # .gitignore keeps the generated pages out of the PROJECT repo; the share
+    # repo has to track them, since they are the published site
+    cmd = ["rsync", "-a", "--delete", "--exclude", ".DS_Store", "--exclude", ".gitignore",
            src.rstrip("/") + "/", dst.rstrip("/") + "/"]
     if DRY:
         cmd.insert(1, "-n")
