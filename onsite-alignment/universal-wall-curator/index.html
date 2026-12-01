@@ -356,6 +356,76 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
 }
+
+/* Simple mode: larger type, fewer controls ------------------------------ */
+body { font-size: 16px; }
+.panel-head { padding: 28px 28px 8px; }
+.panel-title { font-size: 32px; margin: 0 0 4px; }
+.summary { font-size: 15px; }
+.block { padding: 20px 28px 4px; }
+.block-title { margin: 0 0 12px; font: 400 20px/1.25 var(--font-display); color: var(--charcoal); }
+.room-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
+.room-tile { border: 0; background: transparent; padding: 0; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.room-thumb { display: block; aspect-ratio: 16 / 9; overflow: hidden; outline: 1px solid var(--bone); outline-offset: 0; }
+.room-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.room-tile[aria-pressed="true"] .room-thumb { outline: 3px solid var(--charcoal); outline-offset: 2px; }
+.room-name { font-size: 14px; line-height: 1.3; }
+.room-tile[aria-pressed="true"] .room-name { font-weight: 600; }
+.room-tile:disabled { cursor: not-allowed; }
+.room-tile:disabled .room-thumb { opacity: .35; }
+.room-tile:disabled .room-name { color: var(--charcoal-700); }
+.room-hint { margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: var(--charcoal-700); }
+.room-note { font-size: 12px; color: var(--charcoal-700); margin-top: -4px; }
+.wall-list { padding: 0; border-top: 1px solid var(--bone-subtle); }
+.row-head { grid-template-columns: 64px minmax(0, 1fr) auto; padding: 16px 0; gap: 16px; }
+.thumb { width: 64px; height: 64px; }
+.row-title { font-size: 19px; }
+.row-meta { font-size: 14px; }
+.row-price { font-size: 16px; }
+.row-body { padding: 4px 0 24px 0; gap: 22px; }
+.label { font: 600 15px/1.4 var(--font-text); letter-spacing: 0; text-transform: none; color: var(--charcoal); }
+.label-value { font-weight: 400; color: var(--charcoal-700); }
+.options { display: flex; flex-direction: column; border: 1px solid var(--bone); }
+.option {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  border: 0; border-top: 1px solid var(--bone); background: #fff; padding: 0 16px; min-height: 54px;
+  text-align: left; cursor: pointer; font-size: 16px; font-variant-numeric: tabular-nums;
+}
+.option:first-child { border-top: 0; }
+.option:hover { background: var(--raised); }
+.option-mark { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--charcoal-300); box-sizing: border-box; }
+.option[aria-checked="true"] { background: var(--raised); }
+.option[aria-checked="true"] .option-mark { border: 6px solid var(--charcoal); }
+.option-price { color: var(--charcoal-700); }
+.option[aria-checked="true"] .option-price { color: var(--charcoal); }
+.frames { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.frame-tile {
+  border: 1px solid var(--bone); background: #fff; cursor: pointer; padding: 14px 12px 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-height: 150px;
+}
+.frame-tile[aria-checked="true"] { border: 2px solid var(--charcoal); padding: 13px 11px 11px; background: var(--raised); }
+.frame-preview { display: inline-flex; margin-bottom: 6px; box-shadow: 0 2px 6px rgba(28,26,24,.18); background: #fff; }
+.frame-preview img { height: 52px; width: auto; max-width: 110px; object-fit: contain; display: block; }
+.frame-tile { justify-content: flex-start; }
+.frames-row { display: flex; align-items: flex-end; justify-content: center; height: 70px; }
+.frame-preview.is-framed { border: 6px solid var(--sw); box-sizing: border-box; }
+.frame-name { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.frame-meta { font-size: 13px; color: var(--charcoal-700); line-height: 1.3; }
+.frame-price { font-size: 15px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.swatch { width: 40px; height: 40px; }
+.ghost.remove { align-self: flex-start; font-size: 13px; }
+.add { padding: 24px 28px 32px; }
+.card-title { font-size: 15px; }
+.card-meta { font-size: 13px; }
+.list-empty { font-size: 15px; }
+@media (max-width: 899px) {
+  .panel-head { padding: 4px 16px 4px; }
+  .panel-title { font-size: 24px; }
+  .block { padding: 14px 16px 4px; }
+  .room-grid { display: flex; overflow-x: auto; gap: 10px; padding: 5px 5px 8px; margin: -5px -5px 0; scroll-snap-type: x mandatory; }
+  .room-tile { flex: 0 0 132px; scroll-snap-align: start; }
+  .row-body { padding-left: 0; }
+}
 </style>
 </head>
 <body>
@@ -364,7 +434,7 @@ button { font: inherit; color: inherit; }
 <header class="chrome">
   <span class="chrome-title">Wall Curator · Prototyp · Einstieg</span>
   <nav class="chrome-switch" aria-label="Einstieg">
-    <button type="button" data-scenario="product" aria-pressed="true">Produktseite</button>
+    <button type="button" data-scenario="product" aria-pressed="true">Eine Edition</button>
     <button type="button" data-scenario="xxl" aria-pressed="false">XXL</button>
     <button type="button" data-scenario="wishlist" aria-pressed="false">Merkliste</button>
     <button type="button" data-scenario="collection" aria-pressed="false">Kollektion</button>
@@ -388,21 +458,9 @@ button { font: inherit; color: inherit; }
       </div>
     </div>
     <div id="pieces"></div>
-    <p class="empty-hint" id="emptyHint" hidden>Wähle eine Edition. Sie hängt sofort in Originalgröße an der Wand.</p>
+    <p class="empty-hint" id="emptyHint" hidden>Wähle rechts eine Edition. Sie hängt sofort in echter Größe an der Wand.</p>
     <span class="dim-tag" id="dimTag" hidden></span>
 
-    <div class="stage-ui rooms pill" role="group" aria-label="Wand">
-      <span class="rooms-label"><span class="auto-dot" id="autoDot" title="Automatisch gewählt"></span>Wand</span>
-      <button type="button" class="ui-btn" data-room="study" aria-pressed="true">Sideboard</button>
-      <button type="button" class="ui-btn" data-room="lounge" aria-pressed="false">Sofa</button>
-      <button type="button" class="ui-btn" data-room="gallery" aria-pressed="false">Galeriewand</button>
-    </div>
-    <div class="stage-ui zoom pill" id="zoomWrap">
-      <button type="button" class="ui-btn" id="zoom" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-        <span class="zoom-text">Ganzer Raum</span>
-      </button>
-    </div>
     <div class="stage-ui tidy pill" id="tidyWrap" hidden>
       <button type="button" class="ui-btn" id="tidy">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>
@@ -410,24 +468,27 @@ button { font: inherit; color: inherit; }
       </button>
     </div>
     <p class="stage-ui notice" id="notice" role="status" hidden></p>
-    <div class="stage-ui scale" aria-hidden="true">
-      <span class="scale-label" id="scaleLabel">1 m</span>
-      <span class="scale-bar" id="scaleBar"></span>
-    </div>
   </section>
 
   <aside class="panel" aria-label="Wand bearbeiten">
     <button type="button" class="sheet-toggle" id="sheetToggle" aria-expanded="false" aria-label="Bereich vergrößern"><span></span></button>
     <div class="panel-scroll">
       <div class="panel-head">
-        <p class="eyebrow">Wall Curator</p>
         <h1 class="panel-title">Deine Wand</h1>
         <p class="summary" id="wallSummary"></p>
       </div>
-      <ul class="wall-list" id="wallList"></ul>
+      <section class="block" aria-labelledby="roomLabel">
+        <h2 class="block-title" id="roomLabel">Raum</h2>
+        <div class="room-grid" id="roomGrid"></div>
+        <p class="room-hint" id="roomHint" hidden></p>
+      </section>
+      <section class="block" aria-labelledby="listLabel">
+        <h2 class="block-title" id="listLabel">An deiner Wand</h2>
+        <ul class="wall-list" id="wallList"></ul>
+      </section>
       <section class="add" aria-labelledby="addLabel">
         <div class="add-head">
-          <h2 class="eyebrow" id="addLabel">Editionen hinzufügen</h2>
+          <h2 class="block-title" id="addLabel">Weitere Editionen</h2>
           <form class="search" id="searchForm" role="search">
             <label class="sr-only" for="search">Editionen suchen</label>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
@@ -459,6 +520,8 @@ button { font: inherit; color: inherit; }
 <p class="sr-only" id="live" aria-live="polite"></p>
 
 <script>
+const ROOMS = [{"id": "wohnen", "label": "Wohnzimmer", "img": "rooms/wohnen.jpg", "thumb": "rooms/wohnen-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 316.4, "safe": [0.24, 0.07, 0.81, 0.62], "hangX": 0.436, "hangCentre": 0.477, "hangBottom": 0.62, "minViewShare": 0.72, "source": "JBS22_diasec_size-na_berlin-concrete-loft_v1_empty"}, {"id": "sideboard", "label": "Lesezimmer", "img": "rooms/sideboard.jpg", "thumb": "rooms/sideboard-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 447.3, "safe": [0.31, 0.06, 0.85, 0.54], "hangX": 0.53, "hangCentre": 0.4, "hangBottom": 0.54, "minViewShare": 0.72, "source": "LWE01_framed_180cm_berlin-crittall-salon_v1_empty"}, {"id": "essen", "label": "Esszimmer", "img": "rooms/essen.jpg", "thumb": "rooms/essen-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 368.7, "safe": [0.14, 0.06, 0.67, 0.58], "hangX": 0.45, "hangCentre": 0.41, "hangBottom": 0.58, "minViewShare": 0.72, "source": "DBU31_framed_180cm_zurich-altbau-dining_v1_empty"}, {"id": "schlafen", "label": "Schlafzimmer", "img": "rooms/schlafen.jpg", "thumb": "rooms/schlafen-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 364.5, "safe": [0.15, 0.06, 0.84, 0.6], "hangX": 0.59, "hangCentre": 0.45, "hangBottom": 0.6, "minViewShare": 0.72, "source": "DGO401_diasec_size-na_milan-monochrome-bedroom_v1_empty"}, {"id": "arbeiten", "label": "Arbeitszimmer", "img": "rooms/arbeiten.jpg", "thumb": "rooms/arbeiten-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 438.7, "safe": [0.15, 0.07, 0.77, 0.64], "hangX": 0.5, "hangCentre": 0.46, "hangBottom": 0.64, "minViewShare": 0.72, "source": "JPD02_framed_128cm_midcentury-nyc-office_v1_empty"}, {"id": "salon", "label": "Salon", "img": "rooms/salon.jpg", "thumb": "rooms/salon-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 413.6, "safe": [0.17, 0.1, 0.87, 0.56], "hangX": 0.5, "hangCentre": 0.45, "hangBottom": 0.56, "minViewShare": 0.72, "source": "HDZ184_diasec_550cm_berlin-altbau-salon_v1_empty"}];
+
 const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hills", "img": "art/gua53.jpg", "url": "https://www.lumas.de/pictures/guachinarte/hollywood_hills/", "tags": "architektur kalifornien haus nacht los angeles", "sizes": [{"sku": "GUA55", "w": 120, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1399, "ow": 124.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1150, "ow": 120.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "GUA54", "w": 180, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 2790, "ow": 184.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2490, "ow": 180.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "GUA53", "w": 240, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 30 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 3990, "ow": 247.6, "oh": 127.6, "profile": 3.8, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 3590, "ow": 240.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "IME117", "artist": "Isabelle Menin", "title": "Midnight 01", "img": "art/ime117.jpg", "url": "https://www.lumas.de/pictures/isabelle_menin/midnight_01/", "tags": "blumen abstrakt nacht blau panorama", "sizes": [{"sku": "IME120", "w": 90, "h": 45, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 999, "ow": 94.4, "oh": 49.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 799, "ow": 90.0, "oh": 45.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME119", "w": 120, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 1599, "ow": 124.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1290, "ow": 120.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME118", "w": 180, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 3490, "ow": 184.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 3190, "ow": 180.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME117", "w": 240, "h": 120, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 3990, "ow": 240.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 30 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 4390, "ow": 247.6, "oh": 127.6, "profile": 3.8, "mat": 0, "pick": "artist"}]}]}, {"id": "IME83", "artist": "Isabelle Menin", "title": "Up To The Sky 03", "img": "art/ime83.jpg", "url": "https://www.lumas.de/pictures/isabelle_menin/up_to_the_sky_03/", "tags": "blumen hochformat himmel", "sizes": [{"sku": "IME84", "w": 60, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1599, "ow": 64.4, "oh": 124.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1290, "ow": 60.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME83", "w": 90, "h": 180, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 2990, "ow": 94.4, "oh": 184.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2790, "ow": 90.0, "oh": 180.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "WUH93", "artist": "Wolfgang Uhlig", "title": "Cordoama II", "img": "art/wuh93.jpg", "url": "https://www.lumas.de/pictures/wolfgang_uhlig/cordoama_ii/", "tags": "meer strand portugal landschaft luftbild", "sizes": [{"sku": "WUH95", "w": 120, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1999, "ow": 124.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1490, "ow": 120.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "WUH94", "w": 160, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 2990, "ow": 164.4, "oh": 124.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2490, "ow": 160.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "WUH93", "w": 240, "h": 180, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 5390, "ow": 240.0, "oh": 180.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 30 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 6290, "ow": 247.6, "oh": 187.6, "profile": 3.8, "mat": 0, "pick": "artist"}]}]}, {"id": "MCN43", "artist": "Massimo Colonna", "title": "Funivia", "img": "art/mcn43.jpg", "url": "https://www.lumas.de/pictures/massimo_colonna/funivia/", "tags": "berge seilbahn schnee winter", "sizes": [{"sku": "MCN43", "w": 106, "h": 150, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 2690, "ow": 107.2, "oh": 151.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2390, "ow": 106.0, "oh": 150.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCN84", "w": 120, "h": 170, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 3190, "ow": 121.2, "oh": 171.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2790, "ow": 120.0, "oh": 170.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "CGO146", "artist": "Claudio Gotsch", "title": "Der Pfiff", "img": "art/cgo146.jpg", "url": "https://www.lumas.de/pictures/claudio_gotsch/der_pfiff/", "tags": "tiere humor hochformat", "sizes": [{"sku": "CGO148", "w": 38, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 599, "ow": 42.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 449, "ow": 38.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CGO147", "w": 57, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 999, "ow": 61.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 799, "ow": 57.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CGO146", "w": 76, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 1599, "ow": 80.4, "oh": 124.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1290, "ow": 76.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "MCU35", "artist": "Matthew Cusick", "title": "Ocean Storm", "img": "art/mcu35.jpg", "url": "https://www.lumas.de/pictures/matthew_cusick/ocean_storm/", "tags": "meer welle sturm blau collage", "sizes": [{"sku": "MCU37", "w": 95, "h": 50, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 899, "ow": 96.2, "oh": 51.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 699, "ow": 95.0, "oh": 50.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCU36", "w": 143, "h": 75, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 1699, "ow": 144.2, "oh": 76.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1490, "ow": 143.0, "oh": 75.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCU35", "w": 190, "h": 100, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 2790, "ow": 191.2, "oh": 101.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2490, "ow": 190.0, "oh": 100.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "LDR49", "artist": "Luc Dratwa", "title": "London", "img": "art/ldr49.jpg", "url": "https://www.lumas.de/pictures/luc_dratwa/london/", "tags": "stadt architektur london hochformat", "sizes": [{"sku": "LDR51", "w": 43, "h": 55, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 449, "ow": 43.0, "oh": 55.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 549, "ow": 44.2, "oh": 56.2, "profile": 0.6, "mat": 0, "pick": "artist"}]}, {"sku": "LDR50", "w": 62, "h": 80, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 749, "ow": 62.0, "oh": 80.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 899, "ow": 63.2, "oh": 81.2, "profile": 0.6, "mat": 0, "pick": "artist"}]}, {"sku": "LDR49", "w": 93, "h": 120, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1299, "ow": 93.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 1590, "ow": 94.2, "oh": 121.2, "profile": 0.6, "mat": 0, "pick": "artist"}]}]}, {"id": "TMR01", "artist": "Tomislav Marcijuš", "title": "Baroque Pools I", "img": "art/tmr01.jpg", "url": "https://www.lumas.de/pictures/tomislav_marcijus/baroque_pools_i/", "tags": "pool architektur sommer", "sizes": [{"sku": "TMR03", "w": 33, "h": 40, "configs": [{"name": "Acrylglas in Slimline-Einfassung glänzend", "detail": "Acrylglas in Slimline-Einfassung glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 349, "ow": 33.4, "oh": 40.4, "profile": 0.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 299, "ow": 33.0, "oh": 40.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "TMR02", "w": 66, "h": 80, "configs": [{"name": "Rahmen Barcelona mit Schattenfuge", "detail": "Profilbreite 12 mm mit Acrylglas glänzend, Schwarz-Silber", "colour": "Schwarz-Silber", "hex": "#2b2b2b", "price": 999, "ow": 69.8, "oh": 83.8, "profile": 1.9, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 799, "ow": 66.0, "oh": 80.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "TMR01", "w": 99, "h": 120, "configs": [{"name": "Rahmen Barcelona mit Schattenfuge", "detail": "Profilbreite 12 mm mit Acrylglas glänzend, Schwarz-Silber", "colour": "Schwarz-Silber", "hex": "#2b2b2b", "price": 1699, "ow": 102.8, "oh": 123.8, "profile": 1.9, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1390, "ow": 99.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "MCS38", "artist": "Marta Contreras Simó", "title": "BO-RA", "img": "art/mcs38.jpg", "url": "https://www.lumas.de/pictures/marta_contreras_simo/bo-ra/", "tags": "porträt frau quadrat", "sizes": [{"sku": "MCS39", "w": 40, "h": 40, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 599, "ow": 44.4, "oh": 44.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 449, "ow": 40.0, "oh": 40.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCS38", "w": 80, "h": 80, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1399, "ow": 84.4, "oh": 84.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1090, "ow": 80.0, "oh": 80.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCS37", "w": 120, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1999, "ow": 124.4, "oh": 124.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1690, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "CDU01", "artist": "Chiron Duong", "title": "Portrait no.209", "img": "art/cdu01.jpg", "url": "https://www.lumas.de/pictures/chiron_duong/portrait_no209/", "tags": "porträt malerei frau", "sizes": [{"sku": "CDU03", "w": 48, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 799, "ow": 52.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 549, "ow": 48.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CDU02", "w": 72, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1199, "ow": 76.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 990, "ow": 72.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CDU01", "w": 96, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1799, "ow": 100.4, "oh": 124.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1490, "ow": 96.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "BSE17", "artist": "Bert Stern", "title": "Romy Schneider and Alain Delon", "img": "art/bse17.jpg", "url": "https://www.lumas.de/pictures/bert_stern-1/romy_schneider_and_alain_delon/", "tags": "paar film ikone schwarzweiß", "sizes": [{"sku": "BSE18", "w": 50, "h": 43, "configs": [{"name": "Rahmen Wien mit Passepartout", "detail": "Profilbreite 27 mm, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 599, "ow": 75.4, "oh": 68.4, "profile": 2.7, "mat": 10.0, "pick": "curator"}, {"name": "Rahmen Hamburg mit Passepartout", "detail": "Profilbreite 20 mm, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 499, "ow": 74.0, "oh": 67.0, "profile": 2.0, "mat": 10.0, "pick": "artist"}]}, {"sku": "BSE17", "w": 100, "h": 86, "configs": [{"name": "Luma ArtBox", "detail": "50mm Tiefe, mit Acrylglas matt, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 1399, "ow": 101.2, "oh": 87.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1199, "ow": 100.0, "oh": 86.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "BSE16", "w": 140, "h": 120, "configs": [{"name": "Luma ArtBox", "detail": "50mm Tiefe, mit Acrylglas matt, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 2790, "ow": 141.2, "oh": 121.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 2490, "ow": 140.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "IME154", "artist": "Isabelle Menin", "title": "Tondo 3", "img": "art/ime154.jpg", "url": "https://www.lumas.de/pictures/isabelle_menin/tondo_3/", "tags": "blumen rund quadrat", "sizes": [{"sku": "IME157", "w": 60, "h": 60, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 699, "ow": 60.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 649, "ow": 60.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME156", "w": 90, "h": 90, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1199, "ow": 90.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1090, "ow": 90.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME155", "w": 120, "h": 120, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1799, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1690, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME154", "w": 150, "h": 150, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 3490, "ow": 150.0, "oh": 150.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 3290, "ow": 150.0, "oh": 150.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "MGI25", "artist": "Manu Grinspan", "title": "Military 1", "img": "art/mgi25.jpg", "url": "https://www.lumas.de/pictures/manu_grinspan/military_1/", "tags": "pop art figur hochformat", "sizes": [{"sku": "MGI27", "w": 40, "h": 60, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 599, "ow": 41.2, "oh": 61.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 449, "ow": 40.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MGI26", "w": 67, "h": 100, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 1149, "ow": 68.2, "oh": 101.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 990, "ow": 67.0, "oh": 100.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MGI25", "w": 94, "h": 140, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 1999, "ow": 95.2, "oh": 141.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1690, "ow": 94.0, "oh": 140.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "PVE239", "artist": "Pep Ventosa", "title": "Hotel Belvedere", "img": "art/pve239.jpg", "url": "https://www.lumas.de/pictures/pep_ventosa/hotel_belvedere/", "tags": "architektur hotel schweiz berge", "sizes": [{"sku": "PVE240", "w": 54, "h": 72, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 799, "ow": 58.4, "oh": 76.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 599, "ow": 54.0, "oh": 72.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "PVE239", "w": 110, "h": 147, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 2490, "ow": 114.4, "oh": 151.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2190, "ow": 110.0, "oh": 147.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "CAA07", "artist": "Craig Alan", "title": "Stealing Millions", "img": "art/caa07.jpg", "url": "https://www.lumas.de/pictures/craig_alan/stealing_millions/", "tags": "pop art ikone menschenmenge", "sizes": [{"sku": "CAA08", "w": 60, "h": 60, "configs": [{"name": "ArtBox Holz", "detail": "mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 649, "ow": 60.8, "oh": 60.8, "profile": 0.4, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 549, "ow": 60.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CAA07", "w": 90, "h": 90, "configs": [{"name": "ArtBox Holz", "detail": "mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 1199, "ow": 90.8, "oh": 90.8, "profile": 0.4, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 990, "ow": 90.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CAA06", "w": 120, "h": 120, "configs": [{"name": "ArtBox Holz", "detail": "mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 1799, "ow": 120.8, "oh": 120.8, "profile": 0.4, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1590, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "NHA02", "artist": "Niki Hare", "title": "The Right Place", "img": "art/nha02.jpg", "url": "https://www.lumas.de/pictures/niki_hare/the_right_place/", "tags": "typografie farbe pop", "sizes": [{"sku": "NHA04", "w": 55, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 749, "ow": 59.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 499, "ow": 55.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "NHA03", "w": 82, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1399, "ow": 86.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1099, "ow": 82.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "NHA02", "w": 110, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1999, "ow": 114.4, "oh": 124.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1590, "ow": 110.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "CMU22", "artist": "Carol Muthiga-Oyekunle", "title": "Aset", "img": "art/cmu22.jpg", "url": "https://www.lumas.de/pictures/carol_muthiga_oyekunle/aset/", "tags": "porträt frau gold", "sizes": [{"sku": "CMU23", "w": 80, "h": 80, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 1399, "ow": 81.2, "oh": 81.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1190, "ow": 80.0, "oh": 80.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CMU22", "w": 120, "h": 120, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 1999, "ow": 121.2, "oh": 121.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1790, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "CGO155", "artist": "Claudio Gotsch", "title": "Ying & Yang", "img": "art/cgo155.jpg", "url": "https://www.lumas.de/pictures/claudio_gotsch/ying_yang/", "tags": "tiere rinder schwarzweiß", "sizes": [{"sku": "CGO157", "w": 86, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 1199, "ow": 90.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 999, "ow": 86.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CGO156", "w": 129, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 2190, "ow": 133.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1990, "ow": 129.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CGO155", "w": 150, "h": 105, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 2390, "ow": 154.4, "oh": 109.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2190, "ow": 150.0, "oh": 105.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "SAA25", "artist": "Slim Aarons", "title": "Eden-Roc Pool", "img": "art/saa25.jpg", "url": "https://www.lumas.de/pictures/slim_aarons-1/eden-roc_pool_-_slide/", "tags": "pool riviera sommer vintage", "sizes": [{"sku": "SAA28", "w": 40, "h": 40, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 349, "ow": 40.0, "oh": 40.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 309, "ow": 40.0, "oh": 40.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "SAA27", "w": 80, "h": 80, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 849, "ow": 80.0, "oh": 80.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 819, "ow": 80.0, "oh": 80.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "SAA26", "w": 120, "h": 120, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1699, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1629, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "SAA25", "w": 180, "h": 180, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 3990, "ow": 180.0, "oh": 180.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 3779, "ow": 180.0, "oh": 180.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "MCN68", "artist": "Massimo Colonna", "title": "Hippo", "img": "art/mcn68.jpg", "url": "https://www.lumas.de/pictures/massimo_colonna/hippo/", "tags": "tiere nilpferd hochformat", "sizes": [{"sku": "MCN70", "w": 48, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 649, "ow": 52.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 499, "ow": 48.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCN69", "w": 80, "h": 100, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1299, "ow": 84.4, "oh": 104.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1050, "ow": 80.0, "oh": 100.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCN68", "w": 112, "h": 140, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 2390, "ow": 116.4, "oh": 144.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1990, "ow": 112.0, "oh": 140.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "MCN64", "artist": "Massimo Colonna", "title": "Penguins", "img": "art/mcn64.jpg", "url": "https://www.lumas.de/pictures/massimo_colonna/penguins/", "tags": "tiere pinguine winter hochformat", "sizes": [{"sku": "MCN66", "w": 48, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 649, "ow": 52.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 499, "ow": 48.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCN65", "w": 80, "h": 100, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1299, "ow": 84.4, "oh": 104.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1050, "ow": 80.0, "oh": 100.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCN64", "w": 112, "h": 140, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 2390, "ow": 116.4, "oh": 144.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1990, "ow": 112.0, "oh": 140.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "IME109", "artist": "Isabelle Menin", "title": "From a Dream 04", "img": "art/ime109.jpg", "url": "https://www.lumas.de/pictures/isabelle_menin/from_a_dream_04/", "tags": "blumen abstrakt quadrat", "sizes": [{"sku": "IME112", "w": 50, "h": 50, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 649, "ow": 54.4, "oh": 54.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 449, "ow": 50.0, "oh": 50.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME111", "w": 70, "h": 70, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1149, "ow": 74.4, "oh": 74.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 950, "ow": 70.0, "oh": 70.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME110", "w": 100, "h": 100, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1899, "ow": 104.4, "oh": 104.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1590, "ow": 100.0, "oh": 100.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME109", "w": 180, "h": 180, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 3990, "ow": 180.0, "oh": 180.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 30 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 4390, "ow": 187.6, "oh": 187.6, "profile": 3.8, "mat": 0, "pick": "artist"}]}]}, {"id": "SSN49", "artist": "Stefanie Schneider", "title": "Palm trees palm springs", "img": "art/ssn49.jpg", "url": "https://www.lumas.de/pictures/stefanie_schneider-2/palm_trees_palm_springs/", "tags": "palmen kalifornien wüste sommer", "sizes": [{"sku": "SSN50", "w": 120, "h": 122, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 2990, "ow": 124.4, "oh": 126.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 2490, "ow": 120.0, "oh": 122.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "SSN49", "w": 180, "h": 180, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 30 mm mit Acrylglas matt, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 4490, "ow": 187.6, "oh": 187.6, "profile": 3.8, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 3790, "ow": 180.0, "oh": 180.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "RRO32", "artist": "Rudolf Rother", "title": "Lechtaler Alpen", "img": "art/rro09.jpg", "url": "https://www.lumas.de/pictures/rudolf_rother/lechtaler_alpen/", "tags": "berge alpen panorama landschaft", "sizes": [{"sku": "RRO32", "w": 260, "h": 56, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2990, "ow": 260.0, "oh": 56.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "LYU169", "artist": "Larry Yust", "title": "Concorde", "img": "art/lyu169.jpg", "url": "https://www.lumas.de/pictures/larry_yust/concorde/", "tags": "flugzeug panorama schmal", "sizes": [{"sku": "LYU169", "w": 180, "h": 15, "configs": [{"name": "ArtBox Holz", "detail": "mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1199, "ow": 180.8, "oh": 15.8, "profile": 0.4, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1190, "ow": 180.0, "oh": 15.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "LYU170", "w": 240, "h": 20, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1299, "ow": 244.4, "oh": 24.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1250, "ow": 240.0, "oh": 20.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "HDZ184", "artist": "Horst & Daniel Zielske", "title": "The variety of life", "img": "art/hdz184.jpg", "url": "https://www.lumas.de/pictures/horst_daniel_zielske/the_variety_of_life-1/", "tags": "xxl panorama stadt menschen", "sizes": [{"sku": "HDZ184", "w": 550, "h": 180, "configs": [{"name": "Feste Ausführung", "detail": "XXL-Edition, Details auf der Produktseite", "colour": null, "hex": null, "price": 12190, "ow": 550, "oh": 180, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "MCN905", "artist": "Massimo Colonna", "title": "Swan", "img": "art/mcn905.jpg", "url": "https://www.lumas.de/pictures/massimo_colonna/swan-1/", "tags": "darling tiere schwan klein", "collection": "darlings", "sizes": [{"sku": "MCN905", "w": 30, "h": 40, "configs": [{"name": "Fotografie-Abzug mit Wechselrahmen", "detail": "Holzbilderrahmen mit Passepartout", "colour": "Weiß", "hex": "#efeae2", "price": 199, "ow": 40, "oh": 50, "profile": 1.5, "mat": 3.5, "pick": "curator", "colours": [["Weiß", "#efeae2"], ["Braun", "#c9aa92"], ["Schwarz", "#262220"]]}]}]}, {"id": "DPI902", "artist": "Daniel Picard", "title": "Wash Your Hand", "img": "art/dpi902.jpg", "url": "https://www.lumas.de/pictures/daniel_picard/wash_your_hand-2/", "tags": "darling film humor klein", "collection": "darlings", "sizes": [{"sku": "DPI902", "w": 40, "h": 30, "configs": [{"name": "Fotografie-Abzug mit Wechselrahmen", "detail": "Holzbilderrahmen mit Passepartout", "colour": "Weiß", "hex": "#efeae2", "price": 199, "ow": 50, "oh": 40, "profile": 1.5, "mat": 3.5, "pick": "curator", "colours": [["Weiß", "#efeae2"], ["Braun", "#c9aa92"], ["Schwarz", "#262220"]]}]}]}];
 
 (() => {
@@ -484,20 +547,10 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
 
   const WORK = Object.fromEntries(WORKS.map(work => [work.id, work]));
 
-  const PHOTO_ROOMS = {
-    study: {
-      id: 'study', label: 'Sideboard', img: 'rooms/study.jpg', ratio: 1920 / 1236, heightCm: 215,
-      safe: [0.03, 0.03, 0.97, 0.6], hangX: 0.52, hangBottom: 0.521, hangCentre: 0.352, minViewShare: 0.5
-    },
-    lounge: {
-      id: 'lounge', label: 'Sofa', img: 'rooms/lounge.jpg', ratio: 1382 / 836, heightCm: 298,
-      safe: [0.21, 0.048, 0.86, 0.67], hangX: 0.535, hangBottom: 0.635, hangCentre: 0.37, minViewShare: 0.52
-    }
-  };
-  const ROOM_ORDER = ['study', 'lounge', 'gallery'];
-  const ROOM_LABEL = { study: 'Sideboard', lounge: 'Sofa', gallery: 'Galeriewand' };
-  const ROOM_AT = { study: 'an der Wand über dem Sideboard', lounge: 'an der Wand über dem Sofa', gallery: 'an der Galeriewand' };
-  const ROOM_FOR = { study: 'für die Wand über dem Sideboard', lounge: 'für die Wand über dem Sofa', gallery: 'für die Galeriewand' };
+  const PHOTO_ROOMS = Object.fromEntries(ROOMS.map(room => [room.id, room]));
+  const ROOM_ORDER = [...ROOMS.map(room => room.id), 'gallery'];
+  const ROOM_LABEL = { ...Object.fromEntries(ROOMS.map(room => [room.id, room.label])), gallery: 'Galeriewand' };
+  const ROOM_IN = { wohnen: 'im Wohnzimmer', sideboard: 'im Lesezimmer', essen: 'im Esszimmer', schlafen: 'im Schlafzimmer', arbeiten: 'im Arbeitszimmer', salon: 'im Salon', gallery: 'an einer leeren Galeriewand' };
 
   const GALLERY = { wallCm: 300, floorCm: 46, marginCm: 40, bottomClearCm: 55, eyeLevelCm: 150, personCm: 172 };
 
@@ -536,7 +589,7 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     scenario: 'product',
     items: [],
     selected: null,
-    room: 'study',
+    room: ROOMS[0].id,
     autoRoom: true,
     autoArrange: true,
     zoom: 'auto',
@@ -745,7 +798,7 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     const sizes = itemSizes();
     if (!sizes.length) {
       state.gallery = null;
-      if (state.autoRoom) state.room = 'study';
+      if (state.autoRoom) state.room = ROOMS[0].id;
       return;
     }
     const order = state.autoRoom ? ROOM_ORDER : [preferredRoom || state.room, ...ROOM_ORDER.filter(id => id !== (preferredRoom || state.room))];
@@ -755,7 +808,7 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
       const layout = roomId === 'gallery' ? fitGalleryLayout(sizes, geometry) : bestLayoutFor(sizes, geometry);
       if (layout) {
         if (roomId !== state.room && !state.autoRoom) {
-          state.notice = `Zu groß ${ROOM_FOR[state.room]}. Deine Auswahl hängt jetzt ${ROOM_AT[roomId]}.`;
+          state.notice = `Für diesen Raum ist deine Auswahl zu groß. Wir zeigen sie ${ROOM_IN[roomId]}.`;
           state.autoRoom = true;
         }
         state.room = roomId;
@@ -983,7 +1036,7 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     const geometry = currentGeometry();
     state.camera = computeCamera(geometry);
     renderStage(geometry, options);
-    renderRoomSwitch();
+    renderRooms();
     renderPanel();
     renderFooter();
   }
@@ -1064,13 +1117,8 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     });
 
     renderSelectionTag();
-    renderScale(s);
     $('#emptyHint').hidden = state.items.length > 0;
     $('#tidyWrap').hidden = state.autoArrange || state.items.length < 2;
-    const zoomBtn = $('#zoom');
-    zoomBtn.setAttribute('aria-pressed', String(state.zoom === 'room'));
-    zoomBtn.querySelector('span').textContent = state.zoom === 'room' ? 'Nah ran' : 'Ganzer Raum';
-    $('#zoomWrap').hidden = !state.items.length;
     const notice = $('#notice');
     notice.textContent = state.notice;
     notice.hidden = !state.notice;
@@ -1114,27 +1162,36 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     tag.style.top = `${below + 28 > H - 56 ? above : below}px`;
   }
 
-  function renderScale(s) {
-    const steps = [10, 20, 50, 100, 200];
-    const length = steps.find(step => step * s >= 56) || 200;
-    $('#scaleBar').style.width = `${length * s}px`;
-    $('#scaleLabel').textContent = length >= 100 ? `${length / 100} m` : `${length} cm`;
+  function fitsRoom(id) {
+    if (!state.items.length) return true;
+    return Boolean(bestLayoutFor(itemSizes(), roomGeometry(id)));
   }
 
-  function renderRoomSwitch() {
-    const bboxOk = id => {
-      if (!state.items.length || id === 'gallery') return true;
-      const geometry = roomGeometry(id);
-      return Boolean(bestLayoutFor(itemSizes(), geometry));
-    };
-    document.querySelectorAll('[data-room]').forEach(button => {
-      const id = button.dataset.room;
-      const fits = bboxOk(id);
-      button.setAttribute('aria-pressed', String(state.room === id));
+  function renderRooms() {
+    const grid = $('#roomGrid');
+    grid.innerHTML = '';
+    ROOMS.forEach(room => {
+      const fits = fitsRoom(room.id);
+      const button = el('button', 'room-tile');
+      button.type = 'button';
       button.disabled = !fits;
-      button.title = fits ? ROOM_LABEL[id] : `Deine Auswahl ist zu groß ${ROOM_FOR[id]}`;
+      button.setAttribute('aria-pressed', String(state.room === room.id));
+      button.innerHTML = `<span class="room-thumb"><img alt="" src="${room.thumb}"></span><span class="room-name">${room.label}</span>${fits ? '' : '<span class="room-note">zu klein</span>'}`;
+      button.addEventListener('click', () => chooseRoom(room.id));
+      grid.appendChild(button);
     });
-    $('#autoDot').hidden = !state.autoRoom;
+    const hint = $('#roomHint');
+    hint.hidden = state.room !== 'gallery';
+    hint.textContent = 'Deine Auswahl ist für diese Räume zu groß. Wir zeigen sie an einer leeren Wand mit einer Person zum Größenvergleich.';
+  }
+
+  function chooseRoom(id) {
+    state.autoRoom = false;
+    state.notice = '';
+    state.room = id;
+    arrangeAll(id);
+    render();
+    announce(`Deine Wand ${ROOM_IN[state.room]}.`);
   }
 
   function priceRange(work) {
@@ -1152,17 +1209,26 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     const count = state.items.length;
     const bbox = bboxOf(state.items);
     $('#wallSummary').textContent = count
-      ? `${count} ${count === 1 ? 'Edition' : 'Editionen'} · ${metres(bbox.w)} × ${metres(bbox.h)}`
-      : 'Noch leer';
+      ? `${count} ${count === 1 ? 'Edition' : 'Editionen'}`
+      : 'Noch keine Edition';
+    void bbox;
 
     const list = $('#wallList');
     list.innerHTML = '';
     if (!count) {
-      list.appendChild(el('li', 'list-empty', 'Wähle unten eine Edition. Sie hängt sofort in Originalgröße an der Wand.'));
+      list.appendChild(el('li', 'list-empty', 'Wähle unten eine Edition. Sie hängt sofort in echter Größe an der Wand.'));
     }
     state.items.forEach(item => list.appendChild(renderRow(item)));
 
     renderAddSection();
+  }
+
+  function finishLabel(option, configs) {
+    const framed = config => config.profile > 0 || config.mat > 0;
+    if (configs.length === 2 && framed(configs[0]) !== framed(configs[1])) return framed(option) ? 'Mit Rahmen' : 'Ohne Rahmen';
+    const names = configs.map(shortFinish);
+    if (names[0] === names[1]) return /matt/i.test(option.detail) ? 'Matt' : 'Glänzend';
+    return shortFinish(option);
   }
 
   function renderRow(item) {
@@ -1178,67 +1244,67 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
       <span class="thumb"><img alt="" src="${work.img}"></span>
       <span class="row-text">
         <span class="row-title">${escapeHtml(work.title)}</span>
-        <span class="row-meta">${escapeHtml(work.artist)} · ${size.w} × ${size.h} cm · ${escapeHtml(shortFinish(config))}</span>
+        <span class="row-meta">${escapeHtml(work.artist)}</span>
+        <span class="row-meta">${size.w} × ${size.h} cm</span>
       </span>
       <span class="row-price">${euro(config.price)}</span>`;
-    head.addEventListener('click', () => select(selected ? null : item.uid, { focusStage: false }));
+    head.addEventListener('click', () => select(selected ? null : item.uid));
     li.appendChild(head);
     if (!selected) return li;
 
     const body = el('div', 'row-body');
+    const cfgIdx = Math.min(item.cfgIdx, size.configs.length - 1);
     if (work.sizes.length > 1) {
       const group = el('div', 'field');
-      group.innerHTML = '<span class="label" id="lbl-size">Größe</span>';
-      const chips = el('div', 'chips');
-      chips.setAttribute('role', 'radiogroup');
-      chips.setAttribute('aria-labelledby', 'lbl-size');
+      group.innerHTML = `<span class="label" id="lbl-size-${item.uid}">Größe</span>`;
+      const options = el('div', 'options');
+      options.setAttribute('role', 'radiogroup');
+      options.setAttribute('aria-labelledby', `lbl-size-${item.uid}`);
       work.sizes.forEach((option, index) => {
-        const chip = el('button', 'chip', `${option.w} × ${option.h}`);
-        chip.type = 'button';
-        chip.setAttribute('role', 'radio');
-        chip.setAttribute('aria-checked', String(index === item.sizeIdx));
-        chip.addEventListener('click', () => changeSize(item, index));
-        chips.appendChild(chip);
+        const optionConfig = option.configs[Math.min(item.cfgIdx, option.configs.length - 1)];
+        const button = el('button', 'option', `<span class="option-mark" aria-hidden="true"></span><span class="option-text">${option.w} × ${option.h} cm</span><span class="option-price">${euro(optionConfig.price)}</span>`);
+        button.type = 'button';
+        button.setAttribute('role', 'radio');
+        button.setAttribute('aria-checked', String(index === item.sizeIdx));
+        button.addEventListener('click', () => changeSize(item, index));
+        options.appendChild(button);
       });
-      group.appendChild(chips);
-      group.appendChild(el('span', 'hint', 'Maße in cm, Breite × Höhe'));
+      group.appendChild(options);
       body.appendChild(group);
     }
 
-    const finish = el('div', 'field');
-    finish.innerHTML = '<span class="label" id="lbl-finish">Ausführung</span>';
-    const options = el('div', 'finishes');
-    options.setAttribute('role', 'radiogroup');
-    options.setAttribute('aria-labelledby', 'lbl-finish');
-    size.configs.forEach((option, index) => {
-      const button = el('button', 'finish');
-      button.type = 'button';
-      button.setAttribute('role', 'radio');
-      button.setAttribute('aria-checked', String(index === Math.min(item.cfgIdx, size.configs.length - 1)));
-      const framed = option.profile > 0;
-      const pickLabel = size.configs.length > 1 ? (option.pick === 'curator' ? 'Empfehlung des Kurators' : 'Empfehlung des Künstlers') : '';
-      const outerLine = framed || option.mat ? `Außenmaß ${String(option.ow).replace('.', ',')} × ${String(option.oh).replace('.', ',')} cm` : '';
-      button.innerHTML = `
-        <span class="finish-swatch${framed ? ' is-framed' : ''}" style="--sw:${option.colours ? frameHexOf(item) : option.hex || '#e6dfd4'}" aria-hidden="true"></span>
-        <span class="finish-text">
-          ${pickLabel ? `<span class="finish-pick">${pickLabel}</span>` : ''}
-          <span class="finish-name">${escapeHtml(option.name)}</span>
-          <span class="finish-meta">${escapeHtml(option.detail)}${outerLine ? `<br>${outerLine}` : ''}</span>
-        </span>
-        <span class="finish-price">${euro(option.price)}</span>`;
-      button.addEventListener('click', () => changeConfig(item, index));
-      options.appendChild(button);
-    });
-    finish.appendChild(options);
-    body.appendChild(finish);
+    if (size.configs.length > 1) {
+      const group = el('div', 'field');
+      group.innerHTML = `<span class="label" id="lbl-frame-${item.uid}">Rahmen</span>`;
+      const tiles = el('div', 'frames');
+      tiles.setAttribute('role', 'radiogroup');
+      tiles.setAttribute('aria-labelledby', `lbl-frame-${item.uid}`);
+      size.configs.forEach((option, index) => {
+        const framed = option.profile > 0 || option.mat > 0;
+        const colour = option.colour && option.colour !== 'rahmenlos' ? option.colour.replace('Kanadischer ', '') : '';
+        const button = el('button', 'frame-tile');
+        button.type = 'button';
+        button.setAttribute('role', 'radio');
+        button.setAttribute('aria-checked', String(index === cfgIdx));
+        button.innerHTML = `
+          <span class="frames-row" aria-hidden="true"><span class="frame-preview${framed ? ' is-framed' : ''}" style="--sw:${option.hex || '#2b2622'}"><img alt="" src="${work.img}"></span></span>
+          <span class="frame-name">${escapeHtml(finishLabel(option, size.configs))}</span>
+          ${colour ? `<span class="frame-meta">${escapeHtml(colour)}</span>` : ''}
+          <span class="frame-price">${euro(option.price)}</span>`;
+        button.addEventListener('click', () => changeConfig(item, index));
+        tiles.appendChild(button);
+      });
+      group.appendChild(tiles);
+      body.appendChild(group);
+    }
 
     if (config.colours) {
-      const colours = el('div', 'field');
+      const group = el('div', 'field');
       const current = config.colours[item.colour] || config.colours[0];
-      colours.innerHTML = `<span class="label" id="lbl-colour">Rahmen <span class="label-value">${current[0]}</span></span>`;
+      group.innerHTML = `<span class="label" id="lbl-colour-${item.uid}">Rahmenfarbe <span class="label-value">${current[0]}</span></span>`;
       const row = el('div', 'swatches');
       row.setAttribute('role', 'radiogroup');
-      row.setAttribute('aria-labelledby', 'lbl-colour');
+      row.setAttribute('aria-labelledby', `lbl-colour-${item.uid}`);
       config.colours.forEach(([label, hex], index) => {
         const swatch = el('button', 'swatch');
         swatch.type = 'button';
@@ -1253,17 +1319,14 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
         });
         row.appendChild(swatch);
       });
-      colours.appendChild(row);
-      body.appendChild(colours);
+      group.appendChild(row);
+      body.appendChild(group);
     }
 
-    const actions = el('div', 'row-actions');
-    actions.innerHTML = `<a class="ghost" href="${work.url}" target="_blank" rel="noopener">Zur Edition</a>`;
-    const remove = el('button', 'ghost', 'Abnehmen');
+    const remove = el('button', 'ghost remove', 'Von der Wand nehmen');
     remove.type = 'button';
     remove.addEventListener('click', () => removeItem(item.uid));
-    actions.appendChild(remove);
-    body.appendChild(actions);
+    body.appendChild(remove);
     li.appendChild(body);
     return li;
   }
@@ -1470,20 +1533,6 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
 
   function bind() {
     document.querySelectorAll('[data-scenario]').forEach(button => button.addEventListener('click', () => loadScenario(button.dataset.scenario)));
-    document.querySelectorAll('[data-room]').forEach(button =>
-      button.addEventListener('click', () => {
-        state.autoRoom = false;
-        state.notice = '';
-        state.room = button.dataset.room;
-        arrangeAll(button.dataset.room);
-        render();
-        announce(`Deine Auswahl hängt jetzt ${ROOM_AT[state.room]}.`);
-      })
-    );
-    $('#zoom').addEventListener('click', () => {
-      state.zoom = state.zoom === 'room' ? 'auto' : 'room';
-      render();
-    });
     $('#tidy').addEventListener('click', () => {
       arrangeAll(state.room);
       render();
