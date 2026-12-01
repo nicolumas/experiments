@@ -371,7 +371,7 @@
              '<div class="shipping-added">Der Betrag beinhaltet lokale Versandkosten.</div>';
     }
     return '<div class="aaas-cart-figures">' +
-             figure('Monatsmiete', '<b>' + money(q.monthly) + '</b>') +
+             figure('Monatlich', '<b>' + money(q.monthly) + '</b>') +
              figure('Bereitstellungsentgelt', '<b>' + money(q.provisioning) + '</b>', 'einmalig') +
              figure('Versand', '<b>' + money(q.shipping) + '</b>', 'einmalig') +
            '</div>' +
@@ -693,9 +693,9 @@
       transformBuyBox(q, false);
       line.className = 'aaas-rent-line';
       line.innerHTML =
-        '<span>Oder mieten ab <b>' + money(q.monthly) + '</b> im Monat</span>' +
+        '<span>Oder Art as a Service ab <b>' + money(q.monthly) + '</b> im Monat</span>' +
         '<span class="aaas-sep" aria-hidden="true">·</span>' +
-        '<button type="button" class="aaas-link" id="aaas-open">So funktioniert Mieten</button>';
+        '<button type="button" class="aaas-link" id="aaas-open">So funktioniert Art as a Service</button>';
       line.querySelector('#aaas-open').addEventListener('click', openConditions);
       return;
     }
@@ -724,7 +724,7 @@
       line.className = 'aaas-pdp-b';
       line.innerHTML =
         // the shop's own section-header class, so the label matches "wähle Größe…"
-        '<div class="pdp-product-section-header">Kaufen oder mieten:</div>' +
+        '<div class="pdp-product-section-header">Kaufen oder Art as a Service:</div>' +
         modeChooser(q, renting) +
         (renting ? pdpRentDetail(q) : '');
     }
@@ -765,7 +765,7 @@
   /* ---------- PDP: the inline presentation ----------
    * A quiet entry line carrying a switch, and flipping it turns the whole
    * buy box over rather than adding a panel beside it: the price
-   * becomes a monthly, the CTA becomes "Mieten für X", and the terms open in
+   * becomes a monthly, the CTA becomes "Art as a Service für X", and the terms open in
    * place. A slide-in was tried first and reads as a detour, so this variant
    * never opens one. No section label and no rule above it either, so in buy
    * mode nothing is added to the page but one line of text. */
@@ -857,7 +857,7 @@
       '<span class="aaas-ms-track"><span class="aaas-ms-knob"></span></span>' +
       '<span class="aaas-ms-text">' + (renting
         ? 'oder für <b>' + pdpPriceText() + '</b> kaufen'
-        : 'oder ab <b>' + money(q.monthly) + '</b>/Monat mieten') +
+        : 'oder ab <b>' + money(q.monthly) + '</b>/Monat mit Art as a Service') +
       '</span></button>';
   }
 
@@ -872,20 +872,20 @@
       '<dl class="aaas-facts">' +
         fact('Monatlich', money(q.monthly), 'Mindestlaufzeit ' + TERMS.months + ' Monate') +
         fact('Bereitstellungsentgelt', money(q.provisioning),
-             'einmalig, entspricht einer Monatsmiete') +
+             'einmalig, entspricht einem Monatsbetrag') +
         fact('Versand', money(q.shipping), 'einmalig') +
         fact('Heute fällig', money(q.dueToday), null, true) +
         fact('Ab Monat 2 monatlich', money(q.monthly)) +
       '</dl>' +
       '<p class="aaas-note">Übernehmen kannst du jederzeit. ' +
-        Math.round(TERMS.credit * 100) + ' % deiner gezahlten Miete werden angerechnet, ' +
+        Math.round(TERMS.credit * 100) + ' % deiner gezahlten Beträge werden angerechnet, ' +
         'das Bereitstellungsentgelt nicht. Ab dem ' + q.ownedFromMonth + '. Monat liegt der ' +
         'Übernahmepreis bei ' + money(0) + '.</p>' +
       '<p class="aaas-note">Tauschen und zurückgeben kannst du ab Monat ' + TERMS.months +
         ', ein früherer Tausch kostet ' + Math.round(TERMS.exchangeEarlyShare * 100) +
         ' % des Kaufpreises. Kündigungsfrist ' + TERMS.noticeDays + ' Tage zum Monatsende.</p>' +
       '<p class="aaas-note">Widerruf ' + TERMS.withdrawalDays + ' Tage ab Lieferung, dabei ' +
-        'trägst du den Rückversand und die Miete für die Nutzungsdauer. Das Werk bleibt bis ' +
+        'trägst du den Rückversand und die Beträge für die Nutzungsdauer. Das Werk bleibt bis ' +
         'zur Übernahme Eigentum von LUMAS.</p>' +
       '<p class="aaas-note"><button type="button" class="aaas-link" data-tip="damage">' +
         'Was passiert bei Beschädigung?</button></p>' +
@@ -933,7 +933,7 @@
       if (n.nodeType !== 3 || !n.nodeValue.trim()) continue;
       if (!cta.dataset.aaasLabel) cta.dataset.aaasLabel = n.nodeValue;
       n.nodeValue = renting
-        ? 'Mieten für ' + money(q.monthly) + '/Monat'
+        ? 'Art as a Service für ' + money(q.monthly) + '/Monat'
         : cta.dataset.aaasLabel;
       return;
     }
@@ -944,8 +944,8 @@
   function pdpRentDetail(q) {
     return       '<p class="aaas-note">' + rateLabel() + ' (' + money(q.base) + ').</p>' +
       '<p class="aaas-note">Versand ' + money(q.shipping) + ' einmalig, danach fällt nur ' +
-        'die Monatsmiete an.</p>' +
-      '<p class="aaas-note">' + Math.round(TERMS.credit * 100) + ' % deiner gezahlten Miete ' +
+        'den Monatsbetrag an.</p>' +
+      '<p class="aaas-note">' + Math.round(TERMS.credit * 100) + ' % deiner gezahlten Beträge ' +
         'werden angerechnet, wenn du das Werk übernimmst.</p>' +
       '<p class="aaas-note"><button type="button" class="aaas-link" data-tip="damage">' +
         'Was passiert bei Beschädigung?</button></p>' +
@@ -970,7 +970,7 @@
       if (e.target.closest('button.size')) { setTimeout(renderPdpLine, 120); return; }
       // The real add-to-cart posts to the live shop; in the clone it opens the
       // drawer. Matched on the marker first, not only on the label: the inline
-      // presentation relabels this button to "Mieten für X" in rent mode, and
+      // presentation relabels this button to "Art as a Service für X" in rent mode, and
       // matching on its text alone meant the click stopped being caught there
       // and the drawer never opened.
       var atc = e.target.closest('button, a');
@@ -1206,7 +1206,7 @@
         ? '<table class="aaas-breakdown"><tbody>' +
             '<tr><th scope="row">Monatlich<span class="aaas-sub">Mindestlaufzeit ' +
               TERMS.months + ' Monate</span></th><td>' + money(q.monthly) + '</td></tr>' +
-            '<tr><th scope="row">Bereitstellungsentgelt<span class="aaas-sub">einmalig, entspricht einer Monatsmiete</span></th><td>' + money(q.provisioning) + '</td></tr>' +
+            '<tr><th scope="row">Bereitstellungsentgelt<span class="aaas-sub">einmalig, entspricht einem Monatsbetrag</span></th><td>' + money(q.provisioning) + '</td></tr>' +
             '<tr><th scope="row">Versand<span class="aaas-sub">einmalig</span></th><td>' + money(q.shipping) + '</td></tr>' +
             '<tr><th scope="row">Ab Monat 2 monatlich</th><td>' + money(q.monthly) + '</td></tr>' +
           '</tbody></table>'
@@ -1618,7 +1618,7 @@
       '<div class="aaas-confirm">' +
         '<h2>' + (renting ? 'Art as a Service läuft' : 'Danke für deine Bestellung') + '</h2>' +
         (renting
-          ? '<p class="aaas-lede">Du hast das Werk gemietet, nicht gekauft. Es bleibt bis zu einer ' +
+          ? '<p class="aaas-lede">Du hast das Werk mit Art as a Service, nicht gekauft. Es bleibt bis zu einer ' +
             'Übernahme Eigentum von LUMAS.</p>' +
             '<div class="aaas-figures">' +
               figure('Heute abgebucht', '<b>' + money(q.dueToday) + '</b>') +
@@ -1632,7 +1632,7 @@
               '<li>Die erste monatliche Rate ziehen wir einen Monat nach Lieferung ein.</li>' +
               '<li>Übernahme, Tausch und Rückgabe steuerst du in deinem Konto.</li>' +
             '</ul>' +
-            '<div class="aaas-actions"><a class="btn" href="account-rental.html">Zu deiner Miete</a></div>'
+            '<div class="aaas-actions"><a class="btn" href="account-rental.html">Zu deinem Konto</a></div>'
           : '<p class="aaas-lede">Wir haben deine Bestellung erhalten und melden uns mit der ' +
             'Versandbestätigung.</p>') +
       '</div>';
@@ -1722,7 +1722,7 @@
         '</div>' +
         panel('aaas-sx-work',
           '<div class="aaas-sx-work-head">' +
-            '<span class="aaas-label">' + (renting ? 'Gemietet' : 'Gekauft') + '</span>' +
+            '<span class="aaas-label">' + (renting ? 'Art as a Service' : 'Gekauft') + '</span>' +
             '<span>Bestellung #' + order + '</span>' +
             '<span>' + (renting
               ? 'Lieferung in 5 bis 7 Werktagen'
@@ -1841,7 +1841,7 @@
               '<td>Bezahlt</td><td>' + money(q.monthly) + '</td></tr>';
     }
 
-    // the real account sidebar, with Mieten added. In the live shop this is one
+    // the real account sidebar, with Art as a Service added. In the live shop this is one
     // more entry in the navigation.twig array plus a sprite symbol.
     var ICON = {
       dash: '<path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
@@ -1913,7 +1913,7 @@
                 'das Bereitstellungsentgelt nicht. Aktuell ' + money(buyoutAt(q, paid)) +
                 '.</div>' +
               '<div class="aaas-option" data-locked><h4>Tauschen</h4>Ab Monat ' + TERMS.months +
-                ' kostenlos, es fallen eine neue Monatsmiete und ein neues ' +
+                ' kostenlos, es fallen ein neuer Monatsbetrag und ein neues ' +
                 'Bereitstellungsentgelt an. Vorher jederzeit gegen ' +
                 Math.round(TERMS.exchangeEarlyShare * 100) + ' % des Kaufpreises.</div>' +
               '<div class="aaas-option" data-locked><h4>Zurückgeben</h4>Ab Monat ' + TERMS.months +
