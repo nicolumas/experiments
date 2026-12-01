@@ -164,6 +164,10 @@ button { font: inherit; color: inherit; }
 .rooms-label { padding: 0 8px 0 10px; font: 700 10px/1 var(--font-text); letter-spacing: .16em; text-transform: uppercase; color: var(--charcoal-700); display: inline-flex; align-items: center; gap: 6px; }
 .auto-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--charcoal); display: inline-block; }
 .zoom { top: 16px; right: 16px; }
+.tidy { display: flex; gap: 2px; }
+.strip-filter { display: flex; gap: 4px; }
+.strip-filter button { border: 1px solid var(--charcoal-300); background: #fff; padding: 7px 10px; min-height: 32px; font: 500 12px/1 var(--font-text); cursor: pointer; border-radius: 2px; }
+.strip-filter button[aria-pressed="true"] { background: var(--charcoal); border-color: var(--charcoal); color: var(--ivory); }
 .tidy { bottom: 16px; left: 16px; }
 .scale { bottom: 18px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
 .scale-bar { height: 6px; border: 1.5px solid rgba(28,26,24,.85); border-top: 0; transition: width .7s var(--ease); background: transparent; }
@@ -292,8 +296,17 @@ button { font: inherit; color: inherit; }
   padding: 16px 28px 20px; display: flex; flex-direction: column; gap: 12px;
   padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
 }
-.deal { margin: 0; font-size: 13px; line-height: 1.4; display: flex; gap: 8px; align-items: baseline; }
-.deal::before { content: ""; width: 6px; height: 6px; background: var(--charcoal); border-radius: 50%; flex: none; transform: translateY(-1px); }
+.deal { display: flex; flex-direction: column; gap: 8px; }
+.deal-card { background: var(--ivory); padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; }
+.deal-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.deal-label { font: 700 11px/1.4 var(--font-text); letter-spacing: .16em; text-transform: uppercase; color: var(--charcoal); }
+.deal-saving { font: 600 14px/1.2 var(--font-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.deal-text { margin: 0; font-size: 14px; line-height: 1.4; color: var(--charcoal); text-wrap: balance; }
+.deal-pips { display: flex; gap: 3px; flex: none; }
+.deal-pip { width: 14px; height: 4px; background: var(--bone); }
+.deal-pip.on { background: var(--charcoal); }
+.row-price.is-free { display: flex; flex-direction: column; align-items: flex-end; font-weight: 600; }
+.row-price.is-free s { font-weight: 400; font-size: 12px; color: var(--charcoal-700); }
 .totals { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .total-label { font: 700 11px/1.5 var(--font-text); letter-spacing: .18em; text-transform: uppercase; color: var(--charcoal-700); }
 .total-figures { display: flex; align-items: baseline; gap: 10px; }
@@ -347,6 +360,7 @@ button { font: inherit; color: inherit; }
   .rooms-label { display: none; }
   .ui-btn { padding: 8px 9px; letter-spacing: .1em; }
   .tidy { bottom: 10px; left: 10px; }
+  .tidy .ui-btn { padding: 8px 8px; gap: 6px; }
   .scale { bottom: 12px; right: 10px; }
   .notice { top: 56px; left: 10px; }
   .empty-hint { font-size: 18px; padding: 14px 16px; }
@@ -515,7 +529,10 @@ body { font-size: 16px; }
   .studio.sheet-up { grid-template-rows: 24svh auto minmax(0, 1fr); }
   .stage-col { display: contents; }
   .strip { padding: 10px 12px; }
-  .strip-head { gap: 10px; margin-bottom: 8px; }
+  .strip-head { gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .strip-filter { order: 3; width: 100%; }
+  .deal-card { padding: 9px 12px; gap: 3px; }
+  .deal-text { font-size: 13px; }
   .strip-title-main { font-size: 17px; }
   .strip-arrows { display: none; }
   .strip-search { flex: 1 1 auto; }
@@ -590,10 +607,18 @@ body { font-size: 16px; }
     </div>
     <div id="pieces"></div>
 
-    <div class="stage-ui tidy pill" id="tidyWrap" hidden>
+    <div class="stage-ui tidy pill" id="tidyWrap" role="toolbar" aria-label="Wand">
+      <button type="button" class="ui-btn" id="surprise">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+        <span id="surpriseText">Überrasch mich</span>
+      </button>
       <button type="button" class="ui-btn" id="tidy">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>
-        Automatisch anordnen
+        Aufräumen
+      </button>
+      <button type="button" class="ui-btn" id="clear">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>
+        Leeren
       </button>
     </div>
     <p class="empty-hint" id="emptyHint" hidden>Tippe unten auf eine Edition. Sie hängt sofort in echter Größe an der Wand.</p>
@@ -602,6 +627,7 @@ body { font-size: 16px; }
   <section class="strip" aria-labelledby="stripTitle">
     <div class="strip-head">
       <h2 class="strip-title-main" id="stripTitle">Bestseller</h2>
+      <div class="strip-filter" id="stripFilter" role="group" aria-label="Auswahl" hidden></div>
       <form class="strip-search" id="stripForm" role="search">
         <label class="sr-only" for="stripSearch">Editionen suchen</label>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
@@ -641,7 +667,7 @@ body { font-size: 16px; }
       </section>
     </div>
     <div class="foot">
-      <p class="deal" id="deal" hidden></p>
+      <div class="deal" id="deal" hidden></div>
       <div class="foot-main">
         <div class="totals">
           <span class="total-label" id="totalLabel">Gesamt</span>
@@ -1096,7 +1122,7 @@ const SETS = {
   const isDarlingOrPetite = work => work.edition === 'Darlings' || work.edition === 'Petites';
   const COLLECTIONS = {
     slides: { title: 'Slim Aarons Slides', includes: work => work.collection === 'slides', complete: 'Alle Slides hängen an der Wand.' },
-    pd: { title: 'Darlings & Petites', includes: isDarlingOrPetite, complete: 'Alle Darlings und Petites hängen an der Wand.' },
+    pd: { title: 'Darlings & Petites', includes: work => isDarlingOrPetite(work) && (state.pdFilter === 'all' || work.edition === state.pdFilter), complete: 'Alle Darlings und Petites hängen an der Wand.' },
     moments: { title: 'Die Teile von Moments enchantés', includes: work => work.set === 'moments', complete: 'Alle 7 Teile hängen an der Wand.' }
   };
 
@@ -1111,6 +1137,7 @@ const SETS = {
     room: 'wohnen',
     roomType: 'Wohnzimmer',
     roomsOpen: false,
+    pdFilter: 'all',
     autoRoom: true,
     result: null,
     notice: '',
@@ -1382,6 +1409,70 @@ const SETS = {
     announce(`${work.title} hängt an der Wand.`);
   }
 
+  function shuffled(list) {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+  function curatedMix() {
+    if (state.collection === 'pd') {
+      const top = pool => shuffled(WORKS.filter(work => work.img && work.edition === pool).sort((a, b) => a.rank - b.rank).slice(0, 8)).slice(0, 2);
+      return shuffled([...top('Darlings'), ...top('Petites')]).map(work => work.id);
+    }
+    if (state.collection === 'slides') return shuffled(WORKS.filter(work => work.collection === 'slides')).slice(0, 4).map(work => work.id);
+    const heroId = state.items[0] ? state.items[0].workId : shuffled(WORKS.filter(work => work.img && work.rank < 20 && !work.collection))[0].id;
+    rebuildWall([heroId]);
+    return [heroId, ...shuffled(rowWorks().slice(0, 6)).slice(0, 2).map(entry => entry.work.id)];
+  }
+  function rebuildWall(workIds) {
+    const keepHero = state.items[0] && state.items[0].workId === workIds[0] ? state.items[0] : null;
+    state.items = keepHero ? [keepHero] : [];
+    state.userOrder = false;
+    workIds.slice(keepHero ? 1 : 0).forEach(workId => addWork(workId, { quiet: true }));
+    arrange();
+  }
+  function newArrangement() {
+    const current = currentOrder().join(',');
+    const roomIds = state.room === 'gallery' ? [] : [state.room];
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const order = shuffled(currentOrder());
+      if (order.join(',') === current) continue;
+      const result = HANG.solve(engineSizes(), roomIds, { order, photoOnly: state.room !== 'gallery' });
+      if (result && result.order.map(size => size.uid).join(',') !== current) {
+        state.userOrder = true;
+        applyResult(result);
+        state.manual = false;
+        return true;
+      }
+    }
+    return false;
+  }
+  function surprise() {
+    state.inCart = false;
+    state.notice = '';
+    if (state.items.length >= 2 && state.collection !== 'pd') {
+      if (!newArrangement()) announce('Für diese Auswahl gibt es keine andere gute Anordnung.');
+      else announce('Neue Anordnung.');
+    } else {
+      rebuildWall(curatedMix());
+      announce(state.collection === 'pd' ? 'Kuratoren-Mix: ein Quartett, fertig arrangiert.' : 'Ein kuratierter Vorschlag hängt an der Wand.');
+    }
+    render();
+  }
+  function clearWall() {
+    state.items = [];
+    state.selected = null;
+    state.userOrder = false;
+    state.inCart = false;
+    state.notice = '';
+    arrange();
+    render();
+    announce('Wand geleert.');
+  }
+
   function removeItem(uid) {
     const item = state.items.find(candidate => candidate.uid === uid);
     if (!item) return;
@@ -1644,7 +1735,11 @@ const SETS = {
       }
     });
     $('#emptyHint').hidden = state.items.length > 0;
-    $('#tidyWrap').hidden = !(state.manual || state.userOrder) || state.items.length < 2;
+    $('#tidyWrap').hidden = false;
+    $('#tidy').hidden = !(state.manual || state.userOrder) || state.items.length < 2;
+    $('#clear').hidden = !state.items.length;
+    $('#surprise').hidden = Boolean(setLayout());
+    $('#surpriseText').textContent = state.items.length >= 2 && state.collection !== 'pd' ? 'Neu anordnen' : 'Überrasch mich';
     const notice = $('#notice');
     notice.textContent = state.notice;
     notice.hidden = !state.notice;
@@ -1675,6 +1770,21 @@ const SETS = {
     const list = rowWorks();
     const hasTogether = list.some(entry => entry.together);
     $('#stripTitle').textContent = state.collection ? COLLECTIONS[state.collection].title : state.query.trim() ? 'Suchergebnisse' : hasTogether ? 'Oft gemeinsam gesammelt' : 'Bestseller';
+    const filter = $('#stripFilter');
+    filter.hidden = state.collection !== 'pd';
+    if (!filter.hidden) {
+      filter.innerHTML = '';
+      [['all', 'Alle'], ['Petites', 'Petites'], ['Darlings', 'Darlings']].forEach(([value, label]) => {
+        const button = el('button', '', label);
+        button.type = 'button';
+        button.setAttribute('aria-pressed', String(state.pdFilter === value));
+        button.addEventListener('click', () => {
+          state.pdFilter = value;
+          renderStrip();
+        });
+        filter.appendChild(button);
+      });
+    }
     const row = $('#stripRow');
     row.innerHTML = '';
     if (!list.length) row.appendChild(el('p', 'strip-empty', state.collection && !state.query.trim() ? COLLECTIONS[state.collection].complete : 'Keine Edition gefunden.'));
@@ -1760,13 +1870,18 @@ const SETS = {
 
   function renderList() {
     const count = state.items.length;
-    $('#wallSummary').textContent = count ? `${count} ${count === 1 ? 'Edition' : 'Editionen'}` : 'Noch leer';
+    const box = bboxAll();
+    const extent = box ? ` · ${Math.round(box.w)} × ${Math.round(box.h)} cm` : '';
+    $('#wallSummary').textContent = count ? `${count} ${count === 1 ? 'Edition' : 'Editionen'}${extent}` : 'Noch leer';
     const list = $('#slotList');
     list.innerHTML = '';
     if (!count) list.appendChild(el('li', 'list-empty', 'Tippe unten auf eine Edition. Sie hängt sofort in echter Größe an der Wand.'));
     state.items.forEach(item => list.appendChild(itemRow(item)));
   }
 
+  function freeUids() {
+    return new Set(dealFor()?.freeUids || []);
+  }
   function itemRow(item) {
     const work = WORK[item.workId];
     const option = optionOf(item);
@@ -1784,7 +1899,7 @@ const SETS = {
         <span class="row-meta">${escapeHtml(work.listMeta || work.artist)}</span>
         <span class="row-meta">${cmText(option.ow)} × ${cmText(option.oh)} cm</span>
       </span>
-      <span class="row-price">${euro(option.price)}</span>`;
+      ${freeUids().has(item.uid) ? `<span class="row-price is-free"><s>${euro(option.price)}</s>Geschenkt</span>` : `<span class="row-price">${euro(option.price)}</span>`}`;
     head.addEventListener('click', () => select(selected ? null : item.uid));
     const remove = el('button', 'row-remove', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>');
     remove.type = 'button';
@@ -1866,18 +1981,28 @@ const SETS = {
     if (!n) return null;
     const single = slides.reduce((sum, item) => sum + optionOf(item).price, 0);
     const each = n >= 9 ? 149 : n >= 4 ? 212 : null;
-    const saving = each ? single - each * n : 0;
-    const message = n < 4 ? `Noch ${4 - n} ${4 - n === 1 ? 'Slide' : 'Slides'} bis zum Setpreis von € 212 pro Slide.` : n < 9 ? 'Setpreis: € 212 pro Slide. Alle neun für € 149 pro Slide.' : 'Alle neun: € 149 pro Slide.';
-    return { saving, message };
+    const message = n < 4 ? `Ab 4 Slides nur € 212 pro Slide.` : n < 9 ? '€ 212 pro Slide. Alle 9 für € 149 pro Slide.' : 'Alle 9 Slides für € 149 pro Slide.';
+    return { label: 'Slides-Setpreis', saving: each ? single - each * n : 0, message, progress: n < 4 ? { have: n, need: 4 } : null };
   }
   function darlingsPetitesDeal() {
-    const prices = state.items.filter(item => isDarlingOrPetite(WORK[item.workId])).map(item => optionOf(item).price).sort((a, b) => a - b);
-    const n = prices.length;
+    const items = state.items.filter(item => isDarlingOrPetite(WORK[item.workId])).sort((a, b) => optionOf(a).price - optionOf(b).price);
+    const n = items.length;
     if (!n) return null;
-    const saving = prices.slice(0, Math.floor(n / 4)).reduce((sum, price) => sum + price, 0);
+    const free = items.slice(0, Math.floor(n / 4));
     const missing = (4 - (n % 4)) % 4;
-    const message = missing ? `Füge noch ${missing} ${missing === 1 ? 'Werk' : 'Werke'} hinzu, um 4 zu wählen und nur 3 zu zahlen.` : '4 gewählt, 3 bezahlt: das günstigste Werk ist gratis.';
-    return { saving, message };
+    const workWord = count => (count === 1 ? 'Werk' : 'Werke');
+    const message = !free.length
+      ? `Noch ${missing} ${workWord(missing)}, dann ist das günstigste geschenkt.`
+      : missing
+        ? `Noch ${missing} ${workWord(missing)}, dann ist ein weiteres geschenkt.`
+        : 'Angebot aktiviert: dein günstigstes Werk ist geschenkt.';
+    return {
+      label: '4 für 3',
+      saving: free.reduce((sum, item) => sum + optionOf(item).price, 0),
+      message,
+      progress: free.length ? null : { have: n, need: 4 },
+      freeUids: free.map(item => item.uid)
+    };
   }
   function setDeals() {
     return Object.entries(SETS).map(([id, set]) => {
@@ -1890,15 +2015,26 @@ const SETS = {
       const single = panels.reduce((sum, item) => sum + optionOf(item).price, 0);
       const missing = set.panels - distinct;
       const message = complete
-        ? `Komplettes Set: alle ${set.panels} Teile zum Setpreis von ${euro(setPrice)}.`
-        : `Noch ${missing} ${missing === 1 ? 'Teil' : 'Teile'} bis zum Setpreis von ${euro(setPrice)} für alle ${set.panels}.`;
-      return { saving: complete ? single - setPrice : 0, message };
+        ? `Alle ${set.panels} Teile zum Setpreis von ${euro(setPrice)}.`
+        : `Noch ${missing} ${missing === 1 ? 'Teil' : 'Teile'}, dann alle ${set.panels} für ${euro(setPrice)}.`;
+      return { label: 'Setpreis', saving: complete ? single - setPrice : 0, message, progress: complete ? null : { have: distinct, need: set.panels } };
     });
   }
   function dealFor() {
     const deals = [slidesDeal(), darlingsPetitesDeal(), ...setDeals()].filter(Boolean);
     if (!deals.length) return null;
-    return { saving: deals.reduce((sum, deal) => sum + deal.saving, 0), message: deals.map(deal => deal.message).join(' ') };
+    return {
+      deals,
+      saving: deals.reduce((sum, deal) => sum + deal.saving, 0),
+      freeUids: deals.flatMap(deal => deal.freeUids || [])
+    };
+  }
+  function dealCard(deal) {
+    const pips = deal.progress
+      ? `<span class="deal-pips" aria-label="${deal.progress.have} von ${deal.progress.need}">${Array.from({ length: deal.progress.need }, (_, i) => `<span class="deal-pip${i < deal.progress.have ? ' on' : ''}"></span>`).join('')}</span>`
+      : '';
+    const saving = deal.saving > 0 ? `<span class="deal-saving">Du sparst ${euro(deal.saving)}</span>` : pips;
+    return `<div class="deal-card${deal.saving > 0 ? ' is-active' : ''}"><div class="deal-top"><span class="deal-label">${deal.label}</span>${saving}</div><p class="deal-text">${deal.message}</p></div>`;
   }
 
   function renderFooter() {
@@ -1910,12 +2046,15 @@ const SETS = {
     $('#totalWas').hidden = !(deal && deal.saving > 0);
     $('#totalWas').textContent = deal && deal.saving > 0 ? euro(subtotal) : '';
     $('#deal').hidden = !deal;
-    if (deal) $('#deal').textContent = deal.message;
+    if (!deal) $('#deal').innerHTML = '';
+    if (deal) $('#deal').innerHTML = deal.deals.map(dealCard).join('');
     const cta = $('#cta');
     cta.hidden = state.inCart;
     $('#cartDone').hidden = !state.inCart;
     cta.disabled = !count;
-    cta.innerHTML = count <= 1 ? 'In den Warenkorb' : `<span class="wide-only">Alle ${count} </span>in den Warenkorb`;
+    const series = state.collection === 'slides' || state.collection === 'moments';
+    const completeSeries = series && count > 1 && !rowWorks().length && !state.query.trim();
+    cta.innerHTML = count <= 1 ? 'In den Warenkorb' : completeSeries ? '<span class="wide-only">Die ganze </span>Serie in den Warenkorb' : `<span class="wide-only">Alle ${count} </span>in den Warenkorb`;
     $('#totalLabel').innerHTML = count > 1 ? `Gesamt<span class="wide-only">, ${count} Editionen</span>` : 'Gesamt';
   }
 
@@ -2071,8 +2210,10 @@ const SETS = {
       state.userOrder = false;
       arrange();
       render();
-      announce('Automatisch angeordnet.');
+      announce('Wand aufgeräumt.');
     });
+    $('#surprise').addEventListener('click', surprise);
+    $('#clear').addEventListener('click', clearWall);
     $('#roomCurrent').addEventListener('click', () => {
       state.roomsOpen = !state.roomsOpen;
       if (state.roomsOpen && state.room !== 'gallery') state.roomType = PHOTO_ROOMS[state.room].type;
