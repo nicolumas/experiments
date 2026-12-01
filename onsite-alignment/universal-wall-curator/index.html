@@ -426,6 +426,10 @@ body { font-size: 16px; }
   .room-tile { flex: 0 0 132px; scroll-snap-align: start; }
   .row-body { padding-left: 0; }
 }
+
+.piece.dragging { transition: none; z-index: 6; cursor: grabbing; box-shadow: 0 24px 48px rgba(28,26,24,.35); opacity: .92; }
+.piece.swap-target { outline: 2px dashed #fff; outline-offset: 6px; }
+.piece.swap-target::after { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.18); pointer-events: none; }
 </style>
 </head>
 <body>
@@ -464,7 +468,7 @@ body { font-size: 16px; }
     <div class="stage-ui tidy pill" id="tidyWrap" hidden>
       <button type="button" class="ui-btn" id="tidy">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>
-        Neu ordnen
+        Automatisch anordnen
       </button>
     </div>
     <p class="stage-ui notice" id="notice" role="status" hidden></p>
@@ -520,6 +524,339 @@ body { font-size: 16px; }
 <p class="sr-only" id="live" aria-live="polite"></p>
 
 <script>
+const HANG = (() => {
+  'use strict';
+
+  const RULES = {
+    eyeLevelCm: 150,
+    maxBelowEyeCm: 30,
+    furnitureClearCm: 22,
+    tableClearCm: 30,
+    ceilingClearCm: 25,
+    obstacleClearCm: 8,
+    wallEdgeCm: 25,
+    minBottomCm: 60,
+    idealShareOfFurniture: 0.66,
+    maxShareOfFurniture: 1.35,
+    stepCm: 5
+  };
+
+  const IMAGE_W = 1600;
+
+  const ROOM_PLANS = {
+    wohnen: {
+      cmPerPx: 563 / IMAGE_W,
+      wall: [378, 55, 1325, 770],
+      furniture: { box: [385, 598, 1000], clear: 'furniture', name: 'Sofa' },
+      obstacles: [[1072, 505, 1550, 800], [1125, 640, 1505, 900]]
+    },
+    sideboard: {
+      cmPerPx: 795 / IMAGE_W,
+      wall: [215, 65, 1235, 720],
+      furniture: { box: [603, 586, 1103], clear: 'furniture', name: 'Sideboard' },
+      obstacles: [[283, 277, 465, 720], [640, 505, 702, 590], [1002, 532, 1056, 590], [905, 558, 985, 590], [488, 662, 1068, 840], [1120, 640, 1475, 900]]
+    },
+    essen: {
+      cmPerPx: 655 / IMAGE_W,
+      wall: [305, 20, 1095, 670],
+      furniture: { box: [420, 565, 1165], clear: 'table', name: 'Esstisch' },
+      obstacles: [[555, 500, 662, 585], [795, 510, 808, 560], [768, 555, 835, 585], [285, 540, 470, 830], [1100, 565, 1275, 820], [640, 540, 760, 700], [835, 540, 965, 700], [1095, 195, 1305, 670]]
+    },
+    schlafen: {
+      cmPerPx: 648 / IMAGE_W,
+      wall: [300, 20, 1320, 745],
+      furniture: { box: [588, 568, 1013], clear: 'furniture', name: 'Bett' },
+      obstacles: [[402, 636, 562, 765], [1037, 495, 1200, 765]]
+    },
+    arbeiten: {
+      cmPerPx: 780 / IMAGE_W,
+      wall: [235, 60, 1255, 745],
+      furniture: { box: [553, 618, 1055], clear: 'furniture', name: 'Sideboard' },
+      obstacles: [[580, 600, 745, 628], [897, 592, 965, 628], [1262, 443, 1448, 745], [1125, 565, 1265, 765], [190, 572, 405, 800]]
+    },
+    salon: {
+      cmPerPx: 735 / IMAGE_W,
+      wall: [220, 110, 1380, 715],
+      furniture: { box: [515, 600, 1110], clear: 'furniture', name: 'Sofa' },
+      obstacles: [[68, 606, 340, 860], [1410, 250, 1500, 750]]
+    }
+  };
+
+  function roomInCm(id) {
+    const plan = ROOM_PLANS[id];
+    const k = plan.cmPerPx;
+    const [wx1, wtop, wx2, wfloor] = plan.wall.map(v => v * k);
+    const [fx1, ftop, fx2] = plan.furniture.box.map(v => v * k);
+    return {
+      id,
+      photo: true,
+      widthCm: IMAGE_W * k,
+      heightCm: 900 * k,
+      wall: { x1: wx1, x2: wx2, top: wtop, floor: wfloor },
+      furniture: {
+        x1: fx1, x2: fx2, top: ftop, name: plan.furniture.name,
+        clear: plan.furniture.clear === 'table' ? RULES.tableClearCm : RULES.furnitureClearCm
+      },
+      obstacles: plan.obstacles.map(([x1, y1, x2, y2]) => ({ x1: x1 * k, y1: y1 * k, x2: x2 * k, y2: y2 * k }))
+    };
+  }
+
+  const GALLERY_WALL_CM = 300;
+
+  function galleryRoom(groupWidth, wallCm = GALLERY_WALL_CM) {
+    const widthCm = Math.max(700, groupWidth + 520);
+    return {
+      id: 'gallery',
+      photo: false,
+      widthCm,
+      heightCm: wallCm + 46,
+      wall: { x1: 40, x2: widthCm - 230, top: 0, floor: wallCm },
+      furniture: null,
+      obstacles: []
+    };
+  }
+
+  function sizeClass(size) {
+    const long = Math.max(size.w, size.h);
+    return long <= 50 ? 'small' : long <= 120 ? 'medium' : 'large';
+  }
+
+  function gapFor(sizes) {
+    const classes = sizes.map(sizeClass);
+    if (classes.includes('large')) return 12;
+    if (classes.includes('medium')) return 8;
+    return 6;
+  }
+
+  function rowsLayout(rows, gap) {
+    const rowHeights = rows.map(row => Math.max(...row.map(s => s.h)));
+    const natural = rows.map(row => row.reduce((sum, s) => sum + s.w, 0) + gap * (row.length - 1));
+    const w = Math.max(...natural);
+    const gaps = rows.map((row, i) => (row.length > 1 ? Math.min(gap * 3, gap + (w - natural[i]) / (row.length - 1)) : gap));
+    const rowWidths = rows.map((row, i) => row.reduce((sum, s) => sum + s.w, 0) + gaps[i] * (row.length - 1));
+    const h = rowHeights.reduce((sum, v) => sum + v, 0) + gap * (rows.length - 1);
+    const positions = [];
+    let top = -h / 2;
+    rows.forEach((row, index) => {
+      const centreY = top + rowHeights[index] / 2;
+      let left = -rowWidths[index] / 2;
+      row.forEach(s => {
+        positions.push({ uid: s.uid, x: left + s.w / 2, y: centreY });
+        left += s.w + gaps[index];
+      });
+      top += rowHeights[index] + gap;
+    });
+    const ragged = rows.length > 1 ? 1 - Math.min(...rowWidths) / w : 0;
+    const counts = rows.map(row => row.length);
+    const unevenCounts = Math.max(...counts) - Math.min(...counts);
+    const heightSpread = rows.reduce((sum, row) => {
+      const hs = row.map(s => s.h);
+      return sum + (Math.max(...hs) - Math.min(...hs)) / Math.max(...hs);
+    }, 0) / rows.length;
+    const longRow = Math.max(0, Math.max(...counts) - 4);
+    const penalty = 0.15 * (rows.length - 1) + 2 * ragged + 0.1 * unevenCounts + (rows.length > 1 ? 0.45 : 0.2) * heightSpread + 0.15 * longRow;
+    return { kind: rows.length === 1 ? 'row' : 'rows', w, h, positions, penalty };
+  }
+
+  function columnStack(items, gap, alignX, side) {
+    const height = items.reduce((sum, s) => sum + s.h, 0) + gap * (items.length - 1);
+    const width = Math.max(...items.map(s => s.w));
+    return { items, height, width, alignX, side };
+  }
+
+  function salonLayout(order, gap) {
+    if (order.length < 3) return null;
+    const middle = Math.floor(order.length / 2);
+    const centre = order[middle];
+    const left = order.slice(0, middle);
+    const right = order.slice(middle + 1);
+    if (!left.length || !right.length) return null;
+    const leftCol = columnStack(left, gap);
+    const rightCol = columnStack(right, gap);
+    const h = Math.max(centre.h, leftCol.height, rightCol.height);
+    const w = leftCol.width + gap + centre.w + gap + rightCol.width;
+    const positions = [{ uid: centre.uid, x: -w / 2 + leftCol.width + gap + centre.w / 2, y: 0 }];
+    const stack = (col, innerEdgeX, dir) => {
+      let top = -col.height / 2;
+      col.items.forEach(s => {
+        positions.push({ uid: s.uid, x: innerEdgeX + (dir * s.w) / 2, y: top + s.h / 2 });
+        top += s.h + gap;
+      });
+    };
+    stack(leftCol, -w / 2 + leftCol.width, -1);
+    stack(rightCol, w / 2 - rightCol.width, 1);
+    const centreDominant = centre.w * centre.h >= Math.max(...order.filter(s => s !== centre).map(s => s.w * s.h));
+    const columnsTaller = Math.max(0, Math.max(leftCol.height, rightCol.height) - centre.h) / centre.h;
+    const imbalance = Math.abs(leftCol.height - rightCol.height) / h + Math.abs(leftCol.width - rightCol.width) / Math.max(leftCol.width, rightCol.width);
+    const penalty = 0.1 + 0.6 * imbalance + 0.8 * columnsTaller + (centreDominant ? 0 : 0.6);
+    return { kind: 'salon', w, h, positions, penalty };
+  }
+
+  function rowSplits(sequence, rows) {
+    if (rows === 1) return [[sequence]];
+    const result = [];
+    for (let cut = 1; cut <= sequence.length - rows + 1; cut++) {
+      rowSplits(sequence.slice(cut), rows - 1).forEach(rest => result.push([sequence.slice(0, cut), ...rest]));
+    }
+    return result;
+  }
+
+  function shapesFor(order) {
+    const gap = gapFor(order);
+    const shapes = [];
+    const maxRows = Math.min(3, order.length);
+    for (let rows = 1; rows <= maxRows; rows++) {
+      rowSplits(order, rows).forEach(parts => shapes.push(rowsLayout(parts, gap)));
+    }
+    const salon = salonLayout(order, gap);
+    if (salon) shapes.push(salon);
+    return shapes;
+  }
+
+  function permutations(list) {
+    if (list.length <= 1) return [list];
+    return list.flatMap((item, index) => permutations([...list.slice(0, index), ...list.slice(index + 1)]).map(rest => [item, ...rest]));
+  }
+
+  function candidateOrders(sizes) {
+    if (sizes.length <= 6) return permutations(sizes);
+    const byArea = sizes.slice().sort((a, b) => b.w * b.h - a.w * a.h);
+    const centred = [];
+    byArea.forEach((s, i) => (i % 2 ? centred.unshift(s) : centred.push(s)));
+    const byHeight = sizes.slice().sort((a, b) => b.h - a.h);
+    return [sizes, byArea, centred, byHeight];
+  }
+
+  function intersects(a, b) {
+    return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+  }
+
+  function pieceRects(layout, cx, cy, sizesByUid) {
+    return layout.positions.map(p => {
+      const s = sizesByUid[p.uid];
+      return { x1: cx + p.x - s.w / 2, x2: cx + p.x + s.w / 2, y1: cy + p.y - s.h / 2, y2: cy + p.y + s.h / 2 };
+    });
+  }
+
+  function place(layout, room, sizesByUid) {
+    const { w, h } = layout;
+    const wall = room.wall;
+    const F = room.furniture;
+    if (F && w > (F.x2 - F.x1) * RULES.maxShareOfFurniture) return null;
+    const minCx = wall.x1 + RULES.wallEdgeCm + w / 2;
+    const maxCx = wall.x2 - RULES.wallEdgeCm - w / 2;
+    if (minCx > maxCx) return null;
+    const topLimit = wall.top + RULES.ceilingClearCm;
+    const bottomLimit = F ? F.top - F.clear : wall.floor - RULES.minBottomCm;
+    if (bottomLimit - topLimit < h) return null;
+    const eyeCy = wall.floor - RULES.eyeLevelCm;
+    const lowestCentre = wall.floor - (RULES.eyeLevelCm - RULES.maxBelowEyeCm);
+    const preferredCy = F ? Math.min(bottomLimit - h / 2, lowestCentre) : Math.min(eyeCy, bottomLimit - h / 2);
+    const idealCy = Math.max(topLimit + h / 2, preferredCy);
+    const anchorX = F ? (F.x1 + F.x2) / 2 : (wall.x1 + wall.x2) / 2;
+    const xs = [];
+    for (let d = 0; d <= wall.x2 - wall.x1; d += RULES.stepCm) {
+      xs.push(anchorX + d);
+      if (d) xs.push(anchorX - d);
+    }
+    const ys = [idealCy];
+    for (let y = idealCy - RULES.stepCm; y - h / 2 >= topLimit; y -= RULES.stepCm) ys.push(y);
+    const clear = RULES.obstacleClearCm;
+    const obstacles = room.obstacles.map(o => ({ x1: o.x1 - clear, x2: o.x2 + clear, y1: o.y1 - clear, y2: o.y2 + clear }));
+    let best = null;
+    for (const cy of ys) {
+      for (const cx of xs) {
+        if (cx < minCx || cx > maxCx) continue;
+        const rects = pieceRects(layout, cx, cy, sizesByUid);
+        if (rects.some(r => obstacles.some(o => intersects(r, o)))) continue;
+        const offsetX = Math.abs(cx - anchorX);
+        const lift = idealCy - cy;
+        const cost = offsetX / (F ? F.x2 - F.x1 : 300) + lift / 150;
+        if (!best || cost < best.cost) best = { cx, cy, cost, offsetX, lift };
+        break;
+      }
+    }
+    return best;
+  }
+
+  const ROOM_PREFERENCE = { wohnen: 0, salon: 0.04, sideboard: 0.08, arbeiten: 0.1, essen: 0.12, schlafen: 0.16, gallery: 0.4 };
+
+  function widthScore(layout, room) {
+    const bias = ROOM_PREFERENCE[room.id] || 0;
+    if (!room.furniture) return bias;
+    const ratio = layout.w / (room.furniture.x2 - room.furniture.x1);
+    if (ratio < 0.45) return bias + (0.45 - ratio) * 1.5;
+    if (ratio <= 1) return bias + Math.abs(ratio - RULES.idealShareOfFurniture) * 0.3;
+    return bias + 0.1 + (ratio - 1) * 2.5;
+  }
+
+  function evaluate(order, room, sizesByUid) {
+    let best = null;
+    for (const shape of shapesFor(order)) {
+      const preScore = shape.penalty + widthScore(shape, room);
+      if (best && preScore >= best.score) continue;
+      const placement = place(shape, room, sizesByUid);
+      if (!placement) continue;
+      const score = preScore + placement.cost * 0.6;
+      if (!best || score < best.score) best = { shape, placement, score, order };
+    }
+    return best;
+  }
+
+  function solve(sizes, roomIds, options = {}) {
+    if (!sizes.length) return null;
+    const sizesByUid = Object.fromEntries(sizes.map(s => [s.uid, s]));
+    const orders = options.order ? [options.order.map(uid => sizesByUid[uid])] : candidateOrders(sizes);
+    let best = null;
+    for (const roomId of roomIds) {
+      const room = roomInCm(roomId);
+      for (const order of orders) {
+        const result = evaluate(order, room, sizesByUid);
+        if (result && (!best || result.score < best.score)) best = { ...result, room };
+      }
+    }
+    if (best || options.photoOnly) return best;
+    const probeWidth = Math.max(...orders.map(order => Math.min(...shapesFor(order).map(shape => shape.w))));
+    for (const wallCm of [GALLERY_WALL_CM, 360, 440, 560, 720]) {
+      const room = galleryRoom(probeWidth, wallCm);
+      for (const order of orders) {
+        const result = evaluate(order, room, sizesByUid);
+        if (result && (!best || result.score < best.score)) best = { ...result, room };
+      }
+      if (best) return best;
+    }
+    return best;
+  }
+
+  function fits(sizes, roomId) {
+    return Boolean(solve(sizes, [roomId], { photoOnly: true }));
+  }
+
+  function positionsOf(result) {
+    const { shape, placement } = result;
+    return shape.positions.map(p => ({ uid: p.uid, x: placement.cx + p.x, y: placement.cy + p.y }));
+  }
+
+  function validate(result, sizes) {
+    const sizesByUid = Object.fromEntries(sizes.map(s => [s.uid, s]));
+    const room = result.room;
+    const rects = pieceRects(result.shape, result.placement.cx, result.placement.cy, sizesByUid);
+    const problems = [];
+    rects.forEach((r, i) => {
+      room.obstacles.forEach(o => intersects(r, o) && problems.push(`piece ${i} hits obstacle`));
+      if (r.x1 < room.wall.x1 || r.x2 > room.wall.x2) problems.push(`piece ${i} leaves wall`);
+      if (r.y1 < room.wall.top) problems.push(`piece ${i} above ceiling`);
+      if (room.furniture && r.y2 > room.furniture.top - room.furniture.clear + 0.01) problems.push(`piece ${i} too close to ${room.furniture.name}`);
+      rects.forEach((o, j) => j > i && intersects(r, o) && problems.push(`pieces ${i}/${j} overlap`));
+    });
+    return problems;
+  }
+
+  return { RULES, ROOM_PLANS, roomInCm, galleryRoom, solve, fits, positionsOf, validate, sizeClass, GALLERY_WALL_CM };
+})();
+
+if (typeof module !== 'undefined') module.exports = HANG;
+
 const ROOMS = [{"id": "wohnen", "label": "Wohnzimmer", "img": "rooms/wohnen.jpg", "thumb": "rooms/wohnen-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 316.4, "safe": [0.24, 0.07, 0.81, 0.62], "hangX": 0.436, "hangCentre": 0.477, "hangBottom": 0.62, "minViewShare": 0.72, "source": "JBS22_diasec_size-na_berlin-concrete-loft_v1_empty"}, {"id": "sideboard", "label": "Lesezimmer", "img": "rooms/sideboard.jpg", "thumb": "rooms/sideboard-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 447.3, "safe": [0.31, 0.06, 0.85, 0.54], "hangX": 0.53, "hangCentre": 0.4, "hangBottom": 0.54, "minViewShare": 0.72, "source": "LWE01_framed_180cm_berlin-crittall-salon_v1_empty"}, {"id": "essen", "label": "Esszimmer", "img": "rooms/essen.jpg", "thumb": "rooms/essen-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 368.7, "safe": [0.14, 0.06, 0.67, 0.58], "hangX": 0.45, "hangCentre": 0.41, "hangBottom": 0.58, "minViewShare": 0.72, "source": "DBU31_framed_180cm_zurich-altbau-dining_v1_empty"}, {"id": "schlafen", "label": "Schlafzimmer", "img": "rooms/schlafen.jpg", "thumb": "rooms/schlafen-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 364.5, "safe": [0.15, 0.06, 0.84, 0.6], "hangX": 0.59, "hangCentre": 0.45, "hangBottom": 0.6, "minViewShare": 0.72, "source": "DGO401_diasec_size-na_milan-monochrome-bedroom_v1_empty"}, {"id": "arbeiten", "label": "Arbeitszimmer", "img": "rooms/arbeiten.jpg", "thumb": "rooms/arbeiten-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 438.7, "safe": [0.15, 0.07, 0.77, 0.64], "hangX": 0.5, "hangCentre": 0.46, "hangBottom": 0.64, "minViewShare": 0.72, "source": "JPD02_framed_128cm_midcentury-nyc-office_v1_empty"}, {"id": "salon", "label": "Salon", "img": "rooms/salon.jpg", "thumb": "rooms/salon-thumb.jpg", "ratio": 1.7777777777777777, "heightCm": 413.6, "safe": [0.17, 0.1, 0.87, 0.56], "hangX": 0.5, "hangCentre": 0.45, "hangBottom": 0.56, "minViewShare": 0.72, "source": "HDZ184_diasec_550cm_berlin-altbau-salon_v1_empty"}];
 
 const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hills", "img": "art/gua53.jpg", "url": "https://www.lumas.de/pictures/guachinarte/hollywood_hills/", "tags": "architektur kalifornien haus nacht los angeles", "sizes": [{"sku": "GUA55", "w": 120, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1399, "ow": 124.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1150, "ow": 120.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "GUA54", "w": 180, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 2790, "ow": 184.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2490, "ow": 180.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "GUA53", "w": 240, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 30 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 3990, "ow": 247.6, "oh": 127.6, "profile": 3.8, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 3590, "ow": 240.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "IME117", "artist": "Isabelle Menin", "title": "Midnight 01", "img": "art/ime117.jpg", "url": "https://www.lumas.de/pictures/isabelle_menin/midnight_01/", "tags": "blumen abstrakt nacht blau panorama", "sizes": [{"sku": "IME120", "w": 90, "h": 45, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 999, "ow": 94.4, "oh": 49.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 799, "ow": 90.0, "oh": 45.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME119", "w": 120, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 1599, "ow": 124.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1290, "ow": 120.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME118", "w": 180, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 3490, "ow": 184.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 3190, "ow": 180.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME117", "w": 240, "h": 120, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 3990, "ow": 240.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 30 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 4390, "ow": 247.6, "oh": 127.6, "profile": 3.8, "mat": 0, "pick": "artist"}]}]}, {"id": "IME83", "artist": "Isabelle Menin", "title": "Up To The Sky 03", "img": "art/ime83.jpg", "url": "https://www.lumas.de/pictures/isabelle_menin/up_to_the_sky_03/", "tags": "blumen hochformat himmel", "sizes": [{"sku": "IME84", "w": 60, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1599, "ow": 64.4, "oh": 124.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1290, "ow": 60.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME83", "w": 90, "h": 180, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 2990, "ow": 94.4, "oh": 184.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2790, "ow": 90.0, "oh": 180.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "WUH93", "artist": "Wolfgang Uhlig", "title": "Cordoama II", "img": "art/wuh93.jpg", "url": "https://www.lumas.de/pictures/wolfgang_uhlig/cordoama_ii/", "tags": "meer strand portugal landschaft luftbild", "sizes": [{"sku": "WUH95", "w": 120, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1999, "ow": 124.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1490, "ow": 120.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "WUH94", "w": 160, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 2990, "ow": 164.4, "oh": 124.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2490, "ow": 160.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "WUH93", "w": 240, "h": 180, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 5390, "ow": 240.0, "oh": 180.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 30 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 6290, "ow": 247.6, "oh": 187.6, "profile": 3.8, "mat": 0, "pick": "artist"}]}]}, {"id": "MCN43", "artist": "Massimo Colonna", "title": "Funivia", "img": "art/mcn43.jpg", "url": "https://www.lumas.de/pictures/massimo_colonna/funivia/", "tags": "berge seilbahn schnee winter", "sizes": [{"sku": "MCN43", "w": 106, "h": 150, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 2690, "ow": 107.2, "oh": 151.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2390, "ow": 106.0, "oh": 150.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCN84", "w": 120, "h": 170, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 3190, "ow": 121.2, "oh": 171.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2790, "ow": 120.0, "oh": 170.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "CGO146", "artist": "Claudio Gotsch", "title": "Der Pfiff", "img": "art/cgo146.jpg", "url": "https://www.lumas.de/pictures/claudio_gotsch/der_pfiff/", "tags": "tiere humor hochformat", "sizes": [{"sku": "CGO148", "w": 38, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 599, "ow": 42.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 449, "ow": 38.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CGO147", "w": 57, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 999, "ow": 61.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 799, "ow": 57.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CGO146", "w": 76, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 1599, "ow": 80.4, "oh": 124.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1290, "ow": 76.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "MCU35", "artist": "Matthew Cusick", "title": "Ocean Storm", "img": "art/mcu35.jpg", "url": "https://www.lumas.de/pictures/matthew_cusick/ocean_storm/", "tags": "meer welle sturm blau collage", "sizes": [{"sku": "MCU37", "w": 95, "h": 50, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 899, "ow": 96.2, "oh": 51.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 699, "ow": 95.0, "oh": 50.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCU36", "w": 143, "h": 75, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 1699, "ow": 144.2, "oh": 76.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1490, "ow": 143.0, "oh": 75.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCU35", "w": 190, "h": 100, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 2790, "ow": 191.2, "oh": 101.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2490, "ow": 190.0, "oh": 100.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "LDR49", "artist": "Luc Dratwa", "title": "London", "img": "art/ldr49.jpg", "url": "https://www.lumas.de/pictures/luc_dratwa/london/", "tags": "stadt architektur london hochformat", "sizes": [{"sku": "LDR51", "w": 43, "h": 55, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 449, "ow": 43.0, "oh": 55.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 549, "ow": 44.2, "oh": 56.2, "profile": 0.6, "mat": 0, "pick": "artist"}]}, {"sku": "LDR50", "w": 62, "h": 80, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 749, "ow": 62.0, "oh": 80.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 899, "ow": 63.2, "oh": 81.2, "profile": 0.6, "mat": 0, "pick": "artist"}]}, {"sku": "LDR49", "w": 93, "h": 120, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1299, "ow": 93.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 1590, "ow": 94.2, "oh": 121.2, "profile": 0.6, "mat": 0, "pick": "artist"}]}]}, {"id": "TMR01", "artist": "Tomislav Marcijuš", "title": "Baroque Pools I", "img": "art/tmr01.jpg", "url": "https://www.lumas.de/pictures/tomislav_marcijus/baroque_pools_i/", "tags": "pool architektur sommer", "sizes": [{"sku": "TMR03", "w": 33, "h": 40, "configs": [{"name": "Acrylglas in Slimline-Einfassung glänzend", "detail": "Acrylglas in Slimline-Einfassung glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 349, "ow": 33.4, "oh": 40.4, "profile": 0.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 299, "ow": 33.0, "oh": 40.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "TMR02", "w": 66, "h": 80, "configs": [{"name": "Rahmen Barcelona mit Schattenfuge", "detail": "Profilbreite 12 mm mit Acrylglas glänzend, Schwarz-Silber", "colour": "Schwarz-Silber", "hex": "#2b2b2b", "price": 999, "ow": 69.8, "oh": 83.8, "profile": 1.9, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 799, "ow": 66.0, "oh": 80.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "TMR01", "w": 99, "h": 120, "configs": [{"name": "Rahmen Barcelona mit Schattenfuge", "detail": "Profilbreite 12 mm mit Acrylglas glänzend, Schwarz-Silber", "colour": "Schwarz-Silber", "hex": "#2b2b2b", "price": 1699, "ow": 102.8, "oh": 123.8, "profile": 1.9, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1390, "ow": 99.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "MCS38", "artist": "Marta Contreras Simó", "title": "BO-RA", "img": "art/mcs38.jpg", "url": "https://www.lumas.de/pictures/marta_contreras_simo/bo-ra/", "tags": "porträt frau quadrat", "sizes": [{"sku": "MCS39", "w": 40, "h": 40, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 599, "ow": 44.4, "oh": 44.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 449, "ow": 40.0, "oh": 40.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCS38", "w": 80, "h": 80, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1399, "ow": 84.4, "oh": 84.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1090, "ow": 80.0, "oh": 80.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCS37", "w": 120, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1999, "ow": 124.4, "oh": 124.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1690, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "CDU01", "artist": "Chiron Duong", "title": "Portrait no.209", "img": "art/cdu01.jpg", "url": "https://www.lumas.de/pictures/chiron_duong/portrait_no209/", "tags": "porträt malerei frau", "sizes": [{"sku": "CDU03", "w": 48, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 799, "ow": 52.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 549, "ow": 48.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CDU02", "w": 72, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1199, "ow": 76.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 990, "ow": 72.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CDU01", "w": 96, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1799, "ow": 100.4, "oh": 124.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1490, "ow": 96.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "BSE17", "artist": "Bert Stern", "title": "Romy Schneider and Alain Delon", "img": "art/bse17.jpg", "url": "https://www.lumas.de/pictures/bert_stern-1/romy_schneider_and_alain_delon/", "tags": "paar film ikone schwarzweiß", "sizes": [{"sku": "BSE18", "w": 50, "h": 43, "configs": [{"name": "Rahmen Wien mit Passepartout", "detail": "Profilbreite 27 mm, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 599, "ow": 75.4, "oh": 68.4, "profile": 2.7, "mat": 10.0, "pick": "curator"}, {"name": "Rahmen Hamburg mit Passepartout", "detail": "Profilbreite 20 mm, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 499, "ow": 74.0, "oh": 67.0, "profile": 2.0, "mat": 10.0, "pick": "artist"}]}, {"sku": "BSE17", "w": 100, "h": 86, "configs": [{"name": "Luma ArtBox", "detail": "50mm Tiefe, mit Acrylglas matt, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 1399, "ow": 101.2, "oh": 87.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1199, "ow": 100.0, "oh": 86.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "BSE16", "w": 140, "h": 120, "configs": [{"name": "Luma ArtBox", "detail": "50mm Tiefe, mit Acrylglas matt, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 2790, "ow": 141.2, "oh": 121.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 2490, "ow": 140.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "IME154", "artist": "Isabelle Menin", "title": "Tondo 3", "img": "art/ime154.jpg", "url": "https://www.lumas.de/pictures/isabelle_menin/tondo_3/", "tags": "blumen rund quadrat", "sizes": [{"sku": "IME157", "w": 60, "h": 60, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 699, "ow": 60.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 649, "ow": 60.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME156", "w": 90, "h": 90, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1199, "ow": 90.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1090, "ow": 90.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME155", "w": 120, "h": 120, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1799, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1690, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME154", "w": 150, "h": 150, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 3490, "ow": 150.0, "oh": 150.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 3290, "ow": 150.0, "oh": 150.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "MGI25", "artist": "Manu Grinspan", "title": "Military 1", "img": "art/mgi25.jpg", "url": "https://www.lumas.de/pictures/manu_grinspan/military_1/", "tags": "pop art figur hochformat", "sizes": [{"sku": "MGI27", "w": 40, "h": 60, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 599, "ow": 41.2, "oh": 61.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 449, "ow": 40.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MGI26", "w": 67, "h": 100, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 1149, "ow": 68.2, "oh": 101.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 990, "ow": 67.0, "oh": 100.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MGI25", "w": 94, "h": 140, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Silber", "colour": "Silber", "hex": "#bdbcb8", "price": 1999, "ow": 95.2, "oh": 141.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1690, "ow": 94.0, "oh": 140.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "PVE239", "artist": "Pep Ventosa", "title": "Hotel Belvedere", "img": "art/pve239.jpg", "url": "https://www.lumas.de/pictures/pep_ventosa/hotel_belvedere/", "tags": "architektur hotel schweiz berge", "sizes": [{"sku": "PVE240", "w": 54, "h": 72, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 799, "ow": 58.4, "oh": 76.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 599, "ow": 54.0, "oh": 72.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "PVE239", "w": 110, "h": 147, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 2490, "ow": 114.4, "oh": 151.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2190, "ow": 110.0, "oh": 147.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "CAA07", "artist": "Craig Alan", "title": "Stealing Millions", "img": "art/caa07.jpg", "url": "https://www.lumas.de/pictures/craig_alan/stealing_millions/", "tags": "pop art ikone menschenmenge", "sizes": [{"sku": "CAA08", "w": 60, "h": 60, "configs": [{"name": "ArtBox Holz", "detail": "mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 649, "ow": 60.8, "oh": 60.8, "profile": 0.4, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 549, "ow": 60.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CAA07", "w": 90, "h": 90, "configs": [{"name": "ArtBox Holz", "detail": "mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 1199, "ow": 90.8, "oh": 90.8, "profile": 0.4, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 990, "ow": 90.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CAA06", "w": 120, "h": 120, "configs": [{"name": "ArtBox Holz", "detail": "mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 1799, "ow": 120.8, "oh": 120.8, "profile": 0.4, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1590, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "NHA02", "artist": "Niki Hare", "title": "The Right Place", "img": "art/nha02.jpg", "url": "https://www.lumas.de/pictures/niki_hare/the_right_place/", "tags": "typografie farbe pop", "sizes": [{"sku": "NHA04", "w": 55, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 749, "ow": 59.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 499, "ow": 55.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "NHA03", "w": 82, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1399, "ow": 86.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1099, "ow": 82.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "NHA02", "w": 110, "h": 120, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1999, "ow": 114.4, "oh": 124.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1590, "ow": 110.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "CMU22", "artist": "Carol Muthiga-Oyekunle", "title": "Aset", "img": "art/cmu22.jpg", "url": "https://www.lumas.de/pictures/carol_muthiga_oyekunle/aset/", "tags": "porträt frau gold", "sizes": [{"sku": "CMU23", "w": 80, "h": 80, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 1399, "ow": 81.2, "oh": 81.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1190, "ow": 80.0, "oh": 80.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CMU22", "w": 120, "h": 120, "configs": [{"name": "Luma ArtBox", "detail": "25mm Tiefe, mit Acrylglas glänzend, Schwarz", "colour": "Schwarz", "hex": "#161514", "price": 1999, "ow": 121.2, "oh": 121.2, "profile": 0.6, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1790, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "CGO155", "artist": "Claudio Gotsch", "title": "Ying & Yang", "img": "art/cgo155.jpg", "url": "https://www.lumas.de/pictures/claudio_gotsch/ying_yang/", "tags": "tiere rinder schwarzweiß", "sizes": [{"sku": "CGO157", "w": 86, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 1199, "ow": 90.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 999, "ow": 86.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CGO156", "w": 129, "h": 90, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 2190, "ow": 133.4, "oh": 94.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1990, "ow": 129.0, "oh": 90.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "CGO155", "w": 150, "h": 105, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 2390, "ow": 154.4, "oh": 109.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2190, "ow": 150.0, "oh": 105.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "SAA25", "artist": "Slim Aarons", "title": "Eden-Roc Pool", "img": "art/saa25.jpg", "url": "https://www.lumas.de/pictures/slim_aarons-1/eden-roc_pool_-_slide/", "tags": "pool riviera sommer vintage", "sizes": [{"sku": "SAA28", "w": 40, "h": 40, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 349, "ow": 40.0, "oh": 40.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 309, "ow": 40.0, "oh": 40.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "SAA27", "w": 80, "h": 80, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 849, "ow": 80.0, "oh": 80.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 819, "ow": 80.0, "oh": 80.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "SAA26", "w": 120, "h": 120, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 1699, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1629, "ow": 120.0, "oh": 120.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "SAA25", "w": 180, "h": 180, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 3990, "ow": 180.0, "oh": 180.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 3779, "ow": 180.0, "oh": 180.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "MCN68", "artist": "Massimo Colonna", "title": "Hippo", "img": "art/mcn68.jpg", "url": "https://www.lumas.de/pictures/massimo_colonna/hippo/", "tags": "tiere nilpferd hochformat", "sizes": [{"sku": "MCN70", "w": 48, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 649, "ow": 52.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 499, "ow": 48.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCN69", "w": 80, "h": 100, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1299, "ow": 84.4, "oh": 104.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1050, "ow": 80.0, "oh": 100.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCN68", "w": 112, "h": 140, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 2390, "ow": 116.4, "oh": 144.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1990, "ow": 112.0, "oh": 140.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "MCN64", "artist": "Massimo Colonna", "title": "Penguins", "img": "art/mcn64.jpg", "url": "https://www.lumas.de/pictures/massimo_colonna/penguins/", "tags": "tiere pinguine winter hochformat", "sizes": [{"sku": "MCN66", "w": 48, "h": 60, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 649, "ow": 52.4, "oh": 64.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 499, "ow": 48.0, "oh": 60.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCN65", "w": 80, "h": 100, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1299, "ow": 84.4, "oh": 104.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1050, "ow": 80.0, "oh": 100.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "MCN64", "w": 112, "h": 140, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 2390, "ow": 116.4, "oh": 144.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1990, "ow": 112.0, "oh": 140.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "IME109", "artist": "Isabelle Menin", "title": "From a Dream 04", "img": "art/ime109.jpg", "url": "https://www.lumas.de/pictures/isabelle_menin/from_a_dream_04/", "tags": "blumen abstrakt quadrat", "sizes": [{"sku": "IME112", "w": 50, "h": 50, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 649, "ow": 54.4, "oh": 54.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 449, "ow": 50.0, "oh": 50.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME111", "w": 70, "h": 70, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1149, "ow": 74.4, "oh": 74.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 950, "ow": 70.0, "oh": 70.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME110", "w": 100, "h": 100, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 1899, "ow": 104.4, "oh": 104.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1590, "ow": 100.0, "oh": 100.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "IME109", "w": 180, "h": 180, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 3990, "ow": 180.0, "oh": 180.0, "profile": 0, "mat": 0, "pick": "curator"}, {"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 30 mm mit Acrylglas glänzend, Spessart-Eiche schwarz", "colour": "Spessart-Eiche schwarz", "hex": "#1e1b19", "price": 4390, "ow": 187.6, "oh": 187.6, "profile": 3.8, "mat": 0, "pick": "artist"}]}]}, {"id": "SSN49", "artist": "Stefanie Schneider", "title": "Palm trees palm springs", "img": "art/ssn49.jpg", "url": "https://www.lumas.de/pictures/stefanie_schneider-2/palm_trees_palm_springs/", "tags": "palmen kalifornien wüste sommer", "sizes": [{"sku": "SSN50", "w": 120, "h": 122, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas matt, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 2990, "ow": 124.4, "oh": 126.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 2490, "ow": 120.0, "oh": 122.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "SSN49", "w": 180, "h": 180, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 30 mm mit Acrylglas matt, Kanadischer Ahorn weiß", "colour": "Kanadischer Ahorn weiß", "hex": "#ebe5da", "price": 4490, "ow": 187.6, "oh": 187.6, "profile": 3.8, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm matt", "colour": "rahmenlos", "hex": null, "price": 3790, "ow": 180.0, "oh": 180.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "RRO32", "artist": "Rudolf Rother", "title": "Lechtaler Alpen", "img": "art/rro09.jpg", "url": "https://www.lumas.de/pictures/rudolf_rother/lechtaler_alpen/", "tags": "berge alpen panorama landschaft", "sizes": [{"sku": "RRO32", "w": 260, "h": 56, "configs": [{"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 2990, "ow": 260.0, "oh": 56.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "LYU169", "artist": "Larry Yust", "title": "Concorde", "img": "art/lyu169.jpg", "url": "https://www.lumas.de/pictures/larry_yust/concorde/", "tags": "flugzeug panorama schmal", "sizes": [{"sku": "LYU169", "w": 180, "h": 15, "configs": [{"name": "ArtBox Holz", "detail": "mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1199, "ow": 180.8, "oh": 15.8, "profile": 0.4, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1190, "ow": 180.0, "oh": 15.0, "profile": 0, "mat": 0, "pick": "artist"}]}, {"sku": "LYU170", "w": 240, "h": 20, "configs": [{"name": "Rahmen Basel mit Schattenfuge", "detail": "Profilbreite 15 mm mit Acrylglas glänzend, Kanadischer Ahorn braun", "colour": "Kanadischer Ahorn braun", "hex": "#3a2a20", "price": 1299, "ow": 244.4, "oh": 24.4, "profile": 2.2, "mat": 0, "pick": "curator"}, {"name": "Kaschierung unter Acrylglas", "detail": "Stärke 2 mm glänzend", "colour": "rahmenlos", "hex": null, "price": 1250, "ow": 240.0, "oh": 20.0, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "HDZ184", "artist": "Horst & Daniel Zielske", "title": "The variety of life", "img": "art/hdz184.jpg", "url": "https://www.lumas.de/pictures/horst_daniel_zielske/the_variety_of_life-1/", "tags": "xxl panorama stadt menschen", "sizes": [{"sku": "HDZ184", "w": 550, "h": 180, "configs": [{"name": "Feste Ausführung", "detail": "XXL-Edition, Details auf der Produktseite", "colour": null, "hex": null, "price": 12190, "ow": 550, "oh": 180, "profile": 0, "mat": 0, "pick": "artist"}]}]}, {"id": "MCN905", "artist": "Massimo Colonna", "title": "Swan", "img": "art/mcn905.jpg", "url": "https://www.lumas.de/pictures/massimo_colonna/swan-1/", "tags": "darling tiere schwan klein", "collection": "darlings", "sizes": [{"sku": "MCN905", "w": 30, "h": 40, "configs": [{"name": "Fotografie-Abzug mit Wechselrahmen", "detail": "Holzbilderrahmen mit Passepartout", "colour": "Weiß", "hex": "#efeae2", "price": 199, "ow": 40, "oh": 50, "profile": 1.5, "mat": 3.5, "pick": "curator", "colours": [["Weiß", "#efeae2"], ["Braun", "#c9aa92"], ["Schwarz", "#262220"]]}]}]}, {"id": "DPI902", "artist": "Daniel Picard", "title": "Wash Your Hand", "img": "art/dpi902.jpg", "url": "https://www.lumas.de/pictures/daniel_picard/wash_your_hand-2/", "tags": "darling film humor klein", "collection": "darlings", "sizes": [{"sku": "DPI902", "w": 40, "h": 30, "configs": [{"name": "Fotografie-Abzug mit Wechselrahmen", "detail": "Holzbilderrahmen mit Passepartout", "colour": "Weiß", "hex": "#efeae2", "price": 199, "ow": 50, "oh": 40, "profile": 1.5, "mat": 3.5, "pick": "curator", "colours": [["Weiß", "#efeae2"], ["Braun", "#c9aa92"], ["Schwarz", "#262220"]]}]}]}];
@@ -591,7 +928,9 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     selected: null,
     room: ROOMS[0].id,
     autoRoom: true,
-    autoArrange: true,
+    userOrder: false,
+    order: [],
+    result: null,
     zoom: 'auto',
     query: '',
     inCart: false,
@@ -650,196 +989,72 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     return best;
   }
 
-  function roomGeometry(roomId, bbox) {
-    if (roomId !== 'gallery') {
-      const room = PHOTO_ROOMS[roomId];
-      const heightCm = room.heightCm;
-      const widthCm = heightCm * room.ratio;
-      return {
-        id: roomId, photo: room, widthCm, heightCm,
-        safe: { left: room.safe[0] * widthCm, top: room.safe[1] * heightCm, right: room.safe[2] * widthCm, bottom: room.safe[3] * heightCm },
-        hang: { x: room.hangX * widthCm, bottom: room.hangBottom * heightCm, centre: room.hangCentre * heightCm },
-        minViewW: room.minViewShare * widthCm
-      };
-    }
-    const artW = bbox ? bbox.w : 0;
-    const widthCm = Math.max(640, artW + 2 * GALLERY.marginCm + 260);
-    const heightCm = GALLERY.wallCm + GALLERY.floorCm;
-    const hangX = (widthCm - 200) / 2 + 20;
-    return {
-      id: 'gallery', photo: null, widthCm, heightCm,
-      safe: { left: GALLERY.marginCm, top: 18, right: widthCm - 200, bottom: GALLERY.wallCm - GALLERY.bottomClearCm },
-      hang: { x: hangX, bottom: GALLERY.wallCm - GALLERY.bottomClearCm, centre: GALLERY.wallCm - GALLERY.eyeLevelCm },
-      minViewW: 360
-    };
-  }
-
-  function gapFor(sizes) {
-    const avg = sizes.reduce((sum, size) => sum + Math.min(size.w, size.h), 0) / sizes.length;
-    return Math.max(5, Math.min(12, Math.round(avg * 0.08)));
-  }
-
-  function balancedOrder(row) {
-    const sorted = row.slice().sort((a, b) => b.w * b.h - a.w * a.h);
-    const ordered = [];
-    sorted.forEach((size, index) => (index % 2 === 0 ? ordered.push(size) : ordered.unshift(size)));
-    return ordered;
-  }
-
-  function partitions(sizes, rows) {
-    const total = sizes.reduce((sum, size) => sum + size.w, 0);
-    const target = total / rows;
-    const result = [];
-    let current = [];
-    let width = 0;
-    sizes.forEach((size, index) => {
-      const remainingRows = rows - result.length;
-      const remainingItems = sizes.length - index;
-      if (current.length && (width + size.w / 2 > target || remainingItems < remainingRows) && result.length < rows - 1) {
-        result.push(current);
-        current = [];
-        width = 0;
-      }
-      current.push(size);
-      width += size.w;
-    });
-    if (current.length) result.push(current);
-    return result.length === rows ? result : null;
-  }
-
-  function layoutRows(rows, gap) {
-    const rowHeights = rows.map(row => Math.max(...row.map(size => size.h)));
-    const rowWidths = rows.map(row => row.reduce((sum, size) => sum + size.w, 0) + gap * (row.length - 1));
-    const w = Math.max(...rowWidths);
-    const h = rowHeights.reduce((sum, height) => sum + height, 0) + gap * (rows.length - 1);
-    const positions = [];
-    let top = -h / 2;
-    rows.forEach((row, rowIndex) => {
-      const centreY = top + rowHeights[rowIndex] / 2;
-      let left = -rowWidths[rowIndex] / 2;
-      balancedOrder(row).forEach(size => {
-        positions.push({ uid: size.uid, x: left + size.w / 2, y: centreY });
-        left += size.w + gap;
-      });
-      top += rowHeights[rowIndex] + gap;
-    });
-    const ragged = rows.length > 1 ? 0.6 * (1 - Math.min(...rowWidths) / w) : 0;
-    return { w, h, positions, rows: rows.length, ragged };
-  }
-
-  function permutations(list) {
-    if (list.length <= 1) return [list];
-    return list.flatMap((item, index) => permutations([...list.slice(0, index), ...list.slice(index + 1)]).map(rest => [item, ...rest]));
-  }
-
-  function rowSplits(sequence, rows) {
-    if (rows === 1) return [[sequence]];
-    const result = [];
-    for (let cut = 1; cut <= sequence.length - rows + 1; cut++) {
-      rowSplits(sequence.slice(cut), rows - 1).forEach(rest => result.push([sequence.slice(0, cut), ...rest]));
-    }
-    return result;
-  }
-
-  function candidateLayouts(sizes) {
-    const gap = gapFor(sizes);
-    const layouts = [];
-    const maxRows = Math.min(4, sizes.length);
-    if (sizes.length <= 6) {
-      const seen = new Set();
-      permutations(sizes).forEach(order => {
-        for (let rows = 1; rows <= maxRows; rows++) {
-          rowSplits(order, rows).forEach(parts => {
-            const key = parts.map(row => row.map(size => size.uid).sort().join(',')).sort().join('|');
-            if (seen.has(key)) return;
-            seen.add(key);
-            layouts.push(layoutRows(parts, gap));
-          });
-        }
-      });
-      return layouts;
-    }
-    const byHeight = sizes.slice().sort((a, b) => b.h - a.h);
-    for (let rows = 1; rows <= maxRows; rows++) {
-      [sizes, byHeight].forEach(order => {
-        const parts = partitions(order, rows);
-        if (parts) layouts.push(layoutRows(parts, gap));
-      });
-    }
-    return layouts;
-  }
-
-  function bestLayoutFor(sizes, geometry) {
-    const safeW = geometry.safe.right - geometry.safe.left;
-    const safeH = geometry.safe.bottom - geometry.safe.top;
-    const targetAspect = Math.max(1.3, Math.min(2.4, safeW / safeH));
-    const fitting = candidateLayouts(sizes).filter(layout => layout.w <= safeW + 0.01 && layout.h <= safeH + 0.01);
-    if (!fitting.length) return null;
-    const score = layout => Math.abs(Math.log(layout.w / layout.h / targetAspect)) + 0.18 * (layout.rows - 1) + layout.ragged;
-    return fitting.sort((a, b) => score(a) - score(b))[0];
-  }
-
-  function hangGroup(layout, geometry) {
-    const centreX = geometry.hang.x;
-    let centreY = geometry.hang.centre;
-    if (centreY + layout.h / 2 > geometry.hang.bottom) centreY = geometry.hang.bottom - layout.h / 2;
-    if (centreY - layout.h / 2 < geometry.safe.top) centreY = geometry.safe.top + layout.h / 2;
-    let offsetX = centreX;
-    if (offsetX - layout.w / 2 < geometry.safe.left) offsetX = geometry.safe.left + layout.w / 2;
-    if (offsetX + layout.w / 2 > geometry.safe.right) offsetX = geometry.safe.right - layout.w / 2;
-    return layout.positions.map(position => ({ uid: position.uid, x: position.x + offsetX, y: position.y + centreY }));
-  }
+  const PHOTO_IDS = ROOMS.map(room => room.id);
 
   function itemSizes() {
-    return state.items.map(item => ({ uid: item.uid, ...outerOf(item) }));
+    return state.items.map(item => {
+      const outer = outerOf(item);
+      return { uid: item.uid, w: outer.w, h: outer.h };
+    });
   }
 
-  function arrangeAll(preferredRoom) {
-    const sizes = itemSizes();
-    if (!sizes.length) {
-      state.gallery = null;
-      if (state.autoRoom) state.room = ROOMS[0].id;
+  function currentOrder() {
+    const known = state.order.filter(uid => state.items.some(item => item.uid === uid));
+    return [...known, ...state.items.map(item => item.uid).filter(uid => !known.includes(uid))];
+  }
+
+  function applyResult(result) {
+    state.result = result;
+    state.room = result.room.id;
+    state.order = result.order.map(size => size.uid);
+    HANG.positionsOf(result).forEach(position => {
+      const item = state.items.find(candidate => candidate.uid === position.uid);
+      item.x = position.x;
+      item.y = position.y;
+    });
+  }
+
+  function arrange({ optimize = !state.userOrder } = {}) {
+    if (!state.items.length) {
+      state.result = null;
+      state.order = [];
+      if (state.autoRoom || state.room === 'gallery') state.room = PHOTO_IDS[0];
       return;
     }
-    const order = state.autoRoom ? ROOM_ORDER : [preferredRoom || state.room, ...ROOM_ORDER.filter(id => id !== (preferredRoom || state.room))];
-    for (const roomId of order) {
-      const probe = roomId === 'gallery' ? candidateLayouts(sizes).sort((a, b) => Math.abs(Math.log(a.w / a.h / 2)) - Math.abs(Math.log(b.w / b.h / 2)))[0] : null;
-      const geometry = roomGeometry(roomId, probe);
-      const layout = roomId === 'gallery' ? fitGalleryLayout(sizes, geometry) : bestLayoutFor(sizes, geometry);
-      if (layout) {
-        if (roomId !== state.room && !state.autoRoom) {
-          state.notice = `Für diesen Raum ist deine Auswahl zu groß. Wir zeigen sie ${ROOM_IN[roomId]}.`;
-          state.autoRoom = true;
-        }
-        state.room = roomId;
-        state.gallery = roomId === 'gallery' ? geometry : null;
-        hangGroup(layout, geometry).forEach(position => {
-          const item = state.items.find(candidate => candidate.uid === position.uid);
-          item.x = position.x;
-          item.y = position.y;
-        });
-        state.autoArrange = true;
-        return;
-      }
+    const sizes = itemSizes();
+    const order = optimize ? null : currentOrder();
+    const solve = roomIds => HANG.solve(sizes, roomIds, { order, photoOnly: true }) || (order ? HANG.solve(sizes, roomIds, { photoOnly: true }) : null);
+    const stay = !state.autoRoom && state.room !== 'gallery';
+    let result = stay ? solve([state.room]) : null;
+    if (!result) {
+      result = solve(PHOTO_IDS);
+      if (result && stay) state.notice = `Deine Auswahl ist für diesen Raum zu groß. Wir zeigen sie ${ROOM_IN[result.room.id]}.`;
     }
+    if (!result) {
+      result = HANG.solve(sizes, [], { order }) || HANG.solve(sizes, []);
+      if (stay) state.notice = `Deine Auswahl ist für alle Räume zu groß. Wir zeigen sie ${ROOM_IN.gallery}.`;
+    }
+    state.autoRoom = false;
+    applyResult(result);
   }
 
-  function fitGalleryLayout(sizes, geometry) {
-    const safeH = geometry.safe.bottom - geometry.safe.top;
-    const layouts = candidateLayouts(sizes).filter(layout => layout.h <= safeH);
-    if (!layouts.length) return candidateLayouts(sizes)[0];
-    const score = layout => Math.abs(Math.log(layout.w / layout.h / 2)) + 0.18 * (layout.rows - 1) + layout.ragged;
-    const best = layouts.sort((a, b) => score(a) - score(b))[0];
-    const fresh = roomGeometry('gallery', best);
-    Object.assign(geometry, fresh);
-    return best;
+  function swapOrder(uidA, uidB) {
+    const order = currentOrder();
+    const i = order.indexOf(uidA);
+    const j = order.indexOf(uidB);
+    if (i < 0 || j < 0) return false;
+    [order[i], order[j]] = [order[j], order[i]];
+    const roomIds = state.room === 'gallery' ? [] : [state.room];
+    const result = HANG.solve(itemSizes(), roomIds, { order, photoOnly: state.room !== 'gallery' });
+    if (!result) return false;
+    state.userOrder = true;
+    applyResult(result);
+    return true;
   }
 
   function currentGeometry() {
-    if (state.room === 'gallery') {
-      return state.gallery || roomGeometry('gallery', bboxOf(state.items));
-    }
-    return roomGeometry(state.room);
+    if (state.result) return state.result.room;
+    return state.room === 'gallery' ? HANG.galleryRoom(0) : HANG.roomInCm(state.room);
   }
 
   function rectOf(item) {
@@ -857,66 +1072,6 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     return { left, right, top, bottom, w: right - left, h: bottom - top, cx: (left + right) / 2, cy: (top + bottom) / 2 };
   }
 
-  function overlaps(a, b, gap) {
-    return Math.abs(a.x - b.x) < (a.w + b.w) / 2 + gap - 0.01 && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + gap - 0.01;
-  }
-
-  function insideSafe(rect, geometry) {
-    return rect.x - rect.w / 2 >= geometry.safe.left - 0.01 && rect.x + rect.w / 2 <= geometry.safe.right + 0.01 &&
-      rect.y - rect.h / 2 >= geometry.safe.top - 0.01 && rect.y + rect.h / 2 <= geometry.safe.bottom + 0.01;
-  }
-
-  function isFree(rect, uid, geometry) {
-    return insideSafe(rect, geometry) && state.items.every(other => other.uid === uid || !overlaps(rect, rectOf(other), 4));
-  }
-
-  function clampToSafe(rect, geometry) {
-    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-    return {
-      ...rect,
-      x: clamp(rect.x, geometry.safe.left + rect.w / 2, geometry.safe.right - rect.w / 2),
-      y: clamp(rect.y, geometry.safe.top + rect.h / 2, geometry.safe.bottom - rect.h / 2)
-    };
-  }
-
-  function findSpotFor(item, geometry) {
-    const outer = outerOf(item);
-    const others = state.items.filter(other => other.uid !== item.uid).map(rectOf);
-    const start = { x: geometry.hang.x, y: Math.min(geometry.hang.centre, geometry.hang.bottom - outer.h / 2) };
-    const candidates = [start];
-    others.forEach(other => {
-      const dx = (outer.w + other.w) / 2 + 8;
-      const dy = (outer.h + other.h) / 2 + 8;
-      candidates.push({ x: other.x - dx, y: other.y }, { x: other.x + dx, y: other.y }, { x: other.x, y: other.y - dy }, { x: other.x, y: other.y + dy });
-    });
-    const scored = candidates
-      .map(candidate => clampToSafe({ ...candidate, w: outer.w, h: outer.h }, geometry))
-      .sort((a, b) => Math.hypot(a.x - start.x, a.y - start.y) - Math.hypot(b.x - start.x, b.y - start.y));
-    return scored.find(rect => isFree(rect, item.uid, geometry)) || null;
-  }
-
-  function placeAfterChange(item) {
-    if (state.autoArrange) {
-      arrangeAll();
-      return;
-    }
-    const geometry = currentGeometry();
-    const rect = clampToSafe(rectOf(item), geometry);
-    if (isFree(rect, item.uid, geometry)) {
-      item.x = rect.x;
-      item.y = rect.y;
-      return;
-    }
-    const spot = findSpotFor(item, geometry);
-    if (spot) {
-      item.x = spot.x;
-      item.y = spot.y;
-    } else {
-      state.autoRoom = true;
-      arrangeAll();
-    }
-  }
-
   function addWork(workId, sizeIdx) {
     if (state.items.length >= SCENARIOS[state.scenario].max) {
       announce('Die Wand ist voll. Nimm zuerst eine Edition ab.');
@@ -926,7 +1081,7 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     const item = { uid: ++uidCounter, workId, sizeIdx: sizeIdx ?? defaultSizeIdx(work), cfgIdx: 0, colour: 0, x: 0, y: 0 };
     state.items.push(item);
     state.inCart = false;
-    placeAfterChange(item);
+    arrange();
     state.selected = item.uid;
     render({ fresh: item.uid });
     announce(`${work.title} hängt an der Wand.`);
@@ -938,7 +1093,7 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     state.items = state.items.filter(candidate => candidate.uid !== uid);
     if (state.selected === uid) state.selected = null;
     state.inCart = false;
-    if (state.autoArrange) arrangeAll();
+    arrange();
     render();
     announce(`${WORK[item.workId].title} abgenommen.`);
   }
@@ -954,7 +1109,9 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     state.items = [];
     state.selected = null;
     state.autoRoom = true;
-    state.autoArrange = true;
+    state.userOrder = false;
+    state.order = [];
+    state.result = null;
     state.zoom = 'auto';
     state.query = '';
     state.inCart = false;
@@ -965,7 +1122,7 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
       const sizeIdx = sku ? Math.max(0, work.sizes.findIndex(size => size.sku === sku)) : defaultSizeIdx(work);
       state.items.push({ uid: ++uidCounter, workId, sizeIdx, cfgIdx: 0, colour: 0, x: 0, y: 0 });
     });
-    arrangeAll();
+    arrange();
     state.selected = name === 'product' ? state.items[0]?.uid ?? null : null;
     $('#search').value = '';
     document.querySelectorAll('[data-scenario]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.scenario === name)));
@@ -989,27 +1146,27 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     let cx;
     let cy;
     if (!art) {
-      s = photo ? cover : Math.min(W / 420, Hv / (GALLERY.wallCm + 30));
-      cx = photo ? geometry.hang.x : geometry.widthCm / 2;
-      cy = photo ? geometry.heightCm / 2 : GALLERY.wallCm / 2 + 20;
+      s = photo ? cover : Math.min(W / 420, Hv / (geometry.wall.floor + 30));
+      cx = geometry.furniture ? (geometry.furniture.x1 + geometry.furniture.x2) / 2 : geometry.widthCm / 2;
+      cy = photo ? geometry.heightCm / 2 : geometry.wall.floor / 2 + 20;
     } else if (state.zoom === 'room') {
       const roomW = photo ? geometry.widthCm : Math.max(geometry.widthCm, art.w + 360);
-      const roomH = photo ? geometry.heightCm : GALLERY.wallCm + 40;
+      const roomH = photo ? geometry.heightCm : geometry.wall.floor + 40;
       s = Math.min(W / roomW, Hv / roomH);
       cx = photo ? geometry.widthCm / 2 : art.cx + 40;
       cy = photo ? geometry.heightCm / 2 : roomH / 2;
     } else {
-      const focus = photo ? art : { ...art, right: art.right + 110, w: art.w + 110, cx: art.cx + 55, bottom: GALLERY.wallCm + 12, h: GALLERY.wallCm + 12 - art.top, cy: (art.top + GALLERY.wallCm + 12) / 2 };
+      const focus = photo ? art : { ...art, right: art.right + 110, w: art.w + 110, cx: art.cx + 55, bottom: geometry.wall.floor + 12, h: geometry.wall.floor + 12 - art.top, cy: (art.top + geometry.wall.floor + 12) / 2 };
       const marginX = photo ? Math.max(focus.w * 0.4, 60) : Math.max(30, Math.min(80, focus.w * 0.12));
       const marginY = photo ? Math.max(focus.h * 0.4, 40) : Math.max(25, Math.min(60, focus.h * 0.15));
-      const viewW = Math.max(focus.w + 2 * marginX, photo ? geometry.minViewW : 300);
+      const viewW = Math.max(focus.w + 2 * marginX, photo ? (photo ? 0.72 * geometry.widthCm : 300) : 300);
       const viewH = focus.h + 2 * marginY;
       const artFit = Math.min(W / (art.w + 24), Hv / (art.h + 16));
       s = Math.min(W / viewW, Hv / viewH);
       if (photo) s = Math.min(Math.max(s, cover), artFit);
       cx = focus.cx;
       const visibleH = Hv / s;
-      const floorHint = photo ? geometry.hang.bottom + 60 : GALLERY.wallCm + 30;
+      const floorHint = photo ? geometry.furniture.top + 50 : geometry.wall.floor + 30;
       const lower = art.bottom + 8 - visibleH / 2;
       const upper = art.top - 8 + visibleH / 2;
       cy = lower > upper ? art.cy : Math.max(lower, Math.min(upper, floorHint - visibleH / 2));
@@ -1060,9 +1217,10 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
       gallery.hidden = true;
       const blur = $('#roomBlur');
       blur.hidden = false;
-      if (roomImg.getAttribute('src') !== geometry.photo.img) {
-        roomImg.setAttribute('src', geometry.photo.img);
-        blur.setAttribute('src', geometry.photo.img);
+      const roomSrc = PHOTO_ROOMS[geometry.id].img;
+      if (roomImg.getAttribute('src') !== roomSrc) {
+        roomImg.setAttribute('src', roomSrc);
+        blur.setAttribute('src', roomSrc);
       }
       setBox(roomImg, tx, ty, geometry.widthCm * s, geometry.heightCm * s);
     } else {
@@ -1118,7 +1276,7 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
 
     renderSelectionTag();
     $('#emptyHint').hidden = state.items.length > 0;
-    $('#tidyWrap').hidden = state.autoArrange || state.items.length < 2;
+    $('#tidyWrap').hidden = !state.userOrder || state.items.length < 2;
     const notice = $('#notice');
     notice.textContent = state.notice;
     notice.hidden = !state.notice;
@@ -1128,24 +1286,26 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     const wall = $('#galleryWall');
     const { W, H } = state.camera;
     setBox(wall, 0, 0, W, H);
-    wall.style.setProperty('--wall-h', `${ty + GALLERY.wallCm * s}px`);
+    wall.style.setProperty('--wall-h', `${ty + geometry.wall.floor * s}px`);
     wall.style.setProperty('--skirt', `${8 * s}px`);
     const person = $('#person');
     const personH = GALLERY.personCm * s;
     const bbox = bboxOf(state.items);
     const personX = bbox ? Math.min(geometry.widthCm - 70, bbox.right + 70) : geometry.widthCm - 120;
-    setBox(person, tx + personX * s - personH * 0.18, ty + GALLERY.wallCm * s - personH + 6 * s, personH * 0.36, personH);
+    setBox(person, tx + personX * s - personH * 0.18, ty + geometry.wall.floor * s - personH + 6 * s, personH * 0.36, personH);
     const bench = $('#bench');
-    const showBench = bbox && GALLERY.wallCm - bbox.bottom >= 70;
+    const showBench = false;
     bench.hidden = !showBench;
     if (showBench) {
       const benchW = Math.min(180, Math.max(120, bbox.w * 0.6));
-      setBox(bench, tx + (bbox.cx - benchW / 2) * s, ty + (GALLERY.wallCm - 44 + 14) * s, benchW * s, 44 * s);
+      setBox(bench, tx + (bbox.cx - benchW / 2) * s, ty + (geometry.wall.floor - 30) * s, benchW * s, 44 * s);
     }
   }
 
   function renderSelectionTag() {
     const tag = $('#dimTag');
+    tag.hidden = true;
+    if (tag) return;
     const item = state.items.find(candidate => candidate.uid === state.selected);
     if (!item) {
       tag.hidden = true;
@@ -1162,9 +1322,13 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     tag.style.top = `${below + 28 > H - 56 ? above : below}px`;
   }
 
+  const fitCache = new Map();
   function fitsRoom(id) {
     if (!state.items.length) return true;
-    return Boolean(bestLayoutFor(itemSizes(), roomGeometry(id)));
+    const sizes = itemSizes();
+    const key = id + '|' + sizes.map(size => `${size.w}x${size.h}`).sort().join(',');
+    if (!fitCache.has(key)) fitCache.set(key, HANG.fits(sizes, id));
+    return fitCache.get(key);
   }
 
   function renderRooms() {
@@ -1189,7 +1353,7 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     state.autoRoom = false;
     state.notice = '';
     state.room = id;
-    arrangeAll(id);
+    arrange();
     render();
     announce(`Deine Wand ${ROOM_IN[state.room]}.`);
   }
@@ -1426,7 +1590,7 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     item.sizeIdx = index;
     item.cfgIdx = Math.min(item.cfgIdx, sizeOf(item).configs.length - 1);
     state.inCart = false;
-    placeAfterChange(item);
+    arrange();
     render();
     announce(`${WORK[item.workId].title} jetzt ${sizeOf(item).w} × ${sizeOf(item).h} cm.`);
   }
@@ -1434,7 +1598,7 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
   function changeConfig(item, index) {
     item.cfgIdx = index;
     state.inCart = false;
-    placeAfterChange(item);
+    arrange();
     render();
   }
 
@@ -1449,7 +1613,7 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
     if (state.selected !== uid) select(uid);
     const node = stageNodes.get(uid);
     node.focus({ preventScroll: true });
-    drag = { uid, startX: event.clientX, startY: event.clientY, originX: item.x, originY: item.y, moved: false, node };
+    drag = { uid, startX: event.clientX, startY: event.clientY, moved: false, node, target: null };
     node.setPointerCapture(event.pointerId);
     node.addEventListener('pointermove', onPiecePointerMove);
     node.addEventListener('pointerup', onPiecePointerUp, { once: true });
@@ -1458,61 +1622,52 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
 
   function onPiecePointerMove(event) {
     if (!drag) return;
-    const { s } = state.camera;
-    const dx = (event.clientX - drag.startX) / s;
-    const dy = (event.clientY - drag.startY) / s;
-    if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 4) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
     if (!drag.moved) {
       drag.moved = true;
       drag.node.classList.add('dragging');
       $('#stage').classList.add('is-dragging');
+      $('#dimTag').hidden = true;
     }
-    moveItemTo(drag.uid, drag.originX + dx, drag.originY + dy);
-  }
-
-  function moveItemTo(uid, x, y) {
-    const item = state.items.find(candidate => candidate.uid === uid);
-    const geometry = currentGeometry();
-    const outer = outerOf(item);
-    const attempts = [
-      { x, y },
-      { x, y: item.y },
-      { x: item.x, y }
-    ].map(position => clampToSafe({ ...position, w: outer.w, h: outer.h }, geometry));
-    const valid = attempts.find(rect => isFree(rect, uid, geometry));
-    if (!valid) return false;
-    item.x = valid.x;
-    item.y = valid.y;
-    const { s, tx, ty } = state.camera;
-    setBox(stageNodes.get(uid), tx + (item.x - outer.w / 2) * s, ty + (item.y - outer.h / 2) * s, outer.w * s, outer.h * s);
-    renderSelectionTag();
-    return true;
+    drag.node.style.transform = `translate(${dx}px, ${dy}px)`;
+    const target = document.elementsFromPoint(event.clientX, event.clientY).find(node => node.classList && node.classList.contains('piece') && node !== drag.node);
+    stageNodes.forEach(node => node.classList.toggle('swap-target', node === target));
+    drag.target = target ? Number(target.dataset.uid) : null;
   }
 
   function onPiecePointerUp() {
     if (!drag) return;
-    drag.node.removeEventListener('pointermove', onPiecePointerMove);
-    drag.node.classList.remove('dragging');
-    $('#stage').classList.remove('is-dragging');
-    if (drag.moved) {
-      state.autoArrange = false;
-      state.notice = '';
-      render();
-    }
+    const { node, moved, target, uid } = drag;
     drag = null;
+    node.removeEventListener('pointermove', onPiecePointerMove);
+    node.classList.remove('dragging');
+    node.style.transform = '';
+    stageNodes.forEach(other => other.classList.remove('swap-target'));
+    $('#stage').classList.remove('is-dragging');
+    if (!moved) return;
+    if (target && swapOrder(uid, target)) {
+      state.notice = '';
+      announce('Plätze getauscht.');
+    } else if (target) {
+      announce('So passt die Anordnung nicht an diese Wand.');
+    }
+    render();
   }
 
   function onPieceKey(event) {
     const uid = Number(event.currentTarget.dataset.uid);
     const item = state.items.find(candidate => candidate.uid === uid);
     if (!item) return;
-    const step = event.shiftKey ? 10 : 1;
-    const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-    if (moves[event.key]) {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
-      if (moveItemTo(uid, item.x + moves[event.key][0], item.y + moves[event.key][1])) {
-        state.autoArrange = false;
-        $('#tidyWrap').hidden = state.items.length < 2;
+      const order = currentOrder();
+      const neighbour = order[order.indexOf(uid) + (event.key === 'ArrowLeft' ? -1 : 1)];
+      if (neighbour && swapOrder(uid, neighbour)) {
+        render();
+        stageNodes.get(uid)?.focus({ preventScroll: true });
+        announce('Platz getauscht.');
       }
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
@@ -1534,9 +1689,10 @@ const CATALOG = [{"id": "GUA53", "artist": "Guachinarte", "title": "Hollywood Hi
   function bind() {
     document.querySelectorAll('[data-scenario]').forEach(button => button.addEventListener('click', () => loadScenario(button.dataset.scenario)));
     $('#tidy').addEventListener('click', () => {
-      arrangeAll(state.room);
+      state.userOrder = false;
+      arrange({ optimize: true });
       render();
-      announce('Neu geordnet.');
+      announce('Automatisch angeordnet.');
     });
     $('#stage').addEventListener('pointerdown', event => {
       if (event.target.closest('.piece, .stage-ui')) return;
