@@ -1,9 +1,12 @@
-/* Idea 1 · Phone buy box: move, don't add (lens: Baymard product page; Fogg, Lee & Turban on credibility).
- * Phones only. Nothing new is written: production's own price, shipping line, add to cart and trust row
- * move up under the title, the size chooser follows them, and the offer bar and demand labels leave the page.
- *   arm b (default): moved
- *   arm c: moved + a bone bar docked on the bottom nav once add to cart scrolls away (needs LM-12055)
- * Leading measure: phone add to cart per artwork viewer. Event: mm_buybox_view.
+/* Idea 1 · Phone buy box: a sticky add to cart from the first screen (lens: Baymard product page).
+ * Phones only. The artwork page stays exactly as production builds it. A bone bar docked on the bottom nav shows
+ * the price and the size it belongs to, with add to cart, from the moment the page opens; it steps aside while
+ * production's own buy box is on screen and comes back once it scrolls away.
+ * Difference to LM-12055 (Backlog): that spec only shows its bar after scrolling past the button, which about half
+ * of phone visitors never reach; on a 390 px phone the button starts about 170 px below the first screen.
+ * Tapping add to cart clicks production's own button, so the configuration on screen goes to the cart;
+ * tapping the price and size scrolls to the size chooser.
+ * Leading measure: phone add to cart per artwork viewer. Events: mm_buybox_*.
  */
 (function () {
   const B = window.MM;
@@ -12,69 +15,44 @@
 
   function build() {
     if (!B.on('buybox') || !B.mobile() || !R.isPdp()) return;
-    const info = document.querySelector('.pdp-basic-info');
-    const actions = info && info.querySelector('.pdp-actions');
-    if (!info || !actions) return;
-    document.documentElement.classList.add('rl-bb');
-
-    // the size and finish the price belongs to, now that the chooser sits below
-    const picked = B.el(`<div class="rl-bb-picked"><span class="rl-bb-picked-text"></span><button type="button" class="rl-bb-change">Andere Größe</button></div>`);
-    const priceBox = info.querySelector('.pdp-price-container');
-    priceBox.after(picked);
-    const text = picked.querySelector('.rl-bb-picked-text');
-    const refresh = () => {
-      const ap = window.activeProduct;
-      if (!ap) return;
-      text.textContent = [`${B.cm(+ap.widthMm)} × ${B.cm(+ap.heightMm)} cm`, ap.header].filter(Boolean).join(' · ');
-    };
-    refresh();
-    setInterval(refresh, 700);
-    picked.querySelector('.rl-bb-change').addEventListener('click', () => {
-      const sizes = info.querySelector('.pdp-products');
-      const header = document.querySelector('site-header')?.getBoundingClientRect().height || 60;
-      window.scrollTo({ top: scrollY + sizes.getBoundingClientRect().top - header - 12, behavior: 'smooth' });
-      B.track('buybox_change_size');
-    });
-
-    // production's shipping line and trust row, moved (the originals stay in the DOM, hidden)
-    const ship = document.querySelector('.pdp-more-info');
-    if (ship) {
-      const line = B.el('<div class="rl-bb-ship"></div>');
-      ship.querySelectorAll('.shipment-estimation, .shipment').forEach(n => line.appendChild(n.cloneNode(true)));
-      picked.after(line);
-    }
-    const trust = document.querySelector('.trust-elements-holder');
-    if (trust) {
-      const copy = trust.cloneNode(true);
-      copy.classList.add('rl-bb-trust');
-      actions.after(copy);
-    }
-    B.track('buybox_view', { mm_arm: B.arm() || 'b' });
-
-    if (B.arm() === 'c') stickyBar(actions);
-  }
-
-  function stickyBar(actions) {
+    const actions = document.querySelector('.pdp-basic-info .pdp-actions');
+    const sizes = document.querySelector('.pdp-basic-info .pdp-products');
+    if (!actions) return;
     const nav = document.querySelector('bottom-nav');
-    const bar = B.el(`<div class="rl-bb-sticky" aria-hidden="true"><span class="rl-bb-sticky-text"></span><button type="button" class="rl-bb-sticky-atc" tabindex="-1">In den Warenkorb ${R.icon.arrow}</button></div>`);
+    const bar = B.el(`
+      <div class="rl-bb-sticky" aria-hidden="true">
+        <button type="button" class="rl-bb-sticky-info" tabindex="-1"><span class="rl-bb-sticky-price"></span><span class="rl-bb-sticky-size"></span></button>
+        <button type="button" class="rl-bb-sticky-atc" tabindex="-1">In den Warenkorb ${R.icon.arrow}</button>
+      </div>`);
     document.body.appendChild(bar);
-    const label = bar.querySelector('.rl-bb-sticky-text');
-    const place = () => { bar.style.bottom = (nav ? nav.getBoundingClientRect().height : 0) + 'px'; };
+    const price = bar.querySelector('.rl-bb-sticky-price');
+    const size = bar.querySelector('.rl-bb-sticky-size');
     const fill = () => {
       const ap = window.activeProduct;
-      if (ap) label.textContent = `${document.querySelector('.pdp-price-container .price')?.textContent.trim() || ''} · ${B.cm(+ap.widthMm)} × ${B.cm(+ap.heightMm)} cm`;
+      price.textContent = document.querySelector('.pdp-price-container .price')?.textContent.trim() || '';
+      if (ap) size.textContent = `${B.cm(+ap.widthMm)} × ${B.cm(+ap.heightMm)} cm`;
+      bar.style.bottom = (nav ? nav.getBoundingClientRect().height : 0) + 'px';
     };
-    new IntersectionObserver(([e]) => {
-      const show = !e.isIntersecting && e.boundingClientRect.top < 0;
-      place(); fill();
-      bar.classList.toggle('is-on', show);
-      bar.setAttribute('aria-hidden', String(!show));
-      bar.querySelector('button').tabIndex = show ? 0 : -1;
-    }).observe(actions);
-    bar.querySelector('button').addEventListener('click', () => {
+    const show = on => {
+      fill();
+      bar.classList.toggle('is-on', on);
+      bar.setAttribute('aria-hidden', String(!on));
+      bar.querySelectorAll('button').forEach(b => { b.tabIndex = on ? 0 : -1; });
+    };
+    // visible whenever production's own button is not on screen, above or below
+    new IntersectionObserver(([e]) => show(!e.isIntersecting), { rootMargin: '0px 0px -56px 0px' }).observe(actions);
+    setInterval(fill, 800);
+
+    bar.querySelector('.rl-bb-sticky-atc').addEventListener('click', () => {
       actions.querySelector('button')?.click();
-      B.track('buybox_sticky_atc');
+      B.track('buybox_sticky_atc', { mm_scrolled: scrollY > 0 });
     });
+    bar.querySelector('.rl-bb-sticky-info').addEventListener('click', () => {
+      const header = document.querySelector('site-header')?.getBoundingClientRect().height || 60;
+      window.scrollTo({ top: scrollY + (sizes || actions).getBoundingClientRect().top - header - 12, behavior: 'smooth' });
+      B.track('buybox_sticky_size');
+    });
+    B.track('buybox_view');
   }
 
   B.ready(() => setTimeout(build, 250));
