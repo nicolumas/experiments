@@ -1424,81 +1424,6 @@
     const R = (M.rect = momentRect(M.item));
     Object.assign(M.work.style, { left: `${R.x}px`, top: `${R.y}px`, width: `${R.w}px`, height: `${R.h}px` });
     M.text.style.top = `${R.y + R.h + (portrait ? 26 : 34)}px`;
-    M.hush.style.setProperty('--sx', `${R.x + R.w / 2}px`);
-    M.hush.style.setProperty('--sy', `${R.y + R.h / 2}px`);
-    M.halo.width = Math.round(vw * dpr);
-    M.halo.height = Math.round(vh * dpr);
-  }
-  /* a point on the frame's edge (s from 0 to 1 around it) and the way out of it */
-  function edgePoint(R, s) {
-    const per = 2 * (R.w + R.h);
-    let d = (((s % 1) + 1) % 1) * per;
-    if (d < R.w) return [R.x + d, R.y, 0, -1];
-    d -= R.w;
-    if (d < R.h) return [R.x + R.w, R.y + d, 1, 0];
-    d -= R.h;
-    if (d < R.w) return [R.x + R.w - d, R.y + R.h, 0, 1];
-    d -= R.w;
-    return [R.x, R.y + R.h - d, -1, 0];
-  }
-  /* every colour gathered today leaves its own work and comes to rest behind the chosen one, never on it */
-  function momentFlecks(item) {
-    const out = [];
-    for (const it of S.items) {
-      const wld = WORLDS.find((w) => w.work === it.work);
-      const pal = (wld && wld.pal) || [[230, 190, 120]];
-      const own = it === item;
-      const n = own ? 30 : 13;
-      for (let i = 0; i < n; i++) {
-        out.push({
-          c: pal[i % pal.length], sx: it.x + rnd(-0.4, 0.4) * it.w, sy: it.y + rnd(-0.4, 0.4) * it.h,
-          s: rnd(0, 1), d: rnd(4, own ? 30 : 54), r: rnd(28, own ? 58 : 80),
-          delay: rnd(200, 1300) + (own ? 500 : 0), dur: rnd(1500, 2300), arc: rnd(-0.45, 0.45), ph: rnd(0, TAU),
-        });
-      }
-    }
-    return out;
-  }
-  function drawHalo() {
-    if (!M.el || M.el.hidden) return;
-    const c = M.ctx;
-    const R = M.rect;
-    const now = (performance.now() - M.t0) * SPEED;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.clearRect(0, 0, vw, vh);
-    c.globalCompositeOperation = 'lighter';
-    for (const f of M.flecks) {
-      const tt = RM ? 1 : clamp((now - f.delay) / f.dur, 0, 1);
-      if (tt <= 0) continue;
-      const [px, py, nx, ny] = edgePoint(R, f.s);
-      const sway = Math.sin(now / 1400 + f.ph) * 3;
-      const tx = px + nx * f.d + ny * sway;
-      const ty = py + ny * f.d + nx * sway;
-      const e = tt < 0.5 ? 4 * tt * tt * tt : 1 - Math.pow(-2 * tt + 2, 3) / 2;
-      const mx = (f.sx + tx) / 2 - (ty - f.sy) * f.arc;
-      const my = (f.sy + ty) / 2 + (tx - f.sx) * f.arc;
-      const x = (1 - e) * (1 - e) * f.sx + 2 * (1 - e) * e * mx + e * e * tx;
-      const y = (1 - e) * (1 - e) * f.sy + 2 * (1 - e) * e * my + e * e * ty;
-      const bloom = smooth((tt - 0.78) / 0.22);
-      const [r, g, b] = f.c;
-      if (bloom < 1) {
-        c.fillStyle = `rgba(${r},${g},${b},${0.95 * (1 - bloom)})`;
-        c.beginPath();
-        c.arc(x, y, 3.2, 0, TAU);
-        c.fill();
-      }
-      if (bloom > 0) {
-        const breathe = 0.8 + 0.2 * Math.sin(now / 900 + f.ph);
-        const rad = f.r * (0.55 + 0.45 * bloom);
-        const gr = c.createRadialGradient(x, y, 0, x, y, rad);
-        gr.addColorStop(0, `rgba(${r},${g},${b},${0.32 * bloom * breathe})`);
-        gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
-        c.fillStyle = gr;
-        c.fillRect(x - rad, y - rad, rad * 2, rad * 2);
-      }
-    }
-    c.globalCompositeOperation = 'source-over';
-    M.raf = requestAnimationFrame(drawHalo);
   }
   /* three quiet beats: where you found it, what it says, who it is for */
   function beatSpec(i) {
@@ -1538,13 +1463,12 @@
     const src = item.el.querySelector('img');
     const from = src.getBoundingClientRect();
     const hush = h('div', { class: 'hush', style: 'opacity:0' });
-    const halo = h('canvas', { class: 'halo', 'aria-hidden': 'true' });
     const work = h('div', { class: 'mwork' }, h('img', { src: src.src, alt: `${item.work.title}, ${item.work.artist}`, draggable: 'false' }));
     const beatEl = h('div', { class: 'mbeat', 'aria-live': 'polite' });
     const dots = h('div', { class: 'mdots', role: 'img' }, h('i', {}), h('i', {}), h('i', {}));
     const text = h('div', { class: 'mtext' }, beatEl, dots);
-    el.replaceChildren(hush, halo, work, text);
-    Object.assign(M, { el, item, hush, halo, work, text, beatEl, dots, beat: -1, ctx: halo.getContext('2d'), flecks: momentFlecks(item), t0: performance.now() });
+    el.replaceChildren(hush, work, text);
+    Object.assign(M, { el, item, hush, work, text, beatEl, dots, beat: -1 });
     el.hidden = false;
     placeMoment();
     /* the chosen work leaves the wall; the others step back and their lights go out, then the room goes quiet */
@@ -1553,12 +1477,11 @@
       anim(it.pool, [{ opacity: getComputedStyle(it.pool).opacity }, { opacity: 0 }], { duration: 500 });
       if (it !== item) anim(it.el, [{ opacity: 1 }, { opacity: 0 }], { duration: 420 });
     }
-    anim(hush, [{ opacity: 0 }, { opacity: 0.94 }], { duration: 1300, delay: 440, easing: 'ease' });
+    anim(hush, [{ opacity: 0 }, { opacity: 1 }], { duration: 1300, delay: 440, easing: 'ease' });
     const R = M.rect;
     const lifted = `translate(${from.left - R.x}px, ${from.top - R.y}px) scale(${from.width / R.w})`;
     work.style.transform = lifted;
     anim(work, [{ transform: lifted }, { transform: 'translate(0px, 0px) scale(1)' }], { duration: 1600, delay: 200, easing: 'cubic-bezier(.65,0,.35,1)' });
-    M.raf = requestAnimationFrame(drawHalo);
     /* the beats follow the music to its last chord; without sound they keep their own time */
     const last = chord > 3000 ? chord : 7600;
     const first = 2000;
