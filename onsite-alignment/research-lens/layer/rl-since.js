@@ -1,0 +1,82 @@
+/* Idea 5 · Seit deinem letzten Besuch (lens: Hassenzahl, the stimulation side of UX).
+ * A returning visitor sees what is new from the artists they looked at last time.
+ *   homepage: one slim row above the stage (the adaptive layer's slot), only when something is new
+ *   artist page: the new works first, in a short row above the grid, labelled "Neu für dich"
+ * Demo data: the visitor's earlier visit is MM.SEED (Isabelle Menin among the works); "new" are Menin's four
+ * editions published in 2026, read from the artist page captured on 1 Dec 2026. Production would compare the
+ * release date with the last visit (lm_profile), and show nothing when nothing is new.
+ *   ?rl-returning=1   seeds the earlier visit (overview previews); the overview's "today" frames use ?mm=none
+ * Leading measure: returning visitors who open a product page. Events: mm_since_*.
+ */
+(function () {
+  const B = window.MM;
+  const R = window.RL;
+  if (!B || !R) return;
+
+  const ARTIST = { name: 'Isabelle Menin', url: '/artist/isabelle_menin/' };
+  const NEW = [
+    { id: '6783451', title: 'I must be dreaming', url: '/pictures/isabelle_menin/i_must_be_dreaming/', price: 419000, img: 'ime208' },
+    { id: '6760844', title: 'Underwater Love 03', url: '/pictures/isabelle_menin/underwater_love_03/', price: 95000, img: 'ime191' },
+    { id: '6783435', title: 'Moments enchantés', url: '/pictures/isabelle_menin/moments_enchantes/', price: 529000, img: 'ime192' },
+    { id: '6760836', title: 'Underwater Love 01', url: '/pictures/isabelle_menin/underwater_love_01/', price: 95000, img: 'ime183' },
+  ];
+  const src = (code, size) => (window.aaStatic ? 'https://img.lumas.com/' : '/img_lumas_com/') + `showimg_${code}_${size}.jpg`;
+  const from = cents => 'ab ' + B.euro(cents);
+
+  if (R.qs.has('rl-returning') && !B.earlierWorks().length) B.seedHistory();
+  const returning = () => B.earlierWorks().some(w => w.artist === ARTIST.name);
+
+  function home() {
+    if (B.path() !== '/' || !B.on('since') || !returning() || B.session.get('rl-since-hidden')) return;
+    const host = document.querySelector('main .container-fluid') || document.querySelector('main');
+    if (!host) return;
+    const href = ARTIST.url + '?rl-new=1';
+    const row = B.el(`
+      <section class="rl-since" aria-label="Seit deinem letzten Besuch">
+        <div class="container rl-since-inner">
+          <a class="rl-since-link" href="${href}">
+            <span class="rl-since-thumbs">${NEW.slice(0, 3).map(w => `<img src="${src(w.img, 'search')}" alt="">`).join('')}</span>
+            <span class="rl-since-text">
+              <span class="rl-since-label">Seit deinem letzten Besuch</span>
+              <span class="rl-since-title">${NEW.length} neue Werke von ${ARTIST.name}</span>
+            </span>
+            <span class="rl-since-go">Ansehen ${R.icon.arrow}</span>
+          </a>
+          <button type="button" class="rl-since-x" aria-label="Ausblenden">${R.icon.close}</button>
+        </div>
+      </section>`);
+    host.insertBefore(row, host.firstElementChild);
+    row.querySelector('.rl-since-x').addEventListener('click', () => { B.session.set('rl-since-hidden', '1'); row.remove(); });
+    row.querySelector('.rl-since-link').addEventListener('click', () => B.track('since_select', { mm_placement: 'home' }));
+    B.track('since_view', { mm_placement: 'home', mm_count: NEW.length });
+  }
+
+  function artist() {
+    if (B.path() !== ARTIST.url || !B.on('since') || !(returning() || R.qs.has('rl-new'))) return;
+    const grid = document.querySelector('product-card')?.closest('section, .row, .container, div[class*="grid"]');
+    const anchor = grid || document.querySelector('main');
+    if (!anchor) return;
+    const strip = B.el(`
+      <section class="rl-since-strip" aria-label="Neu für dich">
+        <p class="rl-since-label">Neu seit deinem letzten Besuch</p>
+        <div class="rl-since-grid">${NEW.map(w => `
+          <article class="rl-wl-card">
+            <a class="rl-wl-art" href="${w.url}"><img src="${src(w.img, 'desktop')}" alt="${B.esc(w.title)} von ${ARTIST.name}" loading="lazy"></a>
+            <div class="rl-wl-info">
+              <span class="rl-since-tag">Neu für dich</span>
+              <a class="rl-wl-title" href="${w.url}">${B.esc(w.title)}</a>
+              <span class="rl-wl-meta">${from(w.price)}</span>
+            </div>
+          </article>`).join('')}</div>
+      </section>`);
+    anchor.parentElement.insertBefore(strip, anchor);
+    // the same works further down the grid get the label too
+    document.querySelectorAll('product-card').forEach(card => {
+      const url = card.getAttribute('data-product-url');
+      if (NEW.some(w => w.url === url)) card.querySelector('.status span, .status')?.replaceChildren(document.createTextNode('Neu für dich'));
+    });
+    B.track('since_view', { mm_placement: 'artist', mm_count: NEW.length });
+  }
+
+  B.ready(() => setTimeout(() => { home(); artist(); }, 300));
+})();

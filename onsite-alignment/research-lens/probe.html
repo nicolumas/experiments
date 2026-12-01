@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="de" data-variant="buyer" data-idea="6" data-lens="Gaver et al., cultural probes" data-kind="research-probe" data-note="Wall probes: digital probe kit for about 20 recent buyers and about 20 wishlist savers without a purchase. Variant via ?v=saver. Nothing leaves the browser.">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<script src="../assets/gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deine Wand</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/lumas-fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&display=swap">
+<!--
+  Research lens: cultural probes (Gaver, Dunne, Pacenti 1999).
+  Asks about what analytics cannot see: the wall, who else decided, the moment of choosing, what nearly stopped them.
+  Research, not selling: no prices, no products, no discount codes.
+  [ANERKENNUNG] is a placeholder for a thank-you gesture decided later. It is explicitly NOT a discount code.
+  State lives in memory only. Photos are previewed via URL.createObjectURL and never uploaded.
+-->
+<style>
+  :root {
+    color-scheme: light;
+    --white: #FFFFFF;
+    --charcoal: #1D1D1D;
+    --bone: #EBE5D9;
+    --ivory: #F7F1E9;
+    --hair: rgba(29, 29, 29, .12);
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --display: 'UtileDisplay', 'Utile Display', Archivo, sans-serif;
+    --ui: Archivo, 'Helvetica Neue', Arial, sans-serif;
+    --gutter: 16px;
+    --top: 56px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--white); }
+  body {
+    margin: 0;
+    background: var(--white);
+    color: var(--charcoal);
+    font-family: var(--ui);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--bone); color: var(--charcoal); }
+  h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--charcoal); outline-offset: 3px; }
+  [tabindex="-1"]:focus { outline: none; }
+  [hidden] { display: none !important; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* Top bar */
+  .top {
+    position: sticky; top: 0; z-index: 2;
+    height: var(--top);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 var(--gutter);
+    background: var(--white);
+    border-bottom: 1px solid var(--hair);
+  }
+  .mark {
+    font-family: var(--display); font-weight: 400;
+    font-size: 17px; letter-spacing: .22em; text-transform: uppercase;
+  }
+  .label {
+    font-family: var(--ui); font-weight: 500;
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  /* Steps */
+  .step[hidden] { display: none; }
+  .step { display: block; }
+  .card {
+    background: var(--ivory);
+    padding: 32px var(--gutter) 36px;
+  }
+  .card-inner { display: flex; flex-direction: column; gap: 20px; }
+  .card-top { display: flex; flex-direction: column; gap: 20px; }
+  .question {
+    font-family: var(--display); font-weight: 400;
+    font-size: 34px; line-height: 1.08; letter-spacing: -0.01em;
+    text-wrap: balance;
+    max-width: 18ch;
+  }
+  .intro .question { max-width: 16ch; }
+  .hint {
+    font-size: 16px; line-height: 1.55; max-width: 52ch; text-wrap: pretty;
+  }
+  .progress { display: flex; align-items: center; gap: 14px; }
+  .segments { display: flex; gap: 4px; }
+  .segments span { width: 22px; height: 2px; background: var(--hair); }
+  .segments span.on { background: var(--charcoal); }
+
+  .answer {
+    padding: 32px var(--gutter) 40px;
+  }
+  .answer-inner { max-width: 62ch; display: flex; flex-direction: column; gap: 32px; }
+  .block { display: flex; flex-direction: column; gap: 12px; }
+  .block p { text-wrap: pretty; }
+  .answer-inner p { max-width: 56ch; }
+  .block-title { font-family: var(--ui); }
+
+  /* Intro list */
+  .asks { counter-reset: ask; border-top: 1px solid var(--hair); }
+  .asks li {
+    display: grid; grid-template-columns: 36px 1fr; align-items: baseline;
+    padding: 12px 0; border-bottom: 1px solid var(--hair);
+  }
+  .asks li::before {
+    counter-increment: ask; content: counter(ask);
+    font-family: var(--display); font-size: 20px; line-height: 1;
+  }
+  .gift {
+    background: var(--ivory); padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .gift strong { font-weight: 500; }
+
+  /* Consent */
+  .consent {
+    display: grid; grid-template-columns: 22px 1fr; gap: 16px; align-items: start;
+    padding: 12px 0; min-height: 44px; cursor: pointer;
+  }
+  .consent { position: relative; }
+  .consent input { position: absolute; left: 0; top: 14px; width: 22px; height: 22px; margin: 0; opacity: 0; cursor: pointer; }
+  .box {
+    width: 22px; height: 22px; margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--charcoal); border-radius: 2px; background: var(--white); color: var(--white);
+  }
+  .box svg { width: 14px; height: 14px; display: none; }
+  .consent input:checked + .box { background: var(--charcoal); }
+  .consent input:checked + .box svg { display: block; }
+  .consent input:focus-visible + .box { outline: 2px solid var(--charcoal); outline-offset: 3px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 48px; padding: 12px 28px;
+    border: 1px solid var(--charcoal); border-radius: 2px;
+    background: var(--charcoal); color: var(--white);
+    font-family: var(--ui); font-weight: 500; font-size: 15px; letter-spacing: .02em;
+    width: auto; max-width: 100%;
+  }
+  .btn:disabled {
+    background: var(--bone); border-color: var(--bone); color: var(--charcoal); cursor: not-allowed;
+  }
+  .btn-outline { background: var(--white); color: var(--charcoal); }
+  @media (hover: hover) {
+    .btn-outline:hover { background: var(--ivory); }
+  }
+  .link {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px;
+    background: none; border: 0; color: var(--charcoal);
+    font-family: var(--ui); font-size: 15px;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px;
+  }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding-top: 24px; border-top: 1px solid var(--hair);
+  }
+  .nav .spacer { flex: 1; }
+  .help { font-size: 14px; }
+
+  /* Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 10px 16px;
+    border: 1px solid var(--charcoal); border-radius: 2px;
+    background: var(--white); color: var(--charcoal);
+    font-size: 15px; line-height: 1.25; text-align: left;
+  }
+  .chip svg { width: 14px; height: 14px; flex: none; display: none; }
+  .chip[aria-pressed="true"] { background: var(--charcoal); color: var(--white); }
+  .chip[aria-pressed="true"] svg { display: block; }
+  @media (hover: hover) {
+    .chip[aria-pressed="false"]:hover { background: var(--ivory); }
+  }
+  .group-label { display: block; margin-bottom: 10px; }
+
+  /* Fields */
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field label { font-size: 15px; font-weight: 500; }
+  .field small { font-size: 14px; }
+  textarea {
+    width: 100%; min-height: 112px; resize: vertical;
+    padding: 12px 14px;
+    background: var(--ivory); border: 0; border-bottom: 1px solid var(--charcoal); border-radius: 0;
+    font-size: 16px; line-height: 1.5;
+  }
+  textarea:focus-visible { outline: 2px solid var(--charcoal); outline-offset: 2px; }
+
+  /* Photo */
+  .photo { display: flex; flex-direction: column; gap: 12px; }
+  .photo input[type="file"] {
+    position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .photo input[type="file"]:focus-visible + label { outline: 2px solid var(--charcoal); outline-offset: 3px; }
+  .photo label.btn { cursor: pointer; align-self: flex-start; }
+  .photo label.btn svg { width: 18px; height: 18px; }
+  .preview {
+    background: var(--ivory); padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .preview[hidden] { display: none; }
+  .preview img { display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; }
+  .preview-actions { display: flex; gap: 20px; flex-wrap: wrap; }
+
+  /* Review */
+  .review { border-top: 1px solid var(--hair); }
+  .review > li { padding: 18px 0; border-bottom: 1px solid var(--hair); display: flex; flex-direction: column; gap: 8px; }
+  .review-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .review-q { font-family: var(--display); font-weight: 400; font-size: 21px; line-height: 1.2; text-wrap: balance; }
+  .review dl { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr); gap: 4px 16px; font-size: 15px; }
+  .review dt { font-weight: 500; }
+  .review dd { overflow-wrap: anywhere; white-space: pre-line; }
+  .review img { display: block; max-width: 160px; max-height: 120px; width: auto; height: auto; background: var(--ivory); }
+
+  .thanks .question { max-width: 14ch; }
+
+  /* Signature moment: the card arrives */
+  @media (prefers-reduced-motion: no-preference) {
+    .btn { transition: background-color 200ms var(--ease), color 200ms var(--ease); }
+    .chip { transition: background-color 180ms var(--ease), color 180ms var(--ease); }
+    .step.is-entering .card-inner { animation: cardIn 380ms var(--ease) both; }
+    .step.is-entering .answer-inner { animation: cardIn 420ms var(--ease) 60ms both; }
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (min-width: 640px) {
+    :root { --gutter: 32px; }
+    .question { font-size: 44px; }
+  }
+
+  @media (min-width: 1024px) {
+    :root { --gutter: clamp(40px, 5vw, 88px); --top: 64px; }
+    .step:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      min-height: calc(100vh - var(--top));
+    }
+    .card {
+      position: sticky; top: var(--top);
+      height: calc(100vh - var(--top));
+      padding: clamp(48px, 6vh, 88px) var(--gutter);
+      display: flex;
+    }
+    .card-inner { flex: 1; justify-content: flex-start; gap: 28px; }
+    .card-top { display: flex; flex-direction: column; gap: 28px; }
+    .question { font-size: clamp(46px, 4.4vw, 76px); max-width: 13ch; }
+    .intro .question { max-width: 12ch; }
+    .hint { font-size: 17px; }
+    .answer { padding: clamp(48px, 6vh, 88px) var(--gutter) 72px; }
+    .answer-inner { gap: 40px; }
+    .chip { font-size: 15px; }
+  }
+  @media (min-width: 1024px) and (max-height: 640px) {
+    .card { position: static; height: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="mark">LUMAS</span>
+  <span class="label">Deine Wand</span>
+</header>
+
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<main id="probe">
+
+  <!-- Intro -->
+  <section class="step intro" data-step="intro" aria-labelledby="h-intro">
+    <div class="card">
+      <div class="card-inner">
+        <div class="card-top">
+          <p class="label">Eine Bitte von LUMAS</p>
+          <h1 class="question" id="h-intro" tabindex="-1" data-t="introTitle"></h1>
+        </div>
+        <p class="hint" data-t="introLead"></p>
+      </div>
+    </div>
+    <div class="answer">
+      <div class="answer-inner">
+        <div class="block">
+          <h2 class="label block-title">Wer fragt</h2>
+          <p>Wir, das Team hinter LUMAS. Wir sehen, welche Seiten aufgerufen werden. Was zu Hause passiert, sehen wir nicht. Darum fragen wir dich.</p>
+        </div>
+        <div class="block">
+          <h2 class="label block-title">Was wir fragen</h2>
+          <p>Vier Karten, zusammen etwa 10 Minuten. Jede Antwort ist freiwillig, du kannst jederzeit zurück.</p>
+          <ol class="asks">
+            <li>Die Wand, um die es geht</li>
+            <li>Wer mitentscheidet</li>
+            <li data-t="ask3"></li>
+            <li data-t="ask4"></li>
+          </ol>
+        </div>
+        <div class="block">
+          <h2 class="label block-title">Deine Fotos</h2>
+          <p>Fotos und Antworten nutzen wir nur für diese Studie. Wir geben nichts weiter und löschen alles, sobald die Studie ausgewertet ist. Bis du am Ende absendest, bleibt alles auf deinem Gerät.</p>
+        </div>
+        <div class="gift" data-placeholder="ANERKENNUNG" data-note="Thank-you gesture decided later. Explicitly not a discount code.">
+          <span class="label">Als Dank</span>
+          <strong>[ANERKENNUNG]</strong>
+        </div>
+        <label class="consent" for="consent">
+          <input type="checkbox" id="consent" aria-describedby="consent-help">
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>
+          <span>Ich bin einverstanden, dass LUMAS meine Antworten und Fotos für diese Studie nutzt und danach löscht.</span>
+        </label>
+        <div class="nav">
+          <p class="help" id="consent-help">Zum Beginnen brauchen wir dein Einverständnis.</p>
+          <button type="button" class="btn" id="start" disabled>Beginnen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Karte 1 -->
+  <section class="step" data-step="k1" aria-labelledby="h-k1" hidden>
+    <div class="card">
+      <div class="card-inner">
+        <div class="card-top">
+          <div class="progress"><p class="label">Karte 1 / 4</p><div class="segments" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div></div>
+          <h2 class="question" id="h-k1" tabindex="-1" data-t="k1Q"></h2>
+        </div>
+        <p class="hint" data-t="k1Hint"></p>
+      </div>
+    </div>
+    <div class="answer">
+      <div class="answer-inner">
+        <div class="photo" data-photo="k1">
+          <input type="file" id="k1-photo" accept="image/*" capture="environment">
+          <label for="k1-photo" class="btn btn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <span data-role="pick-label">Wand fotografieren</span>
+          </label>
+          <figure class="preview" hidden>
+            <img alt="Dein Foto der Wand">
+            <div class="preview-actions">
+              <button type="button" class="link" data-role="replace">Anderes Foto</button>
+              <button type="button" class="link" data-role="remove">Foto entfernen</button>
+            </div>
+          </figure>
+          <p class="help">Das Foto bleibt auf deinem Gerät, bis du am Ende absendest.</p>
+        </div>
+        <div class="field">
+          <label for="k1-note">Was hängt sonst im Raum?</label>
+          <textarea id="k1-note" data-field="k1.note"></textarea>
+        </div>
+        <div class="nav">
+          <button type="button" class="link" data-back>Zurück</button>
+          <button type="button" class="btn" data-next>Weiter</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Karte 2 -->
+  <section class="step" data-step="k2" aria-labelledby="h-k2" hidden>
+    <div class="card">
+      <div class="card-inner">
+        <div class="card-top">
+          <div class="progress"><p class="label">Karte 2 / 4</p><div class="segments" aria-hidden="true"><span class="on"></span><span class="on"></span><span></span><span></span></div></div>
+          <h2 class="question" id="h-k2" tabindex="-1" data-t="k2Q"></h2>
+        </div>
+        <p class="hint" data-t="k2Hint"></p>
+      </div>
+    </div>
+    <div class="answer">
+      <div class="answer-inner">
+        <div role="group" aria-labelledby="h-k2 g-k2-who">
+          <span class="label group-label" id="g-k2-who">Mehrere möglich</span>
+          <div class="chips" data-chips="who" data-multi="true"></div>
+        </div>
+        <div class="photo" data-photo="k2">
+          <p data-t="k2PhotoHint"></p>
+          <input type="file" id="k2-photo" accept="image/*" capture="environment">
+          <label for="k2-photo" class="btn btn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <span data-role="pick-label">Foto der Skizze hinzufügen</span>
+          </label>
+          <figure class="preview" hidden>
+            <img alt="Dein Foto der Skizze">
+            <div class="preview-actions">
+              <button type="button" class="link" data-role="replace">Anderes Foto</button>
+              <button type="button" class="link" data-role="remove">Foto entfernen</button>
+            </div>
+          </figure>
+        </div>
+        <div class="field">
+          <label for="k2-text" data-t="k2TextLabel"></label>
+          <textarea id="k2-text" data-field="k2.text"></textarea>
+        </div>
+        <div class="nav">
+          <button type="button" class="link" data-back>Zurück</button>
+          <button type="button" class="btn" data-next>Weiter</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Karte 3 -->
+  <section class="step" data-step="k3" aria-labelledby="h-k3" hidden>
+    <div class="card">
+      <div class="card-inner">
+        <div class="card-top">
+          <div class="progress"><p class="label">Karte 3 / 4</p><div class="segments" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div></div>
+          <h2 class="question" id="h-k3" tabindex="-1" data-t="k3Q"></h2>
+        </div>
+        <p class="hint" data-t="k3Hint"></p>
+      </div>
+    </div>
+    <div class="answer">
+      <div class="answer-inner">
+        <div role="group" aria-labelledby="g-k3-place">
+          <span class="label group-label" id="g-k3-place">Wo warst du</span>
+          <div class="chips" data-chips="place"></div>
+        </div>
+        <div role="group" aria-labelledby="g-k3-device">
+          <span class="label group-label" id="g-k3-device">Womit</span>
+          <div class="chips" data-chips="device"></div>
+        </div>
+        <div role="group" aria-labelledby="g-k3-time">
+          <span class="label group-label" id="g-k3-time">Wann</span>
+          <div class="chips" data-chips="time"></div>
+        </div>
+        <div class="field">
+          <label for="k3-text">Was ist da passiert?</label>
+          <textarea id="k3-text" data-field="k3.text"></textarea>
+        </div>
+        <div class="nav">
+          <button type="button" class="link" data-back>Zurück</button>
+          <button type="button" class="btn" data-next>Weiter</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Karte 4 -->
+  <section class="step" data-step="k4" aria-labelledby="h-k4" hidden>
+    <div class="card">
+      <div class="card-inner">
+        <div class="card-top">
+          <div class="progress"><p class="label">Karte 4 / 4</p><div class="segments" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div></div>
+          <h2 class="question" id="h-k4" tabindex="-1" data-t="k4Q"></h2>
+        </div>
+        <p class="hint" data-t="k4Hint"></p>
+      </div>
+    </div>
+    <div class="answer">
+      <div class="answer-inner">
+        <div role="group" aria-labelledby="h-k4 g-k4">
+          <span class="label group-label" id="g-k4">Mehrere möglich</span>
+          <div class="chips" data-chips="stop" data-multi="true"></div>
+        </div>
+        <div class="field">
+          <label for="k4-text" data-t="k4TextLabel"></label>
+          <textarea id="k4-text" data-field="k4.text"></textarea>
+        </div>
+        <div class="nav">
+          <button type="button" class="link" data-back>Zurück</button>
+          <button type="button" class="btn" data-next>Zur Übersicht</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Review -->
+  <section class="step" data-step="review" aria-labelledby="h-review" hidden>
+    <div class="card">
+      <div class="card-inner">
+        <div class="card-top">
+          <p class="label">Übersicht</p>
+          <h2 class="question" id="h-review" tabindex="-1">Bevor du absendest.</h2>
+        </div>
+        <p class="hint">Schau noch einmal drüber. Mit „Ändern“ springst du zur Karte zurück.</p>
+      </div>
+    </div>
+    <div class="answer">
+      <div class="answer-inner">
+        <ol class="review" id="review-list"></ol>
+        <div class="nav">
+          <button type="button" class="link" data-back>Zurück</button>
+          <button type="button" class="btn" id="submit">Absenden</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Thanks -->
+  <section class="step thanks" data-step="thanks" aria-labelledby="h-thanks" hidden>
+    <div class="card">
+      <div class="card-inner">
+        <div class="card-top">
+          <p class="label">Angekommen</p>
+          <h2 class="question" id="h-thanks" tabindex="-1">Danke für deine Zeit.</h2>
+        </div>
+        <p class="hint">Wir lesen jede Antwort selbst.</p>
+      </div>
+    </div>
+    <div class="answer">
+      <div class="answer-inner">
+        <div class="block">
+          <p>Deine Antworten helfen uns zu verstehen, was zwischen dem ersten Blick und der Wand passiert. Fotos und Antworten nutzen wir nur für diese Studie und löschen sie, sobald sie ausgewertet ist.</p>
+        </div>
+        <div class="gift" data-placeholder="ANERKENNUNG" data-note="Thank-you gesture decided later. Explicitly not a discount code.">
+          <span class="label">Als Dank</span>
+          <strong>[ANERKENNUNG]</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var variant = new URLSearchParams(location.search).get('v') === 'saver' ? 'saver' : 'buyer';
+  document.documentElement.dataset.variant = variant;
+
+  var COPY = {
+    buyer: {
+      introTitle: 'Erzähl uns von deiner Wand.',
+      introLead: 'Du hast vor Kurzem eine Edition bei uns gekauft. Uns interessiert, was rund um diese Entscheidung passiert ist: an der Wand, mit den Menschen um dich herum und in dem Moment, in dem du dich entschieden hast.',
+      ask3: 'Der Moment, in dem du es wusstest',
+      ask4: 'Was dich fast abgehalten hat',
+      k1Q: 'Fotografiere die Wand, bevor etwas daran hängt.',
+      k1Hint: 'Hängt deine Edition schon? Dann fotografiere eine leere Wand daneben, oder such ein älteres Foto heraus.',
+      k2Q: 'Wer hat mitentschieden?',
+      k2Hint: 'Manchmal entscheidet man allein, manchmal ist es ein langes Gespräch am Küchentisch.',
+      k2PhotoHint: 'Habt ihr etwas skizziert oder ausgemessen? Ein Foto davon hilft uns.',
+      k2TextLabel: 'Erzähl kurz, wie ihr euch geeinigt habt.',
+      k3Q: 'Der Moment, in dem du es wusstest.',
+      k3Hint: 'Irgendwann war klar: diese Edition. Wo warst du da?',
+      k4Q: 'Was hat dich fast davon abgehalten?',
+      k4Hint: 'Jede ehrliche Antwort hilft uns, auch eine kleine.',
+      k4TextLabel: 'Magst du mehr dazu erzählen?',
+      stop: ['Preis', 'Größe', 'Rahmen', 'Lieferzeit', 'Vertrauen', 'Jemand anderes', 'Der richtige Moment', 'Nichts'],
+      exclusive: 'Nichts'
+    },
+    saver: {
+      introTitle: 'Erzähl uns von der Wand, an die du denkst.',
+      introLead: 'Du hast dir bei uns Editionen gemerkt und noch keine gekauft. Das ist völlig in Ordnung. Uns interessiert, wie es dazu kam: an welche Wand du gedacht hast, mit wem du darüber sprichst und was noch fehlt.',
+      ask3: 'Der Moment, in dem du es gemerkt hast',
+      ask4: 'Was noch fehlt',
+      k1Q: 'Fotografiere die Wand, bevor etwas daran hängt.',
+      k1Hint: 'Die Wand, an die du beim Merken gedacht hast. So, wie sie heute aussieht.',
+      k2Q: 'Wer hat mitentschieden?',
+      k2Hint: 'Manchmal entscheidet man allein, manchmal ist es ein langes Gespräch am Küchentisch.',
+      k2PhotoHint: 'Habt ihr etwas skizziert oder ausgemessen? Ein Foto davon hilft uns.',
+      k2TextLabel: 'Erzähl kurz, wie ihr euch geeinigt habt.',
+      k3Q: 'Der Moment, in dem du es gemerkt hast.',
+      k3Hint: 'Denk an die Edition, die du dir gemerkt hast. Wo warst du, als sie dir aufgefallen ist?',
+      k4Q: 'Was fehlt noch?',
+      k4Hint: 'Jede ehrliche Antwort hilft uns, auch eine kleine.',
+      k4TextLabel: 'Magst du mehr dazu erzählen?',
+      stop: ['Preis', 'Größe', 'Rahmen', 'Wandfläche', 'Eine zweite Meinung', 'Der richtige Moment', 'Etwas anderes'],
+      exclusive: null
+    }
+  };
+  var copy = COPY[variant];
+
+  var CHIPS = {
+    who: ['Ich allein', 'Mein Partner oder meine Partnerin', 'Familie', 'Freunde', 'Jemand in der Galerie', 'Andere'],
+    place: ['Zuhause', 'Unterwegs', 'In der Galerie', 'Bei der Arbeit'],
+    device: ['Handy', 'Laptop oder Computer', 'Tablet'],
+    time: ['Morgens', 'Tagsüber', 'Abends', 'Nachts'],
+    stop: copy.stop
+  };
+  var EXCLUSIVE = { stop: copy.exclusive };
+
+  var state = {
+    consent: false,
+    photos: { k1: null, k2: null },
+    chips: { who: [], place: [], device: [], time: [], stop: [] },
+    fields: { 'k1.note': '', 'k2.text': '', 'k3.text': '', 'k4.text': '' }
+  };
+
+  var STEPS = ['intro', 'k1', 'k2', 'k3', 'k4', 'review', 'thanks'];
+  var sections = {};
+  STEPS.forEach(function (id) { sections[id] = document.querySelector('[data-step="' + id + '"]'); });
+  var current = 'intro';
+  var returnToReview = false;
+  var live = document.getElementById('live');
+
+  // Variant copy
+  document.querySelectorAll('[data-t]').forEach(function (el) {
+    var key = el.getAttribute('data-t');
+    if (copy[key] != null) el.textContent = copy[key];
+  });
+
+  // Chips
+  var CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+  document.querySelectorAll('[data-chips]').forEach(function (wrap) {
+    var group = wrap.getAttribute('data-chips');
+    CHIPS[group].forEach(function (value) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.setAttribute('aria-pressed', 'false');
+      b.dataset.value = value;
+      b.innerHTML = CHECK;
+      b.appendChild(document.createTextNode(value));
+      wrap.appendChild(b);
+    });
+    wrap.addEventListener('click', function (e) {
+      var chip = e.target.closest('.chip');
+      if (!chip) return;
+      toggleChip(group, chip.dataset.value, wrap.getAttribute('data-multi') === 'true');
+      syncChips(wrap, group);
+    });
+  });
+
+  function toggleChip(group, value, multi) {
+    var list = state.chips[group];
+    var on = list.indexOf(value) !== -1;
+    if (!multi) { state.chips[group] = on ? [] : [value]; return; }
+    if (on) { state.chips[group] = list.filter(function (v) { return v !== value; }); return; }
+    var exclusive = EXCLUSIVE[group];
+    if (exclusive && value === exclusive) { state.chips[group] = [value]; return; }
+    state.chips[group] = list.filter(function (v) { return v !== exclusive; }).concat(value);
+  }
+  function syncChips(wrap, group) {
+    wrap.querySelectorAll('.chip').forEach(function (c) {
+      c.setAttribute('aria-pressed', String(state.chips[group].indexOf(c.dataset.value) !== -1));
+    });
+  }
+
+  // Text fields
+  document.querySelectorAll('[data-field]').forEach(function (el) {
+    el.addEventListener('input', function () { state.fields[el.getAttribute('data-field')] = el.value; });
+  });
+
+  // Photos: preview only, nothing is uploaded
+  document.querySelectorAll('[data-photo]').forEach(function (box) {
+    var slot = box.getAttribute('data-photo');
+    var input = box.querySelector('input[type="file"]');
+    var preview = box.querySelector('.preview');
+    var img = preview.querySelector('img');
+    var pickLabel = box.querySelector('[data-role="pick-label"]');
+    var pickButton = box.querySelector('label.btn');
+    var defaultLabel = pickLabel.textContent;
+
+    function render() {
+      var url = state.photos[slot];
+      preview.hidden = !url;
+      pickButton.hidden = !!url;
+      if (url) img.src = url; else img.removeAttribute('src');
+      pickLabel.textContent = defaultLabel;
+    }
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      if (state.photos[slot]) URL.revokeObjectURL(state.photos[slot]);
+      state.photos[slot] = URL.createObjectURL(file);
+      render();
+      announce('Foto hinzugefügt.');
+    });
+    box.querySelector('[data-role="replace"]').addEventListener('click', function () { input.click(); });
+    box.querySelector('[data-role="remove"]').addEventListener('click', function () {
+      if (state.photos[slot]) URL.revokeObjectURL(state.photos[slot]);
+      state.photos[slot] = null;
+      input.value = '';
+      render();
+      announce('Foto entfernt.');
+      input.focus();
+    });
+  });
+
+  // Consent
+  var consent = document.getElementById('consent');
+  var start = document.getElementById('start');
+  var consentHelp = document.getElementById('consent-help');
+  consent.addEventListener('change', function () {
+    state.consent = consent.checked;
+    start.disabled = !consent.checked;
+    consentHelp.textContent = consent.checked ? 'Danke. Es dauert etwa 10 Minuten.' : 'Zum Beginnen brauchen wir dein Einverständnis.';
+  });
+  start.addEventListener('click', function () { if (state.consent) go('k1'); });
+
+  // Navigation
+  document.querySelectorAll('[data-next]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (returnToReview) { go('review'); return; }
+      go(STEPS[STEPS.indexOf(current) + 1]);
+    });
+  });
+  document.querySelectorAll('[data-back]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      returnToReview = false;
+      go(STEPS[STEPS.indexOf(current) - 1]);
+    });
+  });
+  document.getElementById('submit').addEventListener('click', function () { go('thanks'); });
+
+  function announce(text) {
+    live.textContent = '';
+    window.setTimeout(function () { live.textContent = text; }, 30);
+  }
+
+  var NEXT_LABEL = 'Weiter';
+  function updateNextLabels() {
+    ['k1', 'k2', 'k3', 'k4'].forEach(function (id) {
+      var btn = sections[id].querySelector('[data-next]');
+      btn.textContent = returnToReview || id === 'k4' ? 'Zur Übersicht' : NEXT_LABEL;
+    });
+  }
+
+  function go(id) {
+    if (!sections[id] || (id !== 'intro' && !state.consent)) return;
+    if (id === 'review') { returnToReview = false; renderReview(); }
+    updateNextLabels();
+    sections[current].hidden = true;
+    sections[current].classList.remove('is-entering');
+    current = id;
+    var section = sections[id];
+    section.hidden = false;
+    void section.offsetWidth;
+    section.classList.add('is-entering');
+    window.scrollTo(0, 0);
+    var heading = section.querySelector('.question');
+    heading.focus({ preventScroll: true });
+    var n = ['k1', 'k2', 'k3', 'k4'].indexOf(id);
+    announce(n !== -1 ? 'Karte ' + (n + 1) + ' von 4: ' + heading.textContent : heading.textContent);
+    document.documentElement.dataset.step = id;
+  }
+
+  // Review
+  function renderReview() {
+    var list = document.getElementById('review-list');
+    list.innerHTML = '';
+    var cards = [
+      { step: 'k1', q: copy.k1Q, rows: [['Foto', { photo: 'k1' }], ['Im Raum', state.fields['k1.note']]] },
+      { step: 'k2', q: copy.k2Q, rows: [['Wer', state.chips.who.join(', ')], ['Skizze', { photo: 'k2' }], ['Wie', state.fields['k2.text']]] },
+      { step: 'k3', q: copy.k3Q, rows: [['Wo', state.chips.place.join(', ')], ['Womit', state.chips.device.join(', ')], ['Wann', state.chips.time.join(', ')], ['Was passiert ist', state.fields['k3.text']]] },
+      { step: 'k4', q: copy.k4Q, rows: [['Auswahl', state.chips.stop.join(', ')], ['Mehr dazu', state.fields['k4.text']]] }
+    ];
+    cards.forEach(function (card, i) {
+      var li = document.createElement('li');
+      var head = document.createElement('div');
+      head.className = 'review-head';
+      var label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = 'Karte ' + (i + 1) + ' / 4';
+      var edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'link';
+      edit.textContent = 'Ändern';
+      edit.setAttribute('aria-label', 'Karte ' + (i + 1) + ' ändern');
+      edit.addEventListener('click', function () { returnToReview = true; go(card.step); });
+      head.appendChild(label);
+      head.appendChild(edit);
+      var q = document.createElement('h3');
+      q.className = 'review-q';
+      q.textContent = card.q;
+      var dl = document.createElement('dl');
+      card.rows.forEach(function (row) {
+        var dt = document.createElement('dt');
+        dt.textContent = row[0];
+        var dd = document.createElement('dd');
+        var value = row[1];
+        if (value && typeof value === 'object') {
+          var url = state.photos[value.photo];
+          if (url) {
+            var img = document.createElement('img');
+            img.src = url;
+            img.alt = row[0] + ' zu Karte ' + (i + 1);
+            dd.appendChild(img);
+          } else {
+            dd.textContent = 'Kein Foto';
+          }
+        } else {
+          dd.textContent = value && value.trim() ? value.trim() : 'Keine Angabe';
+        }
+        dl.appendChild(dt);
+        dl.appendChild(dd);
+      });
+      li.appendChild(head);
+      li.appendChild(q);
+      li.appendChild(dl);
+      list.appendChild(li);
+    });
+  }
+
+  document.documentElement.dataset.step = 'intro';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<script src="../assets/gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly digest</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/lumas-fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --charcoal: #1D1D1D;
+    --bone: #EBE5D9;
+    --ivory: #F7F1E9;
+    --white: #FFFFFF;
+    --hair: rgba(29, 29, 29, .12);
+    --hair-strong: rgba(29, 29, 29, .32);
+    --muted: rgba(29, 29, 29, .72);
+    --display: 'UtileDisplay', 'Archivo', system-ui, sans-serif;
+    --ui: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --gutter: 16px;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--white);
+    color: var(--charcoal);
+    font-family: var(--ui);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -.005em; }
+  p { margin: 0; }
+  code, .mono {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: .86em;
+    background: var(--ivory);
+    padding: .05em .3em;
+    border-radius: 2px;
+    overflow-wrap: anywhere;
+  }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--charcoal); outline-offset: 2px; }
+
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter); }
+  @media (min-width: 768px) { :root { --gutter: 32px; } }
+  @media (min-width: 1280px) { :root { --gutter: 48px; } }
+
+  /* Header */
+  .top { border-bottom: 1px solid var(--hair); }
+  .top .wrap { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; padding-top: 28px; padding-bottom: 20px; }
+  .top-text { min-width: 0; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  h1 { font-size: 32px; line-height: 1.1; }
+  .lede { color: var(--muted); margin-top: 8px; max-width: 58ch; }
+  .switcher { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .seg {
+    min-height: 44px; padding: 0 16px; border-radius: 999px;
+    border: 1px solid var(--hair-strong); background: var(--white); cursor: pointer;
+    font-size: 14px; font-weight: 500; white-space: nowrap;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+  }
+  .seg:hover { border-color: var(--charcoal); }
+  .seg[aria-pressed="true"] { background: var(--charcoal); color: var(--white); border-color: var(--charcoal); }
+  .seg.alt[aria-pressed="true"] { background: var(--bone); color: var(--charcoal); border-color: var(--charcoal); }
+  .switch-label { width: 100%; font-size: 12px; color: var(--muted); }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 24px; padding-bottom: 40px; }
+  @media (min-width: 1024px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; }
+    .side { position: sticky; top: 24px; align-self: start; }
+  }
+  .main { min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+  .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+  h2 { font-size: 20px; line-height: 1.2; }
+  .section-note { font-size: 13px; color: var(--muted); }
+
+  /* Stepper */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--hair); border-radius: 4px; }
+  .step { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 12px; padding: 14px 16px; border-top: 1px solid var(--hair); min-width: 0; }
+  .step:first-child { border-top: 0; }
+  .step-n {
+    grid-row: span 3; width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--charcoal);
+  }
+  .step[data-status="done"] .step-n { background: var(--charcoal); color: var(--white); }
+  .step[data-status="failed"] .step-n { background: var(--bone); }
+  .step[data-status="pending"] .step-n { border-style: dashed; border-color: var(--hair-strong); color: var(--muted); }
+  .step-name { font-weight: 600; font-size: 14px; }
+  .step-detail { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .step[data-status="failed"] .step-detail { color: var(--charcoal); font-weight: 500; }
+  .step-status { justify-self: start; }
+  @media (min-width: 768px) {
+    .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .step { border-top: 0; border-left: 1px solid var(--hair); grid-template-columns: minmax(0, 1fr); align-content: start; }
+    .step:first-child { border-left: 0; }
+    .step-n { grid-row: auto; margin-bottom: 4px; }
+  }
+
+  /* Tags */
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 2px; border: 1px solid var(--charcoal); white-space: nowrap; line-height: 1.4;
+  }
+  .tag.verified, .tag.done { background: var(--charcoal); color: var(--white); }
+  .tag.disproved { background: var(--white); color: var(--charcoal); }
+  .tag.open { background: var(--bone); color: var(--charcoal); border-color: var(--bone); }
+  .tag.pending { background: var(--white); color: var(--muted); border-style: dashed; border-color: var(--hair-strong); }
+  .tag.failed { background: var(--bone); color: var(--charcoal); }
+  .tag.verified::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--white); }
+  .tag.disproved::before { content: ""; width: 8px; height: 1.5px; background: var(--charcoal); }
+  .tag.open::before { content: ""; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--charcoal); }
+  .tag.side { background: var(--ivory); border-color: var(--hair-strong); color: var(--charcoal); }
+
+  /* Summary */
+  .moved { background: var(--ivory); border-radius: 4px; padding: 20px; display: grid; gap: 16px; }
+  @media (min-width: 768px) { .moved { padding: 24px 28px; } }
+  .moved-label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .moved-lead { font-family: var(--display); font-size: 22px; line-height: 1.2; font-weight: 600; margin-top: 4px; }
+  .moved-body { max-width: 72ch; }
+  .moved-compare { font-size: 13px; color: var(--muted); }
+  .figs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; background: var(--hair); border: 1px solid var(--hair); border-radius: 4px; overflow: hidden; }
+  @media (min-width: 600px) { .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fig { background: var(--white); padding: 14px 16px; min-width: 0; }
+  .fig-label { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .fig-value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .fig-note { font-size: 12px; margin-top: 2px; }
+  .fig.artefact .fig-value { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--muted); }
+
+  /* Chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .chip {
+    min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hair-strong);
+    background: var(--white); cursor: pointer; font-size: 14px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .chip:hover { border-color: var(--charcoal); }
+  .chip[aria-pressed="true"] { background: var(--charcoal); color: var(--white); border-color: var(--charcoal); }
+  .chip-count { font-variant-numeric: tabular-nums; font-size: 12px; opacity: .78; }
+  .chip:disabled { cursor: not-allowed; opacity: .5; }
+  .live { font-size: 13px; color: var(--muted); margin-bottom: 8px; min-height: 1.5em; }
+
+  /* Claims */
+  .claims { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+  .claim { border-bottom: 1px solid var(--hair); }
+  .claim-btn {
+    width: 100%; min-height: 56px; padding: 14px 4px; background: none; border: 0; cursor: pointer;
+    display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 12px; align-items: center; text-align: left;
+  }
+  .claim-btn:hover .claim-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .claim-head { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .claim-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .claim-title { font-weight: 500; font-size: 15px; overflow-wrap: anywhere; }
+  .claim[data-status="disproved"] .claim-title { color: var(--muted); }
+  .chev { width: 20px; height: 20px; position: relative; }
+  .chev::before, .chev::after {
+    content: ""; position: absolute; top: 9px; width: 9px; height: 1.5px; background: var(--charcoal);
+    transition: transform 220ms var(--ease);
+  }
+  .chev::before { left: 2px; transform: rotate(40deg); }
+  .chev::after { right: 2px; transform: rotate(-40deg); }
+  .claim-btn[aria-expanded="true"] .chev::before { transform: rotate(-40deg); }
+  .claim-btn[aria-expanded="true"] .chev::after { transform: rotate(40deg); }
+  @media (min-width: 768px) {
+    .claim-head { flex-direction: row; align-items: center; gap: 14px; }
+    .claim-tags { flex: 0 0 auto; width: 210px; }
+  }
+
+  .panel {
+    display: grid; grid-template-rows: 0fr; visibility: hidden;
+    transition: grid-template-rows 220ms var(--ease), visibility 0s linear 220ms;
+  }
+  .panel.is-open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 220ms var(--ease), visibility 0s; }
+  .panel-inner { overflow: hidden; min-height: 0; }
+  .panel-body { padding: 0 4px 20px; display: grid; gap: 14px; }
+  @media (min-width: 768px) { .panel-body { padding-left: 228px; } }
+  .verdict { font-size: 14px; max-width: 70ch; overflow-wrap: anywhere; }
+  .evidence { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--hair); border-radius: 4px; }
+  .ev { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 14px; border-top: 1px solid var(--hair); min-width: 0; }
+  .ev:first-child { border-top: 0; }
+  @media (min-width: 600px) { .ev { grid-template-columns: 130px minmax(0, 1fr); gap: 16px; } }
+  .ev dt { font-size: 12px; color: var(--muted); }
+  .ev dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; min-width: 0; }
+  .ev dd.none { color: var(--muted); }
+
+  .btn {
+    min-height: 44px; padding: 0 18px; border-radius: 2px; cursor: pointer; font-size: 14px; font-weight: 600;
+    border: 1px solid var(--charcoal); background: var(--white); color: var(--charcoal);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:hover { background: var(--ivory); }
+  .btn[aria-expanded="true"] { background: var(--bone); }
+  .btn.primary { background: var(--charcoal); color: var(--white); }
+  .btn.primary:hover { background: #3a3a3a; }
+  .btn:disabled { cursor: not-allowed; background: var(--white); color: var(--muted); border-color: var(--hair-strong); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .draft { border: 1px solid var(--charcoal); border-radius: 4px; padding: 16px; display: grid; gap: 12px; background: var(--white); }
+  .draft[hidden] { display: none; }
+  .draft-label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .draft-title { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+  .draft h4 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+  .draft ol, .draft ul { margin: 0; padding-left: 20px; font-size: 14px; }
+  .draft li { overflow-wrap: anywhere; margin-bottom: 2px; }
+  .draft-existing { background: var(--bone); padding: 10px 12px; border-radius: 2px; font-size: 14px; }
+  .check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 14px; }
+  .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--charcoal); cursor: pointer; }
+  .draft-status { font-size: 13px; color: var(--muted); }
+
+  .down {
+    border: 1px solid var(--charcoal); border-radius: 4px; padding: 20px; background: var(--bone);
+    display: grid; gap: 8px;
+  }
+  .down-title { font-weight: 600; font-size: 16px; }
+  .empty { padding: 20px 4px; color: var(--muted); font-size: 14px; }
+
+  /* Side */
+  .side-card { border: 1px solid var(--hair); border-radius: 4px; padding: 20px; }
+  .side-card h2 { font-size: 18px; margin-bottom: 4px; }
+  .side-card .section-note { margin-bottom: 12px; }
+  .rules { list-style: none; margin: 0; padding: 0; counter-reset: r; }
+  .rules li { counter-increment: r; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; padding: 12px 0; border-top: 1px solid var(--hair); font-size: 14px; }
+  .rules li::before { content: counter(r); font-weight: 600; font-size: 13px; color: var(--muted); padding-top: 1px; }
+  .rules li > span { overflow-wrap: anywhere; min-width: 0; }
+  .rules strong { font-weight: 600; }
+  .side-routine { margin-top: 16px; background: var(--ivory); border-radius: 4px; padding: 14px 16px; font-size: 13px; }
+  .side-routine p + p { margin-top: 6px; }
+
+  /* Footer */
+  .foot { border-top: 1px solid var(--hair); background: var(--white); }
+  .foot .wrap { padding-top: 20px; padding-bottom: 32px; display: grid; gap: 12px; }
+  .foot-head { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--hair); border: 1px solid var(--hair); border-radius: 4px; overflow: hidden; max-width: 640px; }
+  .metric { background: var(--white); padding: 14px 16px; min-width: 0; }
+  .metric-value { font-family: var(--display); font-size: 32px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .metric-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="top-text">
+      <p class="eyebrow">Clarity replay digest</p>
+      <h1>Weekly digest</h1>
+      <p class="lede">Only claims that were checked. Disproved claims stay on the list so they are not raised again.</p>
+    </div>
+    <div class="switcher" role="group" aria-label="Week and data state">
+      <span class="switch-label" id="switch-label">View</span>
+      <button type="button" class="seg" data-week="w1" aria-pressed="true">9 to 15 Nov 2026</button>
+      <button type="button" class="seg" data-week="w2" aria-pressed="false">16 to 22 Nov 2026</button>
+      <button type="button" class="seg alt" id="downBtn" aria-pressed="false">Clarity down</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <main class="main" id="main">
+    <section aria-labelledby="routine-h">
+      <div class="section-head">
+        <h2 id="routine-h">Routine</h2>
+        <span class="section-note" id="routine-note"></span>
+      </div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <section aria-labelledby="moved-h">
+      <div class="moved" id="moved"></div>
+    </section>
+
+    <section aria-labelledby="claims-h">
+      <div class="section-head">
+        <h2 id="claims-h">Claims</h2>
+        <span class="section-note">Each claim carries a recording ID and the result of its check</span>
+      </div>
+      <div class="chips" role="group" aria-label="Filter claims" id="chips"></div>
+      <p class="live" id="live" aria-live="polite"></p>
+      <div id="claimsWrap"></div>
+    </section>
+  </main>
+
+  <aside class="side" aria-labelledby="rules-h">
+    <div class="side-card">
+      <h2 id="rules-h">Rules already learned</h2>
+      <p class="section-note">Applied before any claim reaches this digest</p>
+      <ol class="rules">
+        <li><span><strong>Clarity smart events (BeginCheckout, Purchase) are not funnel KPIs.</strong> Use GA4 begin_checkout users and DWH orders.</span></li>
+        <li><span><strong>Dead clicks counted by text are not dead taps.</strong> Taps on tel: links, CSS toggles and native sheets count as dead.</span></li>
+        <li><span><strong>Compare against last year's post-promo days</strong> before calling a drop.</span></li>
+        <li><span><strong>Read each ticket's changelog</strong> before editing or cancelling it.</span></li>
+      </ol>
+      <div class="side-routine">
+        <p><strong>Why this exists.</strong> The weekly AI digest raised a checkout collapse on 9 Nov and again on 17 Nov from Clarity smart events.</p>
+        <p>On 17 Nov five tickets were cancelled after checking.</p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-head">November 2026</p>
+    <div class="metrics">
+      <div class="metric"><p class="metric-value">2</p><p class="metric-label">False alarms this month</p></div>
+      <div class="metric"><p class="metric-value">5</p><p class="metric-label">Tickets cancelled after filing</p></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var NONE = 'Not recorded';
+  var REC = '[recording]';
+
+  var WEEKS = {
+    w1: {
+      label: '9 to 15 Nov 2026',
+      focus: 'Checkout to purchase, phone',
+      compare: 'Compared with the same week last year and the post-promo days of Nov 2025',
+      lead: 'Checkout to purchase, phone: no real change.',
+      body: 'GA4 begin_checkout users 634 → 598 of 837 → 598 add-to-cart users (wk44 vs wk45) ~75% both; the drop in Clarity’s BeginCheckout smart event (376 → 62) is an artefact. Purchases dropped after Art Week, the same shape as Nov 2025.',
+      gaOnly: 'GA4 begin_checkout users 634 \u2192 598 of 837 \u2192 598 add-to-cart users (wk44 vs wk45) ~75% both. Purchases dropped after Art Week, the same shape as Nov 2025.',
+      figs: [
+        { label: 'GA4 begin_checkout users, wk44 → wk45', value: '634 → 598', note: '~75% of add-to-cart users in both weeks' },
+        { label: 'Clarity BeginCheckout smart event', value: '376 → 62', note: 'Artefact, not a funnel KPI', artefact: true }
+      ],
+      claims: [
+        {
+          id: 'w1c1', status: 'disproved',
+          title: 'Checkout starts collapsed (BeginCheckout 376 → 62)',
+          verdict: 'Clarity smart event, inferred by Clarity. GA4 begin_checkout stayed steady, and the post-Art-Week order dip matches 2025.',
+          ev: { recording: REC, live: NONE, code: 'Clarity smart event BeginCheckout, inferred by Clarity', jira: 'None filed' }
+        },
+        {
+          id: 'w1c2', status: 'verified',
+          title: 'The ‘Jetzt sichern’ offer bar opens a sign-up form inside checkout',
+          verdict: '18 Oct to 9 Nov: 51 sessions clicked it on a checkout page, 34 signed up, 5 of 45 with items finished vs 21.6% baseline.',
+          ev: {
+            recording: REC, live: NONE,
+            code: 'PIM header banner button carries <code>data-klaviyo-banner</code> (form VwHPfM, “Art Insider 10%”). <code>promotion-banner.js</code> calls <code>openForm</code>, which skips Klaviyo’s URL rules. The banner renders in checkout while glossary <code>checkout.banner.active = 1</code>.',
+            jira: 'Not filed. Ticket draft available.'
+          },
+          draft: {
+            title: 'Checkout: ‘Jetzt sichern’ offer bar opens the Klaviyo sign-up form inside checkout',
+            steps: [
+              'Open checkout while glossary <code>checkout.banner.active = 1</code>.',
+              'Click ‘Jetzt sichern’ in the header offer bar.',
+              'Actual: Klaviyo form VwHPfM (“Art Insider 10%”) opens inside checkout. Klaviyo’s URL rules do not apply because <code>promotion-banner.js</code> calls <code>openForm</code>.'
+            ],
+            evidence: [
+              'PIM header banner button carries <code>data-klaviyo-banner</code>.',
+              '18 Oct to 9 Nov: 51 sessions clicked it on a checkout page, 34 signed up, 5 of 45 with items finished vs 21.6% baseline.',
+              'Recording: ' + REC
+            ]
+          }
+        },
+        {
+          id: 'w1c3', status: 'verified',
+          title: 'Consultant pop-up opens over the art and buy box on the first artwork page',
+          verdict: 'The Klaviyo form fires on page count alone, so it can land on the first artwork page a visitor opens.',
+          ev: {
+            recording: REC, live: NONE,
+            code: 'Klaviyo form <code>Art_Advisory_DE</code> fires at 5 page views of any page (sessionStorage <code>klaviyoPagesVisitCountV2</code>).',
+            jira: 'LM-14117 (open)'
+          },
+          draft: {
+            existing: 'LM-14117 is open for this. Add the evidence there instead of filing a new ticket.',
+            title: 'Artwork page: Art_Advisory_DE pop-up opens over the art and buy box',
+            steps: [
+              'Open any 4 pages, then open an artwork page as the fifth page view.',
+              'Actual: Klaviyo form <code>Art_Advisory_DE</code> opens over the art and the buy box.'
+            ],
+            evidence: [
+              'The form fires at 5 page views of any page (sessionStorage <code>klaviyoPagesVisitCountV2</code>).',
+              'Recording: ' + REC
+            ]
+          }
+        },
+        {
+          id: 'w1c4', status: 'disproved',
+          title: 'Print-first dialog needs a second add-to-cart click',
+          verdict: 'Works on live.',
+          ev: { recording: REC, live: 'Works on live', code: NONE, jira: 'LM-14116 cancelled' }
+        }
+      ]
+    },
+    w2: {
+      label: '16 to 22 Nov 2026',
+      focus: 'Checkout start',
+      compare: 'Compared with the week before',
+      lead: 'Checkout start: no collapse.',
+      body: 'GA4 begin_checkout sessions were 1,011 against 584 the week before. The drop from 47 to 25 came from Clarity smart events again. One side finding: express buttons in cart layer B send no begin_checkout.',
+      gaOnly: 'GA4 begin_checkout sessions were 1,011 against 584 the week before.',
+      figs: [
+        { label: 'GA4 begin_checkout sessions, week before → this week', value: '584 → 1,011', note: 'From GA4, the funnel source' },
+        { label: 'Clarity smart event checkout starts', value: '47 → 25', note: 'Artefact, not a funnel KPI', artefact: true }
+      ],
+      claims: [
+        {
+          id: 'w2c1', status: 'disproved',
+          title: 'Checkout starts 47 → 25, cart layer B is broken',
+          verdict: 'Clarity smart events again. GA4 begin_checkout sessions 1,011 vs 584 the week before.',
+          ev: { recording: REC, live: NONE, code: 'Clarity smart events, inferred by Clarity', jira: NONE }
+        },
+        {
+          id: 'w2c2', status: 'verified', side: true,
+          title: 'Express buttons in cart layer B send no begin_checkout',
+          verdict: '2 to 16 Nov purchase sessions without begin_checkout: B 37/168 (22%) vs A 21/221 (10%).',
+          ev: {
+            recording: REC, live: NONE,
+            code: '<code>trackExpressCheckout</code> exits because <code>window.cartProducts</code> is only set on cart and checkout pages.',
+            jira: 'Not filed. Ticket draft available.'
+          },
+          draft: {
+            title: 'Tracking: express buttons in cart layer B send no begin_checkout',
+            steps: [
+              'Open cart layer B on a page that is not the cart or checkout.',
+              'Use an express checkout button.',
+              'Actual: no begin_checkout is sent. <code>trackExpressCheckout</code> exits because <code>window.cartProducts</code> is only set on cart and checkout pages.'
+            ],
+            evidence: [
+              '2 to 16 Nov purchase sessions without begin_checkout: B 37/168 (22%) vs A 21/221 (10%).',
+              'Recording: ' + REC
+            ]
+          }
+        },
+        {
+          id: 'w2c3', status: 'disproved',
+          title: 'Desktop artwork image clicks are dead clicks',
+          verdict: 'The click opens fullscreen.',
+          ev: { recording: REC, live: NONE, code: 'Click opens fullscreen (<code>Desktop.vue:12,19</code>)', jira: NONE }
+        },
+        {
+          id: 'w2c4', status: 'disproved',
+          title: 'Mobile sort sheet does not open',
+          verdict: 'Works on live.',
+          ev: { recording: REC, live: 'Works on live', code: NONE, jira: 'LM-13337 likely outdated' }
+        },
+        {
+          id: 'w2c5', status: 'verified',
+          title: '‘Weitere Werke von’ heading on the artwork page is a div, not a heading',
+          verdict: 'The section title is rendered as a div.',
+          ev: { recording: REC, live: NONE, code: '<code>content.twig:5</code>', jira: NONE },
+          draft: {
+            title: 'Artwork page: ‘Weitere Werke von’ is a div, not a heading',
+            steps: [
+              'Open any artwork page.',
+              'Inspect the ‘Weitere Werke von’ section title.',
+              'Actual: it is a div (<code>content.twig:5</code>). Expected: a heading element.'
+            ],
+            evidence: ['Template: <code>content.twig:5</code>', 'Recording: ' + REC]
+          }
+        },
+        {
+          id: 'w2c6', status: 'open',
+          title: 'Phone product page: buy button sits on the 50% scroll line',
+          verdict: 'Needs a check on a real phone before it becomes a claim to act on.',
+          ev: { recording: REC, live: 'Needs a check on a real phone', code: NONE, jira: NONE }
+        }
+      ]
+    }
+  };
+
+  var STEP_NAMES = ['GA4', 'Clarity', 'AI', 'Check', 'Digest'];
+  var STATUS_LABEL = { verified: 'Verified', disproved: 'Disproved', open: 'Open' };
+  var FILTERS = [
+    { key: 'all', label: 'All' },
+    { key: 'verified', label: 'Verified' },
+    { key: 'disproved', label: 'Disproved' },
+    { key: 'open', label: 'Open' }
+  ];
+
+  var params = new URLSearchParams(location.search);
+  var state = {
+    week: params.get('week') === '2' ? 'w2' : 'w1',
+    down: params.get('state') === 'down',
+    filter: 'all'
+  };
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  function countBy(claims, status) {
+    return claims.filter(function (c) { return c.status === status; }).length;
+  }
+
+  function stepModel(week) {
+    var c = week.claims;
+    var v = countBy(c, 'verified'), d = countBy(c, 'disproved'), o = countBy(c, 'open');
+    var gaStep = { status: 'done', detail: week.focus + '. ' + week.compare + '.' };
+    if (state.down) {
+      return [
+        gaStep,
+        { status: 'failed', detail: 'Clarity did not answer: claims not checked' },
+        { status: 'pending', detail: 'Waiting for recordings' },
+        { status: 'pending', detail: 'Waiting for claims' },
+        { status: 'pending', detail: 'Nothing reported without a check' }
+      ];
+    }
+    return [
+      gaStep,
+      { status: 'done', detail: '15 recordings at that step, that week, that device' },
+      { status: 'done', detail: c.length + ' claims, each with a recording ID' },
+      { status: 'done', detail: 'Live site, code and config, Jira' },
+      { status: 'done', detail: v + ' verified, ' + d + ' disproved, ' + o + ' open' }
+    ];
+  }
+
+  var STEP_TAG = {
+    done: '<span class="tag done">Done</span>',
+    pending: '<span class="tag pending">Not checked</span>',
+    failed: '<span class="tag failed">No answer</span>'
+  };
+
+  function renderSteps(week) {
+    var model = stepModel(week);
+    $('#steps').innerHTML = model.map(function (s, i) {
+      return '<li class="step" data-status="' + s.status + '">' +
+        '<span class="step-n" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<span class="step-name"><span class="sr-only">Step ' + (i + 1) + ': </span>' + STEP_NAMES[i] + '</span>' +
+        '<span class="step-status">' + STEP_TAG[s.status] + '</span>' +
+        '<span class="step-detail">' + s.detail + '</span>' +
+        '</li>';
+    }).join('');
+    var doneCount = model.filter(function (s) { return s.status === 'done'; }).length;
+    $('#routine-note').textContent = doneCount + ' of 5 steps done';
+  }
+
+  function renderMoved(week) {
+    var figs = week.figs.filter(function (f) { return !(state.down && f.artefact); });
+    $('#moved').innerHTML =
+      '<div><p class="moved-label" id="moved-h">Step that moved</p>' +
+      '<p class="moved-lead">' + week.lead + '</p></div>' +
+      '<p class="moved-body">' + (state.down ? week.gaOnly : week.body) + '</p>' +
+      '<div class="figs">' + figs.map(function (f) {
+        return '<div class="fig' + (f.artefact ? ' artefact' : '') + '">' +
+          '<p class="fig-label">' + f.label + '</p>' +
+          '<p class="fig-value">' + f.value + '</p>' +
+          '<p class="fig-note">' + f.note + '</p></div>';
+      }).join('') + '</div>' +
+      '<p class="moved-compare">Source: GA4, by device. ' + week.compare + '.</p>';
+  }
+
+  function renderChips(week) {
+    $('#chips').innerHTML = FILTERS.map(function (f) {
+      var n = f.key === 'all' ? week.claims.length : countBy(week.claims, f.key);
+      return '<button type="button" class="chip" data-filter="' + f.key + '" aria-pressed="' + (state.filter === f.key) + '"' +
+        (state.down ? ' disabled' : '') + '>' + f.label +
+        ' <span class="chip-count">' + (state.down ? '' : n) + '</span></button>';
+    }).join('');
+  }
+
+  function evRow(label, value) {
+    var none = value === NONE;
+    return '<div class="ev"><dt>' + label + '</dt><dd' + (none ? ' class="none"' : '') + '>' + value + '</dd></div>';
+  }
+
+  function draftHtml(c) {
+    var d = c.draft;
+    return '<div class="draft" id="draft-' + c.id + '" hidden>' +
+      '<p class="draft-label">Draft ticket, not filed</p>' +
+      (d.existing ? '<p class="draft-existing">' + d.existing + '</p>' : '') +
+      '<p class="draft-title">' + d.title + '</p>' +
+      '<div><h4>Steps</h4><ol>' + d.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></div>' +
+      '<div><h4>Evidence</h4><ul>' + d.evidence.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="actions">' +
+        '<label class="check"><input type="checkbox" data-jira-check="' + c.id + '"> Search Jira first</label>' +
+        '<button type="button" class="btn primary" data-copy="' + c.id + '" disabled>Copy draft</button>' +
+      '</div>' +
+      '<p class="draft-status" id="status-' + c.id + '" aria-live="polite">Nothing is sent from here. Tick the box once Jira has been searched.</p>' +
+      '</div>';
+  }
+
+  function claimHtml(c) {
+    var tags = '<span class="tag ' + c.status + '">' + STATUS_LABEL[c.status] + '</span>' +
+      (c.side ? '<span class="tag side">Side finding</span>' : '');
+    var draftBtn = c.draft
+      ? '<div class="actions"><button type="button" class="btn" data-draft="' + c.id + '" aria-expanded="false" aria-controls="draft-' + c.id + '">Draft ticket</button></div>' + draftHtml(c)
+      : '';
+    return '<li class="claim" data-status="' + c.status + '">' +
+      '<button type="button" class="claim-btn" aria-expanded="false" aria-controls="panel-' + c.id + '" id="btn-' + c.id + '">' +
+        '<span class="claim-head"><span class="claim-tags">' + tags + '</span>' +
+        '<span class="claim-title">' + c.title + '</span></span>' +
+        '<span class="chev" aria-hidden="true"></span>' +
+      '</button>' +
+      '<div class="panel" id="panel-' + c.id + '" role="region" aria-labelledby="btn-' + c.id + '">' +
+        '<div class="panel-inner"><div class="panel-body">' +
+          '<p class="verdict">' + c.verdict + '</p>' +
+          '<dl class="evidence">' +
+            evRow('Recording', c.ev.recording) +
+            evRow('Live check', c.ev.live) +
+            evRow('Code or config', c.ev.code) +
+            evRow('Jira', c.ev.jira) +
+          '</dl>' + draftBtn +
+        '</div></div>' +
+      '</div></li>';
+  }
+
+  function renderClaims(week) {
+    var wrap = $('#claimsWrap');
+    if (state.down) {
+      wrap.innerHTML = '<div class="down" role="status">' +
+        '<p class="down-title">Clarity did not answer: claims not checked</p>' +
+        '<p>No recordings came back for ' + week.focus.toLowerCase() + ', so no claims were written and none are guessed. The GA4 step above still stands.</p>' +
+        '<p class="section-note">The digest runs the routine again once Clarity answers.</p>' +
+        '</div>';
+      $('#live').textContent = 'No claims this week until recordings load.';
+      return;
+    }
+    var list = week.claims.filter(function (c) { return state.filter === 'all' || c.status === state.filter; });
+    $('#live').textContent = 'Showing ' + list.length + ' of ' + week.claims.length + ' claims';
+    if (!list.length) {
+      wrap.innerHTML = '<p class="empty">No ' + state.filter + ' claims this week.</p>';
+      return;
+    }
+    wrap.innerHTML = '<ul class="claims">' + list.map(claimHtml).join('') + '</ul>';
+  }
+
+  function render() {
+    var week = WEEKS[state.week];
+    $$('.seg[data-week]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.week === state.week)); });
+    $('#downBtn').setAttribute('aria-pressed', String(state.down));
+    renderSteps(week);
+    renderMoved(week);
+    renderChips(week);
+    renderClaims(week);
+  }
+
+  function syncUrl() {
+    try {
+      var p = new URLSearchParams(location.search);
+      if (state.week === 'w2') p.set('week', '2'); else p.delete('week');
+      if (state.down) p.set('state', 'down'); else p.delete('state');
+      var q = p.toString();
+      history.replaceState(null, '', location.pathname + (q ? '?' + q : ''));
+    } catch (e) { /* history unavailable */ }
+  }
+
+  function plainText(el) { return (el.innerText || el.textContent || '').trim(); }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button');
+    if (!t) return;
+
+    if (t.dataset.week) {
+      state.week = t.dataset.week;
+      state.filter = 'all';
+      syncUrl(); render();
+      return;
+    }
+    if (t.id === 'downBtn') {
+      state.down = !state.down;
+      syncUrl(); render();
+      return;
+    }
+    if (t.dataset.filter) {
+      state.filter = t.dataset.filter;
+      render();
+      return;
+    }
+    if (t.classList.contains('claim-btn')) {
+      var open = t.getAttribute('aria-expanded') === 'true';
+      t.setAttribute('aria-expanded', String(!open));
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('is-open', !open);
+      return;
+    }
+    if (t.dataset.draft) {
+      var d = document.getElementById('draft-' + t.dataset.draft);
+      var willOpen = t.getAttribute('aria-expanded') !== 'true';
+      t.setAttribute('aria-expanded', String(willOpen));
+      d.hidden = !willOpen;
+      return;
+    }
+    if (t.dataset.copy) {
+      var id = t.dataset.copy;
+      var box = document.getElementById('draft-' + id);
+      var status = document.getElementById('status-' + id);
+      var text = plainText(box.querySelector('.draft-title')) + '\n\n' +
+        $$('ol li', box).map(function (li, i) { return (i + 1) + '. ' + plainText(li); }).join('\n') + '\n\n' +
+        $$('ul li', box).map(function (li) { return '- ' + plainText(li); }).join('\n');
+      var done = function () { status.textContent = 'Copied to the clipboard. Nothing was filed.'; };
+      var fail = function () { status.textContent = 'Copy is not available here. Select the draft text instead.'; };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fail);
+        } else { fail(); }
+      } catch (err) { fail(); }
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var cb = e.target;
+    if (!cb.dataset || !cb.dataset.jiraCheck) return;
+    var id = cb.dataset.jiraCheck;
+    var btn = document.querySelector('[data-copy="' + id + '"]');
+    btn.disabled = !cb.checked;
+    document.getElementById('status-' + id).textContent = cb.checked
+      ? 'Jira searched. Copy the draft into a new ticket or an existing one.'
+      : 'Nothing is sent from here. Tick the box once Jira has been searched.';
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
