@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>LUMAS für Creators</title>
+<link rel="stylesheet" href="../assets/lumas-fonts.css">
+<style>
+@font-face { font-family: 'Archivo'; src: url('../assets/fonts/archivo.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+:root {
+  color-scheme: light;
+  --ink: #1C1A18; --ink-2: #5A5752; --line: #E2D8CC; --line-soft: #EAE2D8;
+  --raised: #F7F1E9; --sunken: #F4EDE2; --page: #FFFFFF; --ivory: #F4EDE2;
+  --display: 'UtileDisplay', 'Helvetica Neue', Arial, sans-serif;
+  --sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --pad: clamp(16px, 4.5vw, 80px);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --head: 64px;
+  --lift: 0 18px 50px -20px rgba(28, 26, 24, 0.38);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 140px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+body.locked { overflow: hidden; }
+img { display: block; max-width: 100%; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wrap { padding: 0 var(--pad); }
+.label { font: 600 13px/1.5 var(--sans); letter-spacing: .1em; text-transform: uppercase; margin: 0; }
+.display { font-family: var(--display); font-weight: 400; letter-spacing: 0; line-height: 1.1; font-synthesis: none; margin: 0; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 26px; border: 1px solid var(--ink); border-radius: 0; background: var(--ink); color: var(--ivory); font: 600 13px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; transition: background .2s, color .2s; }
+.btn:hover { background: #3A3835; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:hover { background: var(--ink); color: var(--ivory); }
+.textlink { display: inline-flex; align-items: center; min-height: 44px; border: 0; background: none; padding: 0; font: 600 13px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+
+/* gate */
+.gate { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; background: var(--ink); color: var(--ivory); }
+.gate[hidden] { display: none; }
+.gate-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--head); padding: 0 var(--pad); }
+.gate .logo { display: block; width: 116px; aspect-ratio: 160 / 30; background: var(--ivory); -webkit-mask: url(../assets/lumas-logo-black.svg) no-repeat center / contain; mask: url(../assets/lumas-logo-black.svg) no-repeat center / contain; }
+.gate .lang { border-color: rgba(244, 237, 226, .3); }
+.gate .lang button { color: rgba(244, 237, 226, .72); }
+.gate .lang button[aria-pressed="true"] { background: var(--ivory); color: var(--ink); }
+.gate-form { align-self: center; justify-self: center; width: min(100%, 960px); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 28px; padding: 0 var(--pad) var(--head); text-align: center; }
+.gate h1 { font-size: clamp(20px, 6vw, 52px); white-space: nowrap; }
+.gate-text { margin: -14px 0 0; font-size: 16px; color: rgba(244, 237, 226, .75); }
+.gate-row { width: min(100%, 440px); display: flex; gap: 10px; }
+.gate input { flex: 1 1 0; min-width: 0; width: 100%; min-height: 48px; border: 1px solid rgba(244, 237, 226, .35); border-radius: 0; padding: 0 14px; background: transparent; color: var(--ivory); }
+.gate input::placeholder { color: rgba(244, 237, 226, .6); }
+.gate input:focus { border-color: var(--ivory); outline: none; }
+.gate .btn { flex: 0 0 auto; padding: 0 22px; background: var(--ivory); color: var(--ink); border-color: var(--ivory); }
+.gate .btn:hover { background: #fff; }
+.gate .err { margin: -12px 0 0; min-height: 22px; font-size: 14px; color: var(--ivory); }
+
+/* header */
+.top { position: sticky; top: 0; z-index: 40; height: var(--head); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 var(--pad); background: rgba(255,255,255,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-soft); }
+.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.brand img { width: 96px; }
+.brand .label { color: var(--ink-2); padding-left: 14px; border-left: 1px solid var(--line); }
+.top-actions { display: flex; align-items: center; gap: 6px; }
+.lang { display: flex; border: 1px solid var(--line); border-radius: 2px; }
+.lang button { min-width: 44px; min-height: 36px; border: 0; background: none; font: 600 13px/1 var(--sans); letter-spacing: .1em; color: var(--ink-2); }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--ivory); }
+.pick-count { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px 0 14px; border: 0; background: none; font: 600 13px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+.pick-count .n { min-width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 12px; background: var(--ink); color: var(--ivory); font-size: 13px; letter-spacing: 0; transition: transform .35s var(--ease); }
+.pick-count .n.bump { transform: scale(1.25); }
+@media (max-width: 600px) { .brand .label { display: none; } .pick-count .word { display: none; } }
+
+/* hero */
+.hero { display: grid; gap: 40px; padding: clamp(36px, 6vw, 88px) var(--pad) clamp(40px, 6vw, 96px); align-items: end; }
+.hero-copy { display: flex; flex-direction: column; gap: 22px; max-width: 620px; }
+.hero h1 { font-size: clamp(38px, 9vw, 64px); white-space: pre-line; text-wrap: balance; }
+.hero .lede { display: grid; gap: 12px; font-size: clamp(16px, 1.15vw, 18px); color: var(--ink-2); max-width: 56ch; }
+.hero .lede p { margin: 0; }
+.hero .lede b { color: var(--ink); font-weight: 600; }
+.hero-cta { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 6px; }
+.hang { display: flex; align-items: flex-end; gap: clamp(16px, 2.4vw, 40px); overflow-x: auto; scrollbar-width: none; padding: 0 0 28px; margin: 0 calc(var(--pad) * -1); padding-left: var(--pad); padding-right: var(--pad); }
+.hang::-webkit-scrollbar { display: none; }
+.hang figure { margin: 0; flex: 0 0 auto; }
+.hang button { display: block; padding: 0; border: 0; background: none; }
+.hang img { height: var(--h, 260px); width: auto; box-shadow: var(--lift); transition: transform .5s var(--ease); }
+.hang button:hover img { transform: translateY(-6px); }
+.hang figcaption { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--ink-2); max-width: 100%; }
+.hang figcaption b { display: block; font-weight: 600; color: var(--ink); }
+@media (min-width: 1000px) {
+  .hero { grid-template-columns: minmax(420px, 5fr) 7fr; }
+  .hero h1 { font-size: clamp(44px, 4.2vw, 68px); }
+  .hang { margin: 0; padding-left: 0; padding-right: 0; justify-content: flex-end; overflow: visible; min-width: 0; }
+  .hang figure { flex: 0 1 auto; min-width: 0; }
+  .hang img { height: auto; max-height: var(--h); max-width: 100%; }
+}
+
+/* steps */
+.steps { background: var(--raised); padding: clamp(40px, 5vw, 72px) var(--pad); }
+.steps-in { display: grid; gap: 28px; }
+.steps h2 { font-size: clamp(28px, 2.6vw, 38px); }
+.steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 44px 1fr; gap: 4px 14px; counter-increment: s; }
+.steps li::before { content: '0' counter(s); grid-row: span 2; font: 400 28px/1 var(--display); padding-top: 2px; }
+.steps li strong { font-weight: 600; }
+.steps li span { color: var(--ink-2); }
+@media (min-width: 900px) {
+  .steps-in { grid-template-columns: 4fr 8fr; align-items: start; }
+  .steps ol { grid-template-columns: repeat(3, 1fr); gap: 40px; }
+}
+
+/* works + toolbar */
+.works { padding: clamp(40px, 5vw, 72px) 0 120px; }
+.works-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 var(--pad) 20px; }
+.works-head h2 { font-size: clamp(30px, 3vw, 46px); }
+.bar { position: sticky; top: var(--head); z-index: 30; background: #fff; border-bottom: 1px solid var(--line-soft); }
+.bar-row { display: flex; align-items: center; gap: 10px; padding: 10px var(--pad); }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 2px; background: #fff; font: 500 14px/1 var(--sans); white-space: nowrap; transition: background .2s, color .2s, border-color .2s; }
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+.chip .c { opacity: .62; margin-left: 4px; font-size: 13px; }
+.search { position: relative; flex: 1 1 200px; min-width: 0; max-width: 340px; margin-left: auto; }
+.search input { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 2px; padding: 0 12px 0 36px; background: #fff; }
+.search input:focus { border-color: var(--ink); outline: none; }
+.search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; }
+.sort { min-height: 40px; border: 1px solid var(--line); border-radius: 4px; padding: 0 30px 0 12px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231C1A18' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 12px center; -webkit-appearance: none; appearance: none; }
+.facets { display: none; }
+.filter-btn { display: inline-flex; align-items: center; gap: 8px; }
+.bar-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 var(--pad) 10px; font-size: 14px; color: var(--ink-2); }
+.bar-meta .textlink { min-height: 32px; font-size: 12px; }
+@media (min-width: 1000px) {
+  .facets { display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 0 var(--pad) 12px; }
+  .facet { display: flex; align-items: center; gap: 8px; }
+  .facet .label { color: var(--ink-2); margin-right: 4px; font-size: 12px; }
+  .facet .chip { min-height: 34px; font-size: 13px; padding: 0 12px; }
+  .filter-btn { display: none; }
+}
+@media (max-width: 999px) {
+  .bar-row.two .sort { display: none; }
+  .search { max-width: none; margin-left: 0; }
+}
+.shared-head { display: none; gap: 18px; max-width: 760px; padding: clamp(36px, 6vw, 88px) var(--pad) clamp(28px, 4vw, 56px); }
+.shared-head h1 { font-size: clamp(36px, 4.6vw, 64px); }
+.shared-head .lede { margin: 0; font-size: clamp(17px, 1.3vw, 19px); color: var(--ink-2); max-width: 46ch; }
+body.shared .shared-head { display: grid; }
+body.shared :is(.hero, .steps, .works-head, .bar) { display: none !important; }
+
+.grid { display: flex; gap: clamp(14px, 2vw, 32px); padding: 28px var(--pad) 0; align-items: flex-start; }
+.col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: clamp(28px, 3vw, 48px); }
+.card { position: relative; }
+.card.enter { animation: rise .7s var(--ease) both; animation-delay: var(--d, 0ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.art { display: block; width: 100%; padding: 0; border: 0; background: var(--raised); }
+.art img { width: 100%; height: auto; transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+.art:hover img { transform: translateY(-4px); box-shadow: var(--lift); }
+.art img.loaded { background: #fff; }
+.meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding-top: 14px; }
+.tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.tags span { padding: 5px 8px 4px; background: var(--sunken); color: var(--ink); font: 500 13px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.tags:empty { display: none; }
+.artist { grid-column: 1; grid-row: 2; margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
+.title { grid-column: 1 / -1; grid-row: 3; margin: 4px 0 0; font: 400 20px/1.2 var(--display); font-synthesis: none; overflow-wrap: break-word; }
+.facts { grid-column: 1 / -1; grid-row: 4; margin: 8px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.facts b { display: block; margin-top: 2px; color: var(--ink); font-weight: 500; white-space: nowrap; }
+.heart { grid-row: 2; grid-column: 2; align-self: center; width: 44px; height: 44px; margin: -12px -10px -12px 0; border: 0; background: none; display: grid; place-items: center; }
+.heart svg { width: 22px; height: 22px; transition: transform .35s var(--ease); }
+.heart path { fill: none; stroke: var(--ink); stroke-width: 1.4; transition: fill .2s; }
+.heart[aria-pressed="true"] path { fill: var(--ink); }
+.heart:active svg { transform: scale(.86); }
+.heart.pop svg { animation: pop .45s var(--ease); }
+@keyframes pop { 40% { transform: scale(1.3); } }
+.empty { display: none; padding: 60px var(--pad); color: var(--ink-2); }
+.empty.on { display: block; }
+
+/* outro: about, why, advice, contact */
+.outro { padding: 0 var(--pad); border-top: 1px solid var(--line-soft); }
+.outro-cols { display: grid; gap: 36px; padding: clamp(40px, 5vw, 72px) 0; }
+.outro-cols > div { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.outro h2 { font-size: clamp(24px, 2.2vw, 32px); }
+.outro p { margin: 0; color: var(--ink-2); max-width: 52ch; }
+.outro .btn { margin-top: 6px; }
+.outro-contact { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 40px; padding: clamp(28px, 3.4vw, 48px) 0; border-top: 1px solid var(--line-soft); }
+.outro-contact > div { display: flex; flex-direction: column; gap: 10px; }
+.outro .mail { font: 400 clamp(20px, 2vw, 26px)/1.3 var(--display); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+@media (min-width: 900px) { .outro-cols { grid-template-columns: repeat(3, 1fr); gap: 48px; } }
+.foot { background: var(--ink); color: var(--ivory); padding: 40px var(--pad) 120px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; }
+.foot a { color: var(--ivory); }
+.foot p { margin: 0; opacity: .8; }
+
+/* selection bar */
+.selbar { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 50; transform: translate(-50%, 140%); width: min(720px, calc(100% - 24px)); display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 14px; background: var(--ink); color: var(--ivory); box-shadow: 0 18px 50px -14px rgba(28,26,24,.55); transition: transform .55s var(--ease); }
+.selbar.on { transform: translate(-50%, 0); }
+.thumbs { display: flex; align-items: center; height: 44px; }
+.thumbs img { height: 40px; width: auto; max-width: 54px; object-fit: contain; margin-left: -8px; outline: 2px solid var(--ink); background: #fff; }
+.thumbs img:first-child { margin-left: 0; }
+.selbar .sum { flex: 1; font-size: 14px; line-height: 1.35; }
+.selbar .btn { background: var(--ivory); color: var(--ink); border-color: var(--ivory); min-height: 44px; padding: 0 18px; }
+.selbar .btn:hover { background: #fff; }
+.selbar .btn { white-space: nowrap; }
+@media (max-width: 520px) {
+  .selbar { gap: 10px; }
+  .selbar .sum { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .selbar .sum small, .selbar .sum .long { display: none; }
+  .thumbs img:nth-last-child(n+3) { display: none; }
+}
+@media (min-width: 521px) { .selbar .sum .short { display: none; } }
+
+/* dialogs */
+dialog:focus { outline: none; }
+dialog { border: 0; padding: 0; color: var(--ink); background: #fff; max-width: none; max-height: none; }
+dialog::backdrop { background: rgba(28,26,24,.42); }
+dialog[open] { animation: dlg .45s var(--ease); }
+@keyframes dlg { from { opacity: 0; transform: translateY(16px); } }
+.x { position: absolute; top: 10px; right: 10px; z-index: 3; width: 44px; height: 44px; border: 0; background: #fff; display: grid; place-items: center; }
+.x svg { width: 18px; height: 18px; }
+
+.detail { width: min(1240px, 100vw); height: min(860px, 100dvh); }
+.detail-in { display: grid; height: 100%; }
+.stage { position: relative; display: flex; flex-direction: column; background: var(--raised); min-height: 0; }
+.stage-img { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: clamp(24px, 4vw, 56px); }
+.stage-img img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; box-shadow: var(--lift); }
+.stage-img img.room { box-shadow: none; }
+.views { display: flex; gap: 8px; padding: 0 20px 18px; justify-content: center; }
+.views[hidden] { display: none; }
+.nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(28,26,24,.12); transition: background .2s; }
+.nav:hover { background: var(--ink); }
+.nav:hover path { stroke: var(--ivory); }
+.nav path { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.nav.prev { left: 14px; } .nav.next { right: 14px; }
+.info { overflow-y: auto; padding: clamp(28px, 3.4vw, 52px); display: flex; flex-direction: column; gap: 18px; }
+.info .title-xl { font: 400 clamp(32px, 3.2vw, 48px)/1.1 var(--display); margin: 0; font-synthesis: none; }
+.info .artist-l { font-size: 16px; margin: 0; }
+.spec { display: grid; gap: 16px; margin: 6px 0; padding: 18px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+.spec > div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; font-size: 15px; }
+.spec dt { color: var(--ink-2); margin: 0; }
+.spec dd { margin: 0; }
+.opts { display: grid; gap: 16px; margin: 6px 0 0; padding: 18px 0 4px; border-top: 1px solid var(--line-soft); }
+.opts .label { display: block; margin-bottom: 8px; color: var(--ink-2); }
+.opt-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.opt { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 500 14px/1.2 var(--sans); text-align: left; }
+.opt[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+.opt:only-child { pointer-events: none; }
+.price-l { font: 400 28px/1 var(--display); margin: 0; }
+.detail-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+@media (min-width: 900px) { .detail-in { grid-template-columns: 7fr 5fr; } }
+@media (max-width: 899px) {
+  .detail { width: 100vw; height: 100dvh; }
+  .detail-in { grid-template-rows: minmax(46vh, 56vh) auto; overflow-y: auto; }
+  .info { overflow: visible; }
+}
+
+.sheet { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(460px, 100vw); height: 100dvh; }
+.sheet-in { display: flex; flex-direction: column; height: 100%; }
+.sheet h2 { font-size: 30px; padding: 28px 24px 18px; border-bottom: 1px solid var(--line-soft); }
+.sheet-list { flex: 1; overflow-y: auto; padding: 8px 24px; margin: 0; list-style: none; }
+.sheet-list li { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+.sheet-list img { justify-self: center; height: 56px; width: auto; max-width: 72px; }
+.sheet-list .t { font: 400 18px/1.2 var(--display); font-synthesis: none; }
+.sheet-list .a { font-size: 13px; color: var(--ink-2); }
+.sheet-list .c { margin-top: 4px; padding: 0; border: 0; background: none; font-size: 13px; color: var(--ink); text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.sheet-list .rm { border: 0; background: none; min-height: 44px; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; color: var(--ink-2); }
+.sheet-foot { padding: 18px 24px max(24px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); display: grid; gap: 10px; }
+.sheet .none { padding: 40px 24px; color: var(--ink-2); }
+
+.fsheet { position: fixed; inset: auto 0 0 0; margin: 0; width: 100vw; max-height: 86dvh; }
+.fsheet-in { display: flex; flex-direction: column; max-height: 86dvh; }
+.fsheet h2 { font-size: 26px; padding: 22px 20px 6px; }
+.fgroups { overflow-y: auto; padding: 8px 20px 12px; display: grid; gap: 22px; }
+.fgroups .label { color: var(--ink-2); margin-bottom: 10px; display: block; }
+.fgroups .chips { flex-wrap: wrap; }
+.fsheet-foot .btn, .fsheet-foot .textlink { white-space: nowrap; }
+.fsheet-foot .btn { padding: 0 18px; }
+.fsheet-foot { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 14px 20px max(18px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); }
+
+.toast { position: fixed; left: 50%; top: 84px; z-index: 120; transform: translate(-50%, -20px); opacity: 0; background: var(--ink); color: var(--ivory); padding: 12px 18px; font-size: 14px; transition: opacity .3s, transform .45s var(--ease); pointer-events: none; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.fly { position: fixed; z-index: 90; pointer-events: none; box-shadow: var(--lift); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body class="locked">
+
+<div class="gate" id="gate">
+  <div class="gate-top">
+    <span class="logo" role="img" aria-label="LUMAS"></span>
+    <div class="lang" role="group" aria-label="Sprache"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
+  </div>
+  <form class="gate-form" id="gateForm" autocomplete="off">
+    <h1 class="display" data-t="gate.title"></h1>
+    <p class="gate-text" data-t="gate.text"></p>
+    <div class="gate-row">
+      <input id="gatePw" type="password" data-ph="gate.ph" aria-label="Passwort">
+      <button class="btn" type="submit" data-t="gate.open"></button>
+    </div>
+    <p class="err" id="gateErr" role="alert"></p>
+  </form>
+</div>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="LUMAS"><img src="../assets/lumas-logo-black.svg" alt="LUMAS"><span class="label" data-t="nav.label"></span></a>
+  <div class="top-actions">
+    <div class="lang" role="group" aria-label="Sprache"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
+    <button class="pick-count" type="button" id="openSel"><span class="word" data-t="nav.selection"></span><span class="n" id="navN">0</span></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="label" data-t="hero.eyebrow"></p>
+      <h1 class="display" data-t="hero.title"></h1>
+      <div class="lede" id="heroLede"></div>
+      <div class="hero-cta">
+        <a class="btn" href="#werke" data-t="hero.cta"></a>
+        <a class="textlink" href="#so-gehts" data-t="hero.how"></a>
+      </div>
+    </div>
+    <div class="hang" id="hang"></div>
+  </section>
+
+  <section class="steps" id="so-gehts">
+    <div class="steps-in">
+      <h2 class="display" data-t="steps.title"></h2>
+      <ol>
+        <li><strong data-t="steps.1h"></strong><span data-t="steps.1"></span></li>
+        <li><strong data-t="steps.2h"></strong><span data-t="steps.2"></span></li>
+        <li><strong data-t="steps.3h"></strong><span data-t="steps.3"></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="works" id="werke">
+    <div class="works-head"><h2 class="display" data-t="works.title"></h2></div>
+    <div class="bar" id="bar">
+      <div class="bar-row">
+        <div class="chips" id="views" role="group"></div>
+        <label class="search" id="searchDesk" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="#1C1A18" stroke-width="1.4"/><path d="M11 11l4 4" stroke="#1C1A18" stroke-width="1.4"/></svg><input type="search" class="q" data-ph="works.search"></label>
+        <select class="sort" id="sortDesk" aria-label="Sortierung" hidden></select>
+      </div>
+      <div class="bar-row two" id="mobileRow">
+        <label class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="#1C1A18" stroke-width="1.4"/><path d="M11 11l4 4" stroke="#1C1A18" stroke-width="1.4"/></svg><input type="search" class="q" data-ph="works.search"></label>
+        <button class="chip filter-btn" type="button" id="openFilters"><span data-t="works.filter"></span><span class="c" id="fCount"></span></button>
+      </div>
+      <div class="facets" id="facets"></div>
+      <div class="bar-meta"><span id="count"></span><button class="textlink" type="button" id="reset" data-t="works.reset" hidden></button></div>
+    </div>
+    <div class="shared-head">
+      <p class="label" data-t="shared.eyebrow"></p>
+      <h1 class="display" id="sharedTitle"></h1>
+      <p class="lede" data-t="shared.text"></p>
+      <div class="hero-cta"><button class="btn" type="button" id="adopt" data-t="shared.adopt"></button><a class="textlink" id="seeAll" data-t="shared.all"></a></div>
+    </div>
+    <div class="grid" id="grid" aria-live="polite"></div>
+    <p class="empty" id="empty" data-t="works.empty"></p>
+  </section>
+
+  <section class="outro" id="kontakt">
+    <div class="outro-cols">
+      <div><p class="label" data-t="about.eyebrow"></p><h2 class="display" data-t="about.title"></h2><p data-t="about.text"></p></div>
+      <div><p class="label" data-t="why.eyebrow"></p><h2 class="display" data-t="why.title"></h2><p data-t="why.text"></p></div>
+      <div><p class="label" data-t="consult.eyebrow"></p><h2 class="display" data-t="consult.title"></h2><p data-t="consult.text"></p><a class="btn ghost" id="consultBtn" data-t="consult.cta"></a></div>
+    </div>
+    <div class="outro-contact">
+      <div><p class="label" data-t="contact.eyebrow"></p><h2 class="display" data-t="contact.title"></h2><p data-t="contact.text"></p></div>
+      <a class="mail" id="mailLink"></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>LUMAS · <a href="https://www.lumas.de" rel="noopener">lumas.de</a></p>
+  <p data-t="foot.prices"></p>
+</footer>
+
+<div class="selbar" id="selbar" aria-live="polite">
+  <div class="thumbs" id="thumbs"></div>
+  <div class="sum" id="selSum"></div>
+  <button class="btn" type="button" id="openSel2" data-t="sel.view"></button>
+</div>
+
+<dialog class="detail" id="detail" aria-labelledby="dTitle" tabindex="-1">
+  <button class="x" type="button" data-close aria-label="Schließen"><svg viewBox="0 0 18 18"><path d="M2 2l14 14M16 2L2 16" stroke="#1C1A18" stroke-width="1.5"/></svg></button>
+  <div class="detail-in">
+    <div class="stage">
+      <div class="stage-img"><img id="dImg" alt=""></div>
+      <div class="views" id="dViews"></div>
+      <button class="nav prev" type="button" id="dPrev" aria-label="Vorheriges Werk"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></button>
+      <button class="nav next" type="button" id="dNext" aria-label="Nächstes Werk"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+    </div>
+    <div class="info">
+      <p class="tags" id="dTags"></p>
+      <p class="artist-l" id="dArtist"></p>
+      <h2 class="title-xl" id="dTitle"></h2>
+      <div class="opts" id="dOpts"></div>
+      <dl class="spec" id="dSpec"></dl>
+      <p class="price-l" id="dPrice"></p>
+      <div class="detail-cta">
+        <button class="btn" type="button" id="dPick"></button>
+        <a class="textlink" id="dLink" target="_blank" rel="noopener" data-t="detail.link"></a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sTitle" tabindex="-1">
+  <button class="x" type="button" data-close aria-label="Schließen"><svg viewBox="0 0 18 18"><path d="M2 2l14 14M16 2L2 16" stroke="#1C1A18" stroke-width="1.5"/></svg></button>
+  <div class="sheet-in">
+    <h2 class="display" id="sTitle" data-t="sel.title"></h2>
+    <ul class="sheet-list" id="sList"></ul>
+    <p class="none" id="sNone" data-t="sel.none"></p>
+    <div class="sheet-foot" id="sFoot">
+      <a class="btn" id="sMail" data-t="sel.mail"></a>
+      <button class="btn ghost" type="button" id="sLink" data-t="sel.link"></button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="fsheet" id="fsheet" aria-labelledby="fTitle" tabindex="-1">
+  <div class="fsheet-in">
+    <h2 class="display" id="fTitle" data-t="works.filter"></h2>
+    <div class="fgroups" id="fgroups"></div>
+    <div class="fsheet-foot"><button class="textlink" type="button" id="fReset" data-t="works.reset"></button><button class="btn" type="button" data-close id="fShow"></button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const WORKS = [{"id":"19966","path":"massimo_colonna/funivia_ii/","artist":"Massimo Colonna","title":"Funivia II","year":"2026","img":"mcn77","sizes":[[93,120]],"ratio":1.293,"orientation":"portrait","from":1190,"new":true,"fav":true,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Interieurs"],"released":1790805600,"pop":1},{"id":"19848","path":"niki_hare/what_now/","artist":"Niki Hare","title":"What Now","year":"2026","img":"nha37","sizes":[[57,42]],"ratio":0.737,"orientation":"landscape","from":599,"new":true,"fav":true,"large":false,"finishes":[],"copies":[150],"signed":true,"colours":["warm"],"topics":["Konzept / Kreation"],"released":1790805600,"pop":2},{"id":"19890","path":"luc_dratwa/love_over_the_city/","artist":"Luc Dratwa","title":"Love over the City","year":"2026","img":"ldr115","sizes":[[39,55],[57,80],[86,120]],"ratio":1.395,"orientation":"portrait","from":549,"new":true,"fav":true,"large":false,"finishes":["X","A"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Architektur / City"],"released":1790805600,"pop":4},{"id":"19895","path":"marta_contreras_simo/philomene/","artist":"Marta Contreras Simó","title":"Philomène","year":"2025","img":"mcs55","sizes":[[40,40],[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":449,"new":true,"fav":true,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":[],"topics":["Portrait"],"released":1790805600,"pop":10},{"id":"19831","path":"daniel_kordan/moonrise_over_greenland/","artist":"Daniel Kordan","title":"Moonrise over Greenland","year":"2017","img":"dko21","sizes":[[50,40],[75,60],[100,80]],"ratio":0.8,"orientation":"landscape","from":349,"new":true,"fav":true,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["violet"],"topics":["Landschaft"],"released":1790805600,"pop":12},{"id":"20030","path":"massimo_colonna/swan_ii/","artist":"Massimo Colonna","title":"Swan II","year":"2026","img":"mcn80","sizes":[[80,100],[112,140]],"ratio":1.25,"orientation":"portrait","from":1050,"new":true,"fav":true,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Tiere","Konzept / Kreation","Interieurs"],"released":1790805600,"pop":13},{"id":"19626","path":"beatrice_hug/sphaera_vibrant/","artist":"Beatrice Hug","title":"Sphaera Vibrant","year":"2025","img":"bhu105","sizes":[[100,100]],"ratio":1.0,"orientation":"square","from":2290,"new":true,"fav":true,"large":false,"finishes":["X"],"copies":[100],"signed":true,"colours":["violet"],"topics":["Abstrakt / Graphisch"],"released":1790805600,"pop":15},{"id":"20039","path":"carla_sa_fernandes/oneness_30/","artist":"Carla Sá Fernandes","title":"Oneness #30","year":"2026","img":"csf10","sizes":[[45,60],[75,100],[105,140]],"ratio":1.333,"orientation":"portrait","from":449,"new":true,"fav":true,"large":true,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Abstrakt / Graphisch","Konzept / Kreation"],"released":1790805600,"pop":16},{"id":"19496","path":"claudio_gotsch/staila/","artist":"Claudio Gotsch","title":"Staila","year":"2025","img":"cgo158","sizes":[[32,60],[48,90],[64,120]],"ratio":1.875,"orientation":"portrait","from":449,"new":true,"fav":true,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Tiere"],"released":1790805600,"pop":17},{"id":"19897","path":"marta_contreras_simo/hwan/","artist":"Marta Contreras Simó","title":"Hwan","year":"2026","img":"mcs61","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":990,"new":true,"fav":true,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Asien","Portrait"],"released":1790805600,"pop":18},{"id":"19844","path":"edward_b_gordon/nach_dem_fest/","artist":"Edward B. Gordon","title":"Nach dem Fest","year":"2025","img":"ebg27","sizes":[[32,40],[80,100]],"ratio":1.25,"orientation":"portrait","from":499,"new":true,"fav":true,"large":false,"finishes":["P","A","F"],"copies":[100],"signed":true,"colours":["bw","warm"],"topics":["Menschen"],"released":1790805600,"pop":20},{"id":"19894","path":"marta_contreras_simo/nina/","artist":"Marta Contreras Simó","title":"Nina","year":"2026","img":"mcs52","sizes":[[40,40],[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":449,"new":true,"fav":true,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":[],"topics":["Portrait"],"released":1790805600,"pop":22},{"id":"19914","path":"claudia_sauter/skiing_fashion/","artist":"Claudia Sauter","title":"Skiing Fashion","year":"2025","img":"csa01","sizes":[[40,40],[70,70],[100,100]],"ratio":1.0,"orientation":"square","from":449,"new":true,"fav":true,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Menschen","Portrait","Sport"],"released":1790805600,"pop":23},{"id":"19916","path":"claudia_sauter/skiing_red/","artist":"Claudia Sauter","title":"Skiing Red","year":"2025","img":"csa07","sizes":[[40,40],[70,70],[100,100]],"ratio":1.0,"orientation":"square","from":449,"new":true,"fav":true,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Menschen","Portrait","Sport"],"released":1790805600,"pop":26},{"id":"19971","path":"axel_crieger/katz_deli/","artist":"Axel Crieger","title":"Katz Deli","year":"2022","img":"acr20","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":true,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":27},{"id":"20044","path":"marianna_gefen/blue_moon/","artist":"Marianna Gefen","title":"Blue Moon","year":"2024","img":"mgf02","sizes":[[30,43]],"ratio":1.433,"orientation":"portrait","from":499,"new":true,"fav":true,"large":false,"finishes":["F"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation","Menschen","Portrait"],"released":1790805600,"pop":28},{"id":"20025","path":"guachinarte/over_the_city/","artist":"Guachinarte","title":"Over the City","year":"2026","img":"gua59","sizes":[[95,60],[142,90]],"ratio":0.632,"orientation":"landscape","from":899,"new":true,"fav":true,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City"],"released":1790805600,"pop":29},{"id":"19893","path":"luc_dratwa/silent/","artist":"Luc Dratwa","title":"Silent","year":"2026","img":"ldr124","sizes":[[61,81],[91,121]],"ratio":1.333,"orientation":"portrait","from":899,"new":true,"fav":true,"large":false,"finishes":["X"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Landschaft"],"released":1790805600,"pop":30},{"id":"19913","path":"isabelle_menin/underwater_love_03/","artist":"Isabelle Menin","title":"Underwater Love 03","year":"2026","img":"ime191","sizes":[[72,90],[96,120],[120,150],[144,180]],"ratio":1.25,"orientation":"portrait","from":950,"new":true,"fav":true,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Konzept / Kreation","Blumen"],"released":1790805600,"pop":31},{"id":"19921","path":"daniel_kordan/south_korean_pine/","artist":"Daniel Kordan","title":"South Korean Pine","year":"2019","img":"dko36","sizes":[[50,40],[75,60],[100,80]],"ratio":0.8,"orientation":"landscape","from":349,"new":true,"fav":true,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":[],"topics":["Landschaft"],"released":1790805600,"pop":32},{"id":"19940","path":"marianna_gefen/favourites/","artist":"Marianna Gefen","title":"Favourites","year":"2026","img":"mgf11","sizes":[[180,90]],"ratio":0.5,"orientation":"landscape","from":1990,"new":true,"fav":true,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Menschen","Portrait"],"released":1790805600,"pop":35},{"id":"19903","path":"javier_soler_esplugues/match_point/","artist":"Javier Soler Esplugues","title":"Match Point","year":"2026","img":"jso29","sizes":[[90,90],[120,120]],"ratio":1.0,"orientation":"square","from":990,"new":true,"fav":true,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["green","warm"],"topics":["Menschen"],"released":1790805600,"pop":36},{"id":"19947","path":"daria_petrilli/the_dance_teacher/","artist":"Daria Petrilli","title":"The Dance Teacher","year":"2026","img":"dpe35","sizes":[[48,60],[64,80],[80,100]],"ratio":1.25,"orientation":"portrait","from":499,"new":true,"fav":true,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["green","warm"],"topics":["Blumen","Menschen"],"released":1790805600,"pop":37},{"id":"19953","path":"kevin_boyle/rain_dance/","artist":"Kevin Boyle","title":"Rain Dance","year":"2022","img":"kby07","sizes":[[75,75],[105,105],[160,160]],"ratio":1.0,"orientation":"square","from":799,"new":true,"fav":true,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation","Landschaft"],"released":1790805600,"pop":38},{"id":"19981","path":"axel_crieger/cest_la_vie/","artist":"Axel Crieger","title":"C'est la vie","year":"2014","img":"acr44","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":true,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":39},{"id":"19982","path":"axel_crieger/imagen/","artist":"Axel Crieger","title":"Imagen","year":"2016","img":"acr47","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":true,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Celebrity"],"released":1790805600,"pop":40},{"id":"20059","path":"manu_grinspan/feline/","artist":"Manu Grinspan","title":"Féline","year":"2026","img":"mgi55","sizes":[[101,101]],"ratio":1.0,"orientation":"square","from":1990,"new":true,"fav":false,"large":false,"finishes":["X"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Portrait"],"released":1790805600,"pop":41},{"id":"19965","path":"axel_crieger/review/","artist":"Axel Crieger","title":"Review","year":"2015","img":"acr05","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":44},{"id":"20035","path":"gavin_evans/double_take/","artist":"Gavin Evans","title":"Double Take","year":"1995","img":"gve54","sizes":[[60,60],[100,100]],"ratio":1.0,"orientation":"square","from":1790,"new":true,"fav":false,"large":false,"finishes":["X"],"copies":[500],"signed":true,"colours":[],"topics":["Celebrity","Menschen","Portrait"],"released":1790805600,"pop":45},{"id":"19842","path":"carol_muthiga_oyekunle/alice-1/","artist":"Carol Muthiga-Oyekunle","title":"Alice","year":"2026","img":"cmu45","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour","violet"],"topics":["Menschen","Portrait"],"released":1790805600,"pop":46},{"id":"19880","path":"hans_truoel/daredevils_i/","artist":"Hans Truöl","title":"Daredevils I","year":"1958","img":"htr02","sizes":[[69,84]],"ratio":1.333,"orientation":"portrait","from":599,"new":true,"fav":false,"large":false,"finishes":["H"],"copies":[100],"signed":false,"colours":["bw"],"topics":["Landschaft"],"released":1790805600,"pop":47},{"id":"19824","path":"craig_alan/marilyn/","artist":"Craig Alan","title":"Marilyn","year":"2021","img":"caa25","sizes":[[49,60],[73,90],[98,120]],"ratio":1.224,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["warm"],"topics":["Konzept / Kreation","Menschen"],"released":1790805600,"pop":52},{"id":"19899","path":"karoline_kroiss/what_remains/","artist":"Karoline Kroiss","title":"What remains","year":"2023","img":"kki03","sizes":[[55,60],[92,100]],"ratio":1.087,"orientation":"square","from":549,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":[],"topics":["Menschen"],"released":1790805600,"pop":53},{"id":"19979","path":"axel_crieger/central_park/","artist":"Axel Crieger","title":"Central Park","year":"2014","img":"acr38","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":54},{"id":"19847","path":"niki_hare/you_are_pure_gold/","artist":"Niki Hare","title":"You are pure gold","year":"2026","img":"nha36","sizes":[[42,57]],"ratio":1.357,"orientation":"portrait","from":699,"new":true,"fav":false,"large":false,"finishes":[],"copies":[150],"signed":true,"colours":[],"topics":["Konzept / Kreation"],"released":1790805600,"pop":58},{"id":"19942","path":"andres_galeano/sky_studies_16/","artist":"Andrés Galeano","title":"Sky Studies #16","year":"2019","img":"aga01","sizes":[[80,56],[120,85]],"ratio":0.708,"orientation":"landscape","from":699,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation"],"released":1790805600,"pop":59},{"id":"19970","path":"axel_crieger/brooklyn/","artist":"Axel Crieger","title":"Brooklyn","year":"2022","img":"acr17","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":60},{"id":"20052","path":"marianna_gefen/midnight_blue/","artist":"Marianna Gefen","title":"Midnight Blue","year":"2023","img":"mgf10","sizes":[[30,43]],"ratio":1.433,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["F"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation","Menschen","Portrait"],"released":1790805600,"pop":61},{"id":"19954","path":"almir_reis/palm_springs_dream_ii/","artist":"Almir Reis","title":"Palm Springs Dream II","year":"2021","img":"alr01","sizes":[[101,101]],"ratio":1.0,"orientation":"square","from":1990,"new":true,"fav":false,"large":false,"finishes":["X"],"copies":[100],"signed":true,"colours":["blue","bw"],"topics":["Architektur / City","Konzept / Kreation","Wasser"],"released":1790805600,"pop":62},{"id":"19896","path":"marta_contreras_simo/danna_sofia/","artist":"Marta Contreras Simó","title":"Danna Sofía","year":"2026","img":"mcs58","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":990,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Portrait"],"released":1790805600,"pop":63},{"id":"19928","path":"anton_sparx/life_in_peace/","artist":"Anton Sparx","title":"Life in Peace","year":"2026","img":"asp27","sizes":[[101,101]],"ratio":1.0,"orientation":"square","from":1990,"new":true,"fav":false,"large":false,"finishes":["X"],"copies":[100],"signed":true,"colours":["colour","green","warm"],"topics":["Konzept / Kreation"],"released":1790805600,"pop":65},{"id":"19827","path":"claire_denarie_soffietti/african_sky_blue/","artist":"Claire Denarié-Soffietti","title":"African Sky Blue","year":"2025","img":"cso16","sizes":[[50,50],[90,90],[120,120]],"ratio":1.0,"orientation":"square","from":549,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Landschaft"],"released":1790805600,"pop":69},{"id":"19881","path":"hans_truoel/daredevils_ii/","artist":"Hans Truöl","title":"Daredevils II","year":"1958","img":"htr03","sizes":[[45,60]],"ratio":1.333,"orientation":"portrait","from":599,"new":true,"fav":false,"large":false,"finishes":["P"],"copies":[100],"signed":false,"colours":["bw"],"topics":["Landschaft"],"released":1790805600,"pop":70},{"id":"19882","path":"hans_truoel/daredevils_iii/","artist":"Hans Truöl","title":"Daredevils III","year":"1958","img":"htr04","sizes":[[45,60]],"ratio":1.333,"orientation":"portrait","from":599,"new":true,"fav":false,"large":false,"finishes":["P"],"copies":[100],"signed":false,"colours":["bw"],"topics":["Landschaft"],"released":1790805600,"pop":71},{"id":"19972","path":"axel_crieger/drive/","artist":"Axel Crieger","title":"Drive","year":"2014","img":"acr23","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":72},{"id":"19978","path":"axel_crieger/lumiere/","artist":"Axel Crieger","title":"Lumiere","year":"2014","img":"acr35","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":73},{"id":"19980","path":"axel_crieger/madison_avenue/","artist":"Axel Crieger","title":"Madison Avenue","year":"2014","img":"acr41","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":74},{"id":"19984","path":"axel_crieger/north_by_northwest/","artist":"Axel Crieger","title":"North by Northwest","year":"2016","img":"acr53","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":75},{"id":"20034","path":"chris_frost/whispers_of_winter/","artist":"Chris Frost","title":"Whispers of Winter","year":"2023","img":"cfr13","sizes":[[50,70],[73,100]],"ratio":1.37,"orientation":"portrait","from":1390,"new":true,"fav":false,"large":false,"finishes":["F"],"copies":[100],"signed":true,"colours":[],"topics":["Landschaft"],"released":1790805600,"pop":76},{"id":"20040","path":"carla_sa_fernandes/oneness_32/","artist":"Carla Sá Fernandes","title":"Oneness #32","year":"2026","img":"csf13","sizes":[[45,60],[75,100],[105,140]],"ratio":1.333,"orientation":"portrait","from":449,"new":true,"fav":false,"large":true,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Abstrakt / Graphisch","Konzept / Kreation"],"released":1790805600,"pop":77},{"id":"19911","path":"isabelle_menin/underwater_love_01/","artist":"Isabelle Menin","title":"Underwater Love 01","year":"2026","img":"ime183","sizes":[[72,90],[96,120]],"ratio":1.25,"orientation":"portrait","from":950,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Konzept / Kreation","Blumen"],"released":1790805600,"pop":78},{"id":"19862","path":"matthew_cusick/rising_sea/","artist":"Matthew Cusick","title":"Rising Sea","year":"2026","img":"mcu43","sizes":[[105,66],[133,75]],"ratio":0.562,"orientation":"landscape","from":1390,"new":true,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":["blue","violet"],"topics":["Konzept / Kreation","Wasser"],"released":1790805600,"pop":79},{"id":"19499","path":"claudio_gotsch/pirat/","artist":"Claudio Gotsch","title":"Pirat","year":"2025","img":"cgo167","sizes":[[100,90]],"ratio":0.902,"orientation":"square","from":1150,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Tiere"],"released":1790805600,"pop":80},{"id":"19537","path":"claudio_gotsch/baby_blue/","artist":"Claudio Gotsch","title":"Baby Blue","year":"2025","img":"cgo170","sizes":[[105,90]],"ratio":0.857,"orientation":"landscape","from":1090,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Tiere"],"released":1790805600,"pop":81},{"id":"19843","path":"carol_muthiga_oyekunle/octavia/","artist":"Carol Muthiga-Oyekunle","title":"Octavia","year":"2026","img":"cmu46","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour","warm"],"topics":["Menschen","Portrait"],"released":1790805600,"pop":82},{"id":"19915","path":"claudia_sauter/skiing_in_the_blue/","artist":"Claudia Sauter","title":"Skiing in the Blue","year":"2026","img":"csa04","sizes":[[104,104]],"ratio":1.0,"orientation":"square","from":1090,"new":true,"fav":false,"large":false,"finishes":["S"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Menschen","Portrait","Sport"],"released":1790805600,"pop":83},{"id":"19950","path":"stephen_haley/open_plan/","artist":"Stephen Haley","title":"Open Plan","year":"2026","img":"sha26","sizes":[[100,43],[180,77]],"ratio":0.429,"orientation":"landscape","from":1050,"new":true,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour","green","warm"],"topics":["Architektur / City","Konzept / Kreation","Interieurs"],"released":1790805600,"pop":84},{"id":"19902","path":"javier_soler_esplugues/chasing_birdies/","artist":"Javier Soler Esplugues","title":"Chasing birdies","year":"2026","img":"jso26","sizes":[[50,50],[90,90],[120,120]],"ratio":1.0,"orientation":"square","from":499,"new":true,"fav":false,"large":false,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["green","warm"],"topics":["Menschen"],"released":1790805600,"pop":89},{"id":"19909","path":"werner_pawlok/villa_palagonia_xi_bagheria/","artist":"Werner Pawlok","title":"Villa Palagonia XI, Bagheria","year":"2026","img":"wpa426","sizes":[[67,50],[107,80],[147,110],[187,140]],"ratio":0.749,"orientation":"landscape","from":599,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour","green"],"topics":["Interieurs"],"released":1790805600,"pop":90},{"id":"19925","path":"sandra_rauch/neon_never_sleeps/","artist":"Sandra Rauch","title":"Neon Never Sleeps","year":"2026","img":"sra89","sizes":[[90,60],[120,80],[150,100]],"ratio":0.667,"orientation":"landscape","from":799,"new":true,"fav":false,"large":true,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["blue","colour","warm"],"topics":["Architektur / City","Konzept / Kreation"],"released":1790805600,"pop":91},{"id":"19926","path":"sandra_rauch/paris_mon_amour/","artist":"Sandra Rauch","title":"Paris, Mon Amour","year":"2026","img":"sra92","sizes":[[90,60],[120,80],[150,100]],"ratio":0.667,"orientation":"landscape","from":799,"new":true,"fav":false,"large":true,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["blue","colour","warm"],"topics":["Architektur / City","Konzept / Kreation"],"released":1790805600,"pop":92},{"id":"19943","path":"andres_galeano/sky_studies_17/","artist":"Andrés Galeano","title":"Sky Studies #17","year":"2019","img":"aga03","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["blue","colour"],"topics":["Konzept / Kreation"],"released":1790805600,"pop":93},{"id":"19960","path":"daniel_reiter/panoramic_wave-1/","artist":"Daniel Reiter","title":"Panoramic Wave II","year":"2025","img":"dre56","sizes":[[90,30],[180,60]],"ratio":0.333,"orientation":"landscape","from":699,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Wasser"],"released":1790805600,"pop":94},{"id":"19963","path":"pep_ventosa/the_great_torii_gate/","artist":"Pep Ventosa","title":"The Great Torii Gate","year":"2021","img":"pve243","sizes":[[72,54],[147,110]],"ratio":0.748,"orientation":"landscape","from":599,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":[],"topics":["Landschaft"],"released":1790805600,"pop":95},{"id":"19969","path":"axel_crieger/elegant/","artist":"Axel Crieger","title":"Elegant","year":"2016","img":"acr14","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":96},{"id":"19983","path":"axel_crieger/birdie/","artist":"Axel Crieger","title":"Birdie","year":"2015","img":"acr50","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":97},{"id":"19968","path":"axel_crieger/requiem/","artist":"Axel Crieger","title":"Requiem","year":"2019","img":"acr11","sizes":[[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":999,"new":true,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":98},{"id":"19828","path":"claire_denarie_soffietti/bol_dair/","artist":"Claire Denarié-Soffietti","title":"Bol d'Air","year":"2026","img":"cso19","sizes":[[90,90],[120,120]],"ratio":1.0,"orientation":"square","from":1090,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Landschaft"],"released":1790805600,"pop":99},{"id":"19832","path":"daniel_kordan/tuscany_spring/","artist":"Daniel Kordan","title":"Tuscany Spring","year":"2016","img":"dko24","sizes":[[100,80]],"ratio":0.8,"orientation":"landscape","from":1050,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["green"],"topics":["Landschaft"],"released":1790805600,"pop":104},{"id":"19498","path":"claudio_gotsch/semeli/","artist":"Claudio Gotsch","title":"Semeli","year":"2025","img":"cgo164","sizes":[[72,60],[108,90],[144,120]],"ratio":0.833,"orientation":"landscape","from":649,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Tiere"],"released":1790805600,"pop":107},{"id":"19874","path":"andrey_yakovlev_lili_aleeva/orchid/","artist":"Andrey Yakovlev & Lili Aleeva","title":"Orchid","year":"2025","img":"ala76","sizes":[[44,60],[73,100],[102,140]],"ratio":1.373,"orientation":"portrait","from":499,"new":true,"fav":false,"large":true,"finishes":["P","A","F"],"copies":[100],"signed":true,"colours":[],"topics":["Portrait"],"released":1790805600,"pop":108},{"id":"19878","path":"tobias_stutz/hoppers_seapub/","artist":"Tobias Stutz","title":"Hoppers Seapub","year":"2026","img":"tst22","sizes":[[54,30],[108,60],[180,100]],"ratio":0.556,"orientation":"landscape","from":399,"new":true,"fav":false,"large":true,"finishes":[],"copies":[100],"signed":true,"colours":["colour"],"topics":["Interieurs"],"released":1790805600,"pop":109},{"id":"20017","path":"isabelle_menin/moments_enchantes/","artist":"Isabelle Menin","title":"Moments enchantés","year":"2026","img":"ime192","sizes":[[40,100],[60,150]],"ratio":2.5,"orientation":"portrait","from":5290,"new":true,"fav":false,"large":true,"finishes":["A"],"copies":[50],"signed":true,"colours":["colour"],"topics":["Blumen"],"released":1790805600,"pop":110},{"id":"20043","path":"marianna_gefen/significant_other/","artist":"Marianna Gefen","title":"Significant Other","year":"2026","img":"mgf01","sizes":[[30,43]],"ratio":1.433,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["F"],"copies":[100],"signed":true,"colours":["violet"],"topics":["Konzept / Kreation","Menschen","Portrait"],"released":1790805600,"pop":111},{"id":"20047","path":"marianna_gefen/bloom/","artist":"Marianna Gefen","title":"Bloom","year":"2020","img":"mgf05","sizes":[[30,43]],"ratio":1.433,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["F"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Menschen","Portrait"],"released":1790805600,"pop":112},{"id":"20048","path":"marianna_gefen/just_in_time/","artist":"Marianna Gefen","title":"Just in Time","year":"2021","img":"mgf06","sizes":[[30,43]],"ratio":1.433,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["F"],"copies":[100],"signed":true,"colours":["green"],"topics":["Konzept / Kreation","Menschen","Portrait"],"released":1790805600,"pop":113},{"id":"20049","path":"marianna_gefen/restless/","artist":"Marianna Gefen","title":"Restless","year":"2022","img":"mgf07","sizes":[[30,43]],"ratio":1.433,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["F"],"copies":[100],"signed":true,"colours":["blue","warm"],"topics":["Konzept / Kreation","Menschen","Portrait"],"released":1790805600,"pop":114},{"id":"20050","path":"marianna_gefen/something_better/","artist":"Marianna Gefen","title":"Something Better","year":"2021","img":"mgf08","sizes":[[30,43]],"ratio":1.433,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["F"],"copies":[100],"signed":true,"colours":["green"],"topics":["Konzept / Kreation","Menschen","Portrait"],"released":1790805600,"pop":115},{"id":"19875","path":"andrey_yakovlev_lili_aleeva/the_golden_flower/","artist":"Andrey Yakovlev & Lili Aleeva","title":"The Golden Flower","year":"2025","img":"ala79","sizes":[[65,80],[75,100],[105,140]],"ratio":1.333,"orientation":"portrait","from":990,"new":true,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Portrait"],"released":1790805600,"pop":117},{"id":"19891","path":"luc_dratwa/mountains_2/","artist":"Luc Dratwa","title":"Your Mountains","year":"2026","img":"ldr118","sizes":[[61,81],[91,121]],"ratio":1.333,"orientation":"portrait","from":899,"new":true,"fav":false,"large":false,"finishes":["X"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Landschaft"],"released":1790805600,"pop":118},{"id":"20006","path":"david_burton_trunk_archive/masquerade_party/","artist":"David Burton | Trunk Archive","title":"Masquerade Party","year":"2010","img":"trn217","sizes":[[90,60]],"ratio":0.667,"orientation":"landscape","from":899,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Fashion","Menschen"],"released":1790805600,"pop":119},{"id":"19949","path":"beatrice_hug/mystic_sphaera/","artist":"Beatrice Hug","title":"Mystic Sphaera","year":"2026","img":"bhu109","sizes":[[101,101]],"ratio":1.0,"orientation":"square","from":1290,"new":true,"fav":false,"large":false,"finishes":["X"],"copies":[100],"signed":true,"colours":["blue","violet"],"topics":["Abstrakt / Graphisch"],"released":1790805600,"pop":129},{"id":"19856","path":"kate_shaw/invisible_harmonics/","artist":"Kate Shaw","title":"Invisible Harmonics","year":"2026","img":"ksh18","sizes":[[40,50],[60,75]],"ratio":1.25,"orientation":"portrait","from":1199,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Landschaft"],"released":1790805600,"pop":135},{"id":"19905","path":"werner_pawlok/palazzo_biscari_v_catania/","artist":"Werner Pawlok","title":"Palazzo Biscari V, Catania","year":"2026","img":"wpa411","sizes":[[67,50],[107,80],[147,110],[187,140]],"ratio":0.749,"orientation":"landscape","from":599,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour","violet"],"topics":["Interieurs"],"released":1790805600,"pop":136},{"id":"19907","path":"werner_pawlok/villa_malfitano_whitaker_v_palermo/","artist":"Werner Pawlok","title":"Villa Malfitano Whitaker V, Palermo","year":"2026","img":"wpa419","sizes":[[45,67],[73,110],[89,133]],"ratio":1.494,"orientation":"portrait","from":599,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Interieurs"],"released":1790805600,"pop":137},{"id":"19974","path":"axel_crieger/rive_gauche/","artist":"Axel Crieger","title":"Rive Gauche","year":"2013","img":"acr29","sizes":[[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":999,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":138},{"id":"20036","path":"carla_sa_fernandes/beyond_the_horizon_50/","artist":"Carla Sá Fernandes","title":"Beyond the Horizon #50","year":"2025","img":"csf01","sizes":[[60,40],[100,67],[140,94]],"ratio":0.671,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["warm"],"topics":["Abstrakt / Graphisch","Konzept / Kreation"],"released":1790805600,"pop":139},{"id":"20051","path":"marianna_gefen/heartbreaker/","artist":"Marianna Gefen","title":"Heartbreaker","year":"2021","img":"mgf09","sizes":[[30,43]],"ratio":1.433,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["F"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Menschen","Portrait"],"released":1790805600,"pop":140},{"id":"19866","path":"chris_riley/freedom/","artist":"Chris Riley","title":"Freedom","year":"2026","img":"cri12","sizes":[[100,75],[137,104]],"ratio":0.752,"orientation":"landscape","from":1090,"new":true,"fav":false,"large":true,"finishes":["S"],"copies":[100],"signed":true,"colours":["blue","green"],"topics":["Architektur / City","Wasser"],"released":1790805600,"pop":142},{"id":"19834","path":"daniel_kordan/toxic_ijen/","artist":"Daniel Kordan","title":"Toxic Ijen","year":"2016","img":"dko30","sizes":[[100,80]],"ratio":0.8,"orientation":"landscape","from":1050,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["violet"],"topics":["Landschaft"],"released":1790805600,"pop":143},{"id":"19952","path":"kevin_boyle/downstream/","artist":"Kevin Boyle","title":"Downstream","year":"2023","img":"kby04","sizes":[[78,105]],"ratio":1.333,"orientation":"portrait","from":1099,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation","Landschaft"],"released":1790805600,"pop":144},{"id":"19908","path":"werner_pawlok/villa_palagonia_vii_bagheria/","artist":"Werner Pawlok","title":"Villa Palagonia VII, Bagheria","year":"2026","img":"wpa422","sizes":[[107,80]],"ratio":0.749,"orientation":"landscape","from":1090,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour","warm"],"topics":["Interieurs"],"released":1790805600,"pop":145},{"id":"19967","path":"axel_crieger/fairytale/","artist":"Axel Crieger","title":"Fairytale","year":"2018","img":"acr08","sizes":[[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":999,"new":true,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":146},{"id":"19991","path":"pamela_hanson_trunk_archive/dreaming_of_paris/","artist":"Pamela Hanson | Trunk Archive","title":"Dreaming of Paris","year":"2024","img":"trn214","sizes":[[90,114]],"ratio":1.364,"orientation":"portrait","from":799,"new":true,"fav":false,"large":false,"finishes":["H"],"copies":[100],"signed":false,"colours":["colour","warm"],"topics":["Fashion","Menschen"],"released":1790805600,"pop":147},{"id":"19830","path":"claire_denarie_soffietti/licorice/","artist":"Claire Denarié-Soffietti","title":"Licorice","year":"2025","img":"cso25","sizes":[[43,60],[64,90],[85,120]],"ratio":1.412,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Landschaft"],"released":1790805600,"pop":156},{"id":"19833","path":"daniel_kordan/japan_icon/","artist":"Daniel Kordan","title":"Japan Icon","year":"2016","img":"dko27","sizes":[[60,40],[90,60],[120,80]],"ratio":0.667,"orientation":"landscape","from":449,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["violet"],"topics":["Landschaft"],"released":1790805600,"pop":157},{"id":"19845","path":"edward_b_gordon/christina_mit_skizzenbuch/","artist":"Edward B. Gordon","title":"Christina mit Skizzenbuch","year":"2022","img":"ebg29","sizes":[[29,40],[71,100]],"ratio":1.408,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["P","A","F"],"copies":[100],"signed":true,"colours":["blue","warm"],"topics":["Menschen"],"released":1790805600,"pop":158},{"id":"19858","path":"kate_shaw/the_frogs/","artist":"Kate Shaw","title":"The Frogs","year":"2018","img":"ksh22","sizes":[[40,50],[60,75]],"ratio":1.25,"orientation":"portrait","from":1199,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Landschaft"],"released":1790805600,"pop":159},{"id":"19898","path":"karoline_kroiss/it_begins_as_ever_with_a_small_spark/","artist":"Karoline Kroiss","title":"It begins, as ever, with a small spark","year":"2023","img":"kki01","sizes":[[43,60],[71,100]],"ratio":1.408,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":[],"topics":["Menschen"],"released":1790805600,"pop":160},{"id":"19917","path":"claudia_sauter/skiing_pink/","artist":"Claudia Sauter","title":"Skiing Pink","year":"2024","img":"csa10","sizes":[[40,40],[70,70],[100,100]],"ratio":1.0,"orientation":"square","from":449,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Menschen","Portrait","Sport"],"released":1790805600,"pop":161},{"id":"19920","path":"daniel_kordan/dancing_sumba_trees/","artist":"Daniel Kordan","title":"Dancing Sumba Trees","year":"2019","img":"dko33","sizes":[[40,50],[60,75],[80,100]],"ratio":1.25,"orientation":"portrait","from":349,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["violet"],"topics":["Landschaft"],"released":1790805600,"pop":162},{"id":"19923","path":"sandra_rauch/newyork_batman/","artist":"Sandra Rauch","title":"NewYork Batman","year":"2026","img":"sra83","sizes":[[100,108]],"ratio":1.08,"orientation":"square","from":1390,"new":true,"fav":false,"large":false,"finishes":[],"copies":[100],"signed":true,"colours":["colour"],"topics":["Menschen"],"released":1790805600,"pop":163},{"id":"19941","path":"marianna_gefen/feeling_blue/","artist":"Marianna Gefen","title":"Feeling Blue","year":"2026","img":"mgf12","sizes":[[180,90]],"ratio":0.5,"orientation":"landscape","from":1990,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Menschen","Portrait"],"released":1790805600,"pop":164},{"id":"19948","path":"daria_petrilli/metamorphosis/","artist":"Daria Petrilli","title":"Metamorphosis","year":"2026","img":"dpe38","sizes":[[60,45],[80,60],[100,75]],"ratio":0.75,"orientation":"landscape","from":499,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["blue","green","warm"],"topics":["Blumen","Menschen"],"released":1790805600,"pop":165},{"id":"19951","path":"kevin_boyle/upstream/","artist":"Kevin Boyle","title":"Upstream","year":"2023","img":"kby01","sizes":[[56,75],[78,105],[120,160]],"ratio":1.333,"orientation":"portrait","from":599,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation","Landschaft"],"released":1790805600,"pop":166},{"id":"19956","path":"almir_reis/poolside_silence/","artist":"Almir Reis","title":"Poolside Silence","year":"2021","img":"alr03","sizes":[[60,40],[90,60],[120,80]],"ratio":0.667,"orientation":"landscape","from":449,"new":true,"fav":false,"large":false,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["blue","bw","green"],"topics":["Architektur / City","Konzept / Kreation","Wasser"],"released":1790805600,"pop":167},{"id":"19958","path":"almir_reis/night_dive/","artist":"Almir Reis","title":"Night Dive","year":"2021","img":"alr06","sizes":[[40,60],[60,90],[80,120]],"ratio":1.5,"orientation":"portrait","from":449,"new":true,"fav":false,"large":false,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["blue","bw"],"topics":["Architektur / City","Konzept / Kreation","Wasser"],"released":1790805600,"pop":168},{"id":"19986","path":"axel_crieger/newmans_run/","artist":"Axel Crieger","title":"Newman’s Run","year":"2026","img":"acr59","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":169},{"id":"20026","path":"guachinarte/mulholland_nights/","artist":"Guachinarte","title":"Mulholland Nights","year":"2026","img":"gua62","sizes":[[120,80]],"ratio":0.667,"orientation":"landscape","from":1980,"new":true,"fav":false,"large":false,"finishes":[],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City"],"released":1790805600,"pop":170},{"id":"20045","path":"marianna_gefen/used_to_be/","artist":"Marianna Gefen","title":"Used To Be","year":"2020","img":"mgf03","sizes":[[30,43]],"ratio":1.433,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["F"],"copies":[100],"signed":true,"colours":["green"],"topics":["Konzept / Kreation","Menschen","Portrait"],"released":1790805600,"pop":171},{"id":"20046","path":"marianna_gefen/all_thats_left/","artist":"Marianna Gefen","title":"All That's Left","year":"2026","img":"mgf04","sizes":[[30,43]],"ratio":1.433,"orientation":"portrait","from":499,"new":true,"fav":false,"large":false,"finishes":["F"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation","Menschen","Portrait"],"released":1790805600,"pop":172},{"id":"20061","path":"horst_daniel_zielske/speicherstadt_ii/","artist":"Horst & Daniel Zielske","title":"Speicherstadt II","year":"2013","img":"hdz220","sizes":[[120,80]],"ratio":0.667,"orientation":"landscape","from":1980,"new":true,"fav":false,"large":false,"finishes":[],"copies":[100],"signed":true,"colours":["warm"],"topics":["Architektur / City"],"released":1790805600,"pop":173},{"id":"19906","path":"werner_pawlok/palazzo_biscari_vi_catania/","artist":"Werner Pawlok","title":"Palazzo Biscari VI, Catania","year":"2026","img":"wpa415","sizes":[[107,80]],"ratio":0.749,"orientation":"landscape","from":1090,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour","warm"],"topics":["Interieurs"],"released":1790805600,"pop":174},{"id":"19900","path":"karoline_kroiss/so_a_touch_of_longing_remains/","artist":"Karoline Kroiss","title":"So a touch of longing remains","year":"2025","img":"kki05","sizes":[[109,100]],"ratio":0.917,"orientation":"square","from":1290,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Menschen"],"released":1790805600,"pop":175},{"id":"19857","path":"kate_shaw/phase_shift/","artist":"Kate Shaw","title":"Phase Shift","year":"2026","img":"ksh20","sizes":[[100,82]],"ratio":0.82,"orientation":"landscape","from":1099,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Landschaft"],"released":1790805600,"pop":176},{"id":"19990","path":"pamela_hanson_trunk_archive/dog_walks_woman/","artist":"Pamela Hanson | Trunk Archive","title":"Dog Walks Woman","year":"1990","img":"trn213","sizes":[[114,84]],"ratio":0.667,"orientation":"landscape","from":799,"new":true,"fav":false,"large":false,"finishes":["H"],"copies":[100],"signed":false,"colours":["bw"],"topics":["Fashion","Menschen"],"released":1790805600,"pop":177},{"id":"19829","path":"claire_denarie_soffietti/ivresse/","artist":"Claire Denarié-Soffietti","title":"Ivresse","year":"2025","img":"cso22","sizes":[[47,50],[85,90],[113,120]],"ratio":1.062,"orientation":"square","from":549,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Landschaft"],"released":1790805600,"pop":193},{"id":"19859","path":"kate_shaw/crystal_city/","artist":"Kate Shaw","title":"Crystal City","year":"2016","img":"ksh24","sizes":[[60,60],[100,100]],"ratio":1,"orientation":"square","from":599,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Landschaft"],"released":1790805600,"pop":194},{"id":"19877","path":"andrey_yakovlev_lili_aleeva/sunset/","artist":"Andrey Yakovlev & Lili Aleeva","title":"Sunset","year":"2025","img":"ala85","sizes":[[40,40],[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":499,"new":true,"fav":false,"large":false,"finishes":["P","A","F"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Portrait"],"released":1790805600,"pop":195},{"id":"19886","path":"luc_dratwa/distant_light/","artist":"Luc Dratwa","title":"Distant Light","year":"2026","img":"ldr112","sizes":[[41,55],[60,80],[90,120]],"ratio":1.333,"orientation":"portrait","from":549,"new":true,"fav":false,"large":false,"finishes":["X","A"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Landschaft"],"released":1790805600,"pop":196},{"id":"19892","path":"luc_dratwa/once/","artist":"Luc Dratwa","title":"Only Once","year":"2026","img":"ldr121","sizes":[[41,55],[60,80],[90,120]],"ratio":1.333,"orientation":"portrait","from":549,"new":true,"fav":false,"large":false,"finishes":["X","A"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Landschaft"],"released":1790805600,"pop":197},{"id":"19904","path":"werner_pawlok/palazzo_biscari_iii_catania/","artist":"Werner Pawlok","title":"Palazzo Biscari III, Catania","year":"2026","img":"wpa407","sizes":[[67,50],[107,80],[147,110],[187,140]],"ratio":0.749,"orientation":"landscape","from":599,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour","violet"],"topics":["Interieurs"],"released":1790805600,"pop":198},{"id":"19910","path":"werner_pawlok/villa_palagonia_xii_bagheria/","artist":"Werner Pawlok","title":"Villa Palagonia XII, Bagheria","year":"2026","img":"wpa430","sizes":[[50,67],[83,110],[100,133]],"ratio":1.33,"orientation":"portrait","from":599,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Interieurs"],"released":1790805600,"pop":199},{"id":"19924","path":"sandra_rauch/miami_endless_summer/","artist":"Sandra Rauch","title":"Miami Endless Summer","year":"2026","img":"sra85","sizes":[[84,60],[112,80],[140,100]],"ratio":0.714,"orientation":"landscape","from":799,"new":true,"fav":false,"large":true,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["blue","colour","warm"],"topics":["Architektur / City","Konzept / Kreation"],"released":1790805600,"pop":200},{"id":"19964","path":"axel_crieger/sicilian_flip/","artist":"Axel Crieger","title":"Sicilian Flip","year":"2023","img":"acr02","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":201},{"id":"19977","path":"axel_crieger/sans_soucis/","artist":"Axel Crieger","title":"Sans Soucis","year":"2016","img":"acr32","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":202},{"id":"19992","path":"pamela_hanson_trunk_archive/rooftop_joyride/","artist":"Pamela Hanson | Trunk Archive","title":"Rooftop Joyride","year":"2003","img":"trn215","sizes":[[90,66]],"ratio":0.733,"orientation":"landscape","from":799,"new":true,"fav":false,"large":false,"finishes":["P"],"copies":[100],"signed":false,"colours":["bw"],"topics":["Fashion","Menschen"],"released":1790805600,"pop":203},{"id":"20028","path":"isabelle_menin/i_must_be_dreaming/","artist":"Isabelle Menin","title":"I must be dreaming","year":"2026","img":"ime208","sizes":[[335,100],[503,150]],"ratio":0.298,"orientation":"landscape","from":4190,"new":true,"fav":false,"large":true,"finishes":["A"],"copies":[50],"signed":true,"colours":["colour"],"topics":["Konzept / Kreation","Blumen"],"released":1790805600,"pop":204},{"id":"20033","path":"chris_frost/hidden_path_to_sucia/","artist":"Chris Frost","title":"Hidden Path to Sucia","year":"2023","img":"cfr11","sizes":[[50,70],[73,100]],"ratio":1.37,"orientation":"portrait","from":1390,"new":true,"fav":false,"large":false,"finishes":["F"],"copies":[100],"signed":true,"colours":[],"topics":["Landschaft"],"released":1790805600,"pop":205},{"id":"20037","path":"carla_sa_fernandes/beyond_the_horizon_16/","artist":"Carla Sá Fernandes","title":"Beyond the Horizon #16","year":"2024","img":"csf04","sizes":[[60,40],[100,67],[140,94]],"ratio":0.671,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Abstrakt / Graphisch","Konzept / Kreation"],"released":1790805600,"pop":206},{"id":"19864","path":"chris_riley/good_company/","artist":"Chris Riley","title":"Good Company","year":"2026","img":"cri06","sizes":[[112,75],[154,104]],"ratio":0.667,"orientation":"landscape","from":1290,"new":true,"fav":false,"large":true,"finishes":["S"],"copies":[100],"signed":true,"colours":["blue","green"],"topics":["Architektur / City","Wasser"],"released":1790805600,"pop":207},{"id":"19945","path":"andres_galeano/sky_studies_14/","artist":"Andrés Galeano","title":"Sky Studies #14","year":"2018","img":"aga07","sizes":[[53,80],[80,120]],"ratio":1.5,"orientation":"portrait","from":699,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["blue","colour"],"topics":["Konzept / Kreation"],"released":1790805600,"pop":208},{"id":"19959","path":"almir_reis/dive_couple/","artist":"Almir Reis","title":"Dive Couple","year":"2021","img":"alr08","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["blue","bw"],"topics":["Architektur / City","Konzept / Kreation","Wasser"],"released":1790805600,"pop":209},{"id":"19901","path":"karoline_kroiss/girl_reading_xxi/","artist":"Karoline Kroiss","title":"Girl reading XXI","year":"2024","img":"kki07","sizes":[[87,100]],"ratio":1.149,"orientation":"portrait","from":1150,"new":true,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Menschen"],"released":1790805600,"pop":210},{"id":"20008","path":"greg_kadel_trunk_archive/manhattan_elegance/","artist":"Greg Kadel | Trunk Archive","title":"Manhattan Elegance","year":"2014","img":"trn219","sizes":[[104,104]],"ratio":1.0,"orientation":"square","from":990,"new":true,"fav":false,"large":false,"finishes":["H"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Fashion","Menschen"],"released":1790805600,"pop":211},{"id":"20010","path":"greg_kadel_trunk_archive/backstage_ii/","artist":"Greg Kadel | Trunk Archive","title":"Backstage II","year":"2012","img":"trn221","sizes":[[114,84]],"ratio":0.667,"orientation":"landscape","from":799,"new":true,"fav":false,"large":false,"finishes":["H"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Fashion","Menschen"],"released":1790805600,"pop":212},{"id":"19497","path":"claudio_gotsch/waldkoenig_ii/","artist":"Claudio Gotsch","title":"Waldkönig II","year":"2023","img":"cgo161","sizes":[[36,60],[54,90],[72,120]],"ratio":1.667,"orientation":"portrait","from":449,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Tiere"],"released":1790805600,"pop":249},{"id":"19825","path":"renaud_delorme/marilyn/","artist":"Renaud Delorme","title":"Marilyn","year":"2026","img":"rde25","sizes":[[100,100]],"ratio":1.0,"orientation":"square","from":2390,"new":true,"fav":false,"large":false,"finishes":[],"copies":[100],"signed":true,"colours":[],"topics":["Celebrity"],"released":1792533600,"pop":250},{"id":"19863","path":"chris_riley/easy_living/","artist":"Chris Riley","title":"Easy Living","year":"2026","img":"cri03","sizes":[[75,50],[112,75],[150,100]],"ratio":0.667,"orientation":"landscape","from":599,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["blue","green"],"topics":["Architektur / City","Wasser"],"released":1790805600,"pop":251},{"id":"19865","path":"chris_riley/endless_summer/","artist":"Chris Riley","title":"Endless Summer","year":"2026","img":"cri09","sizes":[[67,50],[100,75],[133,100]],"ratio":0.752,"orientation":"landscape","from":599,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["blue","green"],"topics":["Architektur / City","Wasser"],"released":1790805600,"pop":252},{"id":"19867","path":"horst_daniel_zielske/potsdamer_platz_i/","artist":"Horst & Daniel Zielske","title":"Potsdamer Platz I","year":"2009","img":"hdz217","sizes":[[120,80]],"ratio":0.667,"orientation":"landscape","from":1250,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["blue","warm"],"topics":["Architektur / City"],"released":1790805600,"pop":253},{"id":"19873","path":"andrey_yakovlev_lili_aleeva/melancholy/","artist":"Andrey Yakovlev & Lili Aleeva","title":"Melancholy","year":"2025","img":"ala58","sizes":[[41,60],[68,100],[95,140]],"ratio":1.474,"orientation":"portrait","from":499,"new":true,"fav":false,"large":true,"finishes":["P","A","F"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Portrait"],"released":1790805600,"pop":254},{"id":"19876","path":"andrey_yakovlev_lili_aleeva/idyll/","artist":"Andrey Yakovlev & Lili Aleeva","title":"Idyll","year":"2025","img":"ala82","sizes":[[60,41],[100,68],[140,95]],"ratio":0.679,"orientation":"landscape","from":499,"new":true,"fav":false,"large":true,"finishes":["P","A","F"],"copies":[100],"signed":true,"colours":[],"topics":["Portrait"],"released":1790805600,"pop":255},{"id":"19944","path":"andres_galeano/sky_studies_13/","artist":"Andrés Galeano","title":"Sky Studies #13","year":"2018","img":"aga05","sizes":[[53,80],[80,120]],"ratio":1.5,"orientation":"portrait","from":699,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["blue","colour"],"topics":["Konzept / Kreation"],"released":1790805600,"pop":256},{"id":"19946","path":"andres_galeano/sky_studies_2/","artist":"Andrés Galeano","title":"Sky Studies #2","year":"2016","img":"aga09","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["blue","colour"],"topics":["Konzept / Kreation"],"released":1790805600,"pop":257},{"id":"19955","path":"kevin_boyle/moving_forward/","artist":"Kevin Boyle","title":"Moving Forward","year":"2022","img":"kby10","sizes":[[75,37],[105,52],[160,80]],"ratio":0.5,"orientation":"landscape","from":599,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation","Landschaft"],"released":1790805600,"pop":258},{"id":"19961","path":"daniel_reiter/panoramic_wave_iii/","artist":"Daniel Reiter","title":"Panoramic Wave III","year":"2025","img":"dre58","sizes":[[90,30],[180,60]],"ratio":0.333,"orientation":"landscape","from":699,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Wasser"],"released":1790805600,"pop":259},{"id":"19962","path":"pep_ventosa/on_the_road_to_big_sur/","artist":"Pep Ventosa","title":"On the Road to Big Sur","year":"2023","img":"pve241","sizes":[[72,54],[147,110]],"ratio":0.748,"orientation":"landscape","from":599,"new":true,"fav":false,"large":true,"finishes":["A","F"],"copies":[100],"signed":true,"colours":[],"topics":["Landschaft"],"released":1790805600,"pop":260},{"id":"19973","path":"axel_crieger/fragility_adored/","artist":"Axel Crieger","title":"Fragility Adored","year":"2012","img":"acr26","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":261},{"id":"19985","path":"axel_crieger/the_catcher_in_the_rye/","artist":"Axel Crieger","title":"The Catcher in the Rye","year":"2023","img":"acr56","sizes":[[60,45],[100,75],[140,105]],"ratio":0.75,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","F","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Celebrity"],"released":1790805600,"pop":262},{"id":"20005","path":"david_burton_trunk_archive/the_good_life/","artist":"David Burton | Trunk Archive","title":"The Good Life","year":"2008","img":"trn216","sizes":[[70,90]],"ratio":1.286,"orientation":"portrait","from":899,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Fashion","Menschen"],"released":1790805600,"pop":263},{"id":"20007","path":"david_burton_trunk_archive/sunpowered/","artist":"David Burton | Trunk Archive","title":"Sunpowered","year":"2005","img":"trn218","sizes":[[70,90]],"ratio":1.286,"orientation":"portrait","from":899,"new":true,"fav":false,"large":false,"finishes":["A","F"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Fashion","Menschen"],"released":1790805600,"pop":264},{"id":"20009","path":"greg_kadel_trunk_archive/getaway/","artist":"Greg Kadel | Trunk Archive","title":"Getaway","year":"2014","img":"trn220","sizes":[[80,80]],"ratio":1.0,"orientation":"square","from":990,"new":true,"fav":false,"large":false,"finishes":["P"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Fashion","Menschen"],"released":1790805600,"pop":265},{"id":"20038","path":"carla_sa_fernandes/beyond_the_horizon_20/","artist":"Carla Sá Fernandes","title":"Beyond the Horizon #20","year":"2024","img":"csf07","sizes":[[60,30],[100,50],[140,70]],"ratio":0.5,"orientation":"landscape","from":449,"new":true,"fav":false,"large":true,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Abstrakt / Graphisch","Konzept / Kreation"],"released":1790805600,"pop":266},{"id":"20041","path":"carla_sa_fernandes/oneness_31/","artist":"Carla Sá Fernandes","title":"Oneness #31","year":"2026","img":"csf16","sizes":[[45,60],[75,100],[105,140]],"ratio":1.333,"orientation":"portrait","from":449,"new":true,"fav":false,"large":true,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Abstrakt / Graphisch","Konzept / Kreation"],"released":1790805600,"pop":267},{"id":"20042","path":"carla_sa_fernandes/oneness_33/","artist":"Carla Sá Fernandes","title":"Oneness #33","year":"2026","img":"csf19","sizes":[[45,60],[75,100],[105,140]],"ratio":1.333,"orientation":"portrait","from":449,"new":true,"fav":false,"large":true,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Abstrakt / Graphisch","Konzept / Kreation"],"released":1790805600,"pop":268},{"id":"19720","path":"manu_grinspan/gun/","artist":"Manu Grinspan","title":"Gun","year":"2026","img":"mgi46","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":1990,"new":false,"fav":true,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Portrait"],"released":1777413600,"pop":0},{"id":"19719","path":"manu_grinspan/catwoman/","artist":"Manu Grinspan","title":"Catwoman","year":"2026","img":"mgi43","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":false,"fav":true,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Portrait"],"released":1777413600,"pop":3},{"id":"18681","path":"marta_contreras_simo/alikasiara/","artist":"Marta Contreras Simó","title":"Alika&Siara","year":"2023","img":"mcs01","sizes":[[120,120]],"ratio":1.0,"orientation":"square","from":1990,"new":false,"fav":true,"large":false,"finishes":["A"],"copies":[100,150],"signed":true,"colours":["warm"],"topics":["Fashion","Portrait"],"released":1712181600,"pop":5,"room":{"src":"assets/rooms/mcs03.jpg","w":1920,"h":1080}},{"id":"19794","path":"guachinarte/hollywood_hills/","artist":"Guachinarte","title":"Hollywood Hills","year":"2026","img":"gua53","sizes":[[120,60]],"ratio":0.5,"orientation":"landscape","from":1150,"new":false,"fav":true,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City","Interieurs"],"released":1777413600,"pop":6,"room":{"src":"assets/rooms/gua54.jpg","w":1024,"h":1024}},{"id":"19721","path":"manu_grinspan/kiss/","artist":"Manu Grinspan","title":"Kiss","year":"2026","img":"mgi49","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":false,"fav":true,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Portrait"],"released":1777413600,"pop":7},{"id":"19044","path":"isabelle_menin/tondo_3/","artist":"Isabelle Menin","title":"Tondo 3","year":"2024","img":"ime154","sizes":[[90,90],[120,120]],"ratio":1,"orientation":"square","from":1090,"new":false,"fav":true,"large":false,"finishes":["A"],"copies":[150],"signed":true,"colours":["colour"],"topics":["Blumen"],"released":1727733600,"pop":8},{"id":"19689","path":"tomislav_marcijus/baroque_pools_i/","artist":"Tomislav Marcijuš","title":"Baroque Pools I","year":"2024","img":"tmr01","sizes":[[66,80],[99,120]],"ratio":1.212,"orientation":"portrait","from":799,"new":false,"fav":true,"large":false,"finishes":["A","B"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Interieurs","Wasser"],"released":1777413600,"pop":9,"room":{"src":"assets/rooms/tmr02.jpg","w":1376,"h":768}},{"id":"19713","path":"massimo_colonna/hippo/","artist":"Massimo Colonna","title":"Hippo","year":"2026","img":"mcn68","sizes":[[80,100],[112,140]],"ratio":1.25,"orientation":"portrait","from":1050,"new":false,"fav":true,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Tiere","Konzept / Kreation","Interieurs"],"released":1777413600,"pop":11},{"id":"19800","path":"patrizia_burra/fish_crown/","artist":"Patrizia Burra","title":"Fish Crown","year":"2025","img":"pbu13","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":false,"fav":true,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["green"],"topics":["Tiere","Konzept / Kreation","Menschen","Portrait"],"released":1777413600,"pop":14},{"id":"19531","path":"craig_alan/stealing_millions/","artist":"Craig Alan","title":"Stealing Millions","year":"2022","img":"caa07","sizes":[[90,90],[120,120]],"ratio":1.0,"orientation":"square","from":990,"new":false,"fav":true,"large":false,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["bw","warm"],"topics":["Celebrity","Konzept / Kreation","Menschen"],"released":1759269600,"pop":19},{"id":"19679","path":"marta_contreras_simo/sena/","artist":"Marta Contreras Simó","title":"Gi","year":"2025","img":"mcs46","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":990,"new":false,"fav":true,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Asien","Portrait"],"released":1777413600,"pop":21},{"id":"19674","path":"robert_lebeck/central_park_new_york_1967/","artist":"Robert Lebeck","title":"Central Park New York 1967","year":"1967","img":"rle78","sizes":[[60,90],[80,120]],"ratio":1.5,"orientation":"portrait","from":799,"new":false,"fav":true,"large":false,"finishes":["A","S"],"copies":[100],"signed":false,"colours":["blue","green"],"topics":["Architektur / City"],"released":1777413600,"pop":24},{"id":"18314","path":"wolfgang_uhlig/cordoama_ii/","artist":"Wolfgang Uhlig","title":"Cordoama II","year":"2021","img":"wuh93","sizes":[[120,90]],"ratio":0.75,"orientation":"landscape","from":1490,"new":false,"fav":true,"large":false,"finishes":["A","S"],"copies":[150],"signed":true,"colours":["blue"],"topics":["Wasser"],"released":1695333600,"pop":25},{"id":"18685","path":"marta_contreras_simo/liu/","artist":"Marta Contreras Simó","title":"Liu","year":"2023","img":"mcs13","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":1050,"new":false,"fav":true,"large":false,"finishes":["A"],"copies":[150],"signed":true,"colours":[],"topics":["Fashion","Portrait"],"released":1712181600,"pop":33},{"id":"19666","path":"matthew_cusick/wave_on_wave/","artist":"Matthew Cusick","title":"Wave on Wave","year":"2025","img":"mcu39","sizes":[[113,75],[150,100]],"ratio":0.667,"orientation":"landscape","from":1190,"new":false,"fav":true,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation","Wasser"],"released":1777413600,"pop":34},{"id":"17988","path":"tadaomi_kawasaki/marilyn_11/","artist":"Tadaomi Kawasaki","title":"Marilyn 11","year":"2022","img":"tkw01","sizes":[[90,90],[120,120]],"ratio":1.0,"orientation":"square","from":1150,"new":false,"fav":true,"large":false,"finishes":["A"],"copies":[150],"signed":true,"colours":["colour"],"topics":["Celebrity","Portrait"],"released":1682028000,"pop":42},{"id":"19504","path":"claire_denarie_soffietti/parasol/","artist":"Claire Denarié-Soffietti","title":"Parasol","year":"2024","img":"cso01","sizes":[[90,90],[120,120]],"ratio":1.0,"orientation":"square","from":1090,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[150],"signed":true,"colours":["colour"],"topics":["Landschaft"],"released":1759269600,"pop":43},{"id":"19680","path":"marta_contreras_simo/ornella/","artist":"Marta Contreras Simó","title":"Ornella","year":"2025","img":"mcs49","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":990,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Asien","Portrait"],"released":1777413600,"pop":48},{"id":"19663","path":"juan_fortes/opulence_07/","artist":"Juan Fortes","title":"Opulence 07","year":"2025","img":"jfo82","sizes":[[90,90],[120,120]],"ratio":1.0,"orientation":"square","from":990,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Blumen"],"released":1777413600,"pop":49},{"id":"18938","path":"niki_hare/art_is_freedom/","artist":"Niki Hare","title":"Art is Freedom","year":"2024","img":"nha30","sizes":[[80,60],[120,90]],"ratio":0.75,"orientation":"landscape","from":649,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[150],"signed":true,"colours":["colour"],"topics":["Konzept / Kreation"],"released":1727733600,"pop":50,"room":{"src":"assets/rooms/nha30.jpg","w":1024,"h":1024}},{"id":"18579","path":"tanja_hirschfeld/die_raucherin/","artist":"Tanja Hirschfeld","title":"Die Raucherin","year":"2023","img":"thi01","sizes":[[71,100],[85,120],[100,140]],"ratio":1.4,"orientation":"portrait","from":990,"new":false,"fav":false,"large":true,"finishes":["S"],"copies":[100,150],"signed":true,"colours":["colour"],"topics":["Menschen","Portrait"],"released":1709247600,"pop":51},{"id":"19690","path":"tomislav_marcijus/baroque_pools_ii/","artist":"Tomislav Marcijuš","title":"Baroque Pools II","year":"2024","img":"tmr04","sizes":[[99,120]],"ratio":1.212,"orientation":"portrait","from":1390,"new":false,"fav":false,"large":false,"finishes":["A","B"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Interieurs","Wasser"],"released":1786917600,"pop":55},{"id":"19536","path":"isabelle_menin/ime168/","artist":"Isabelle Menin","title":"The Lake 04","year":"2024","img":"ime170","sizes":[[95,70],[135,100]],"ratio":0.756,"orientation":"landscape","from":1150,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Konzept / Kreation","Blumen"],"released":1777413600,"pop":56},{"id":"19809","path":"andrey_yakovlev_lili_aleeva/jmup/","artist":"Andrey Yakovlev & Lili Aleeva","title":"Jump","year":"2024","img":"ala73","sizes":[[80,80],[120,120]],"ratio":1,"orientation":"square","from":899,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Menschen","Sport"],"released":1777413600,"pop":57},{"id":"19726","path":"thomas_eigel/c-turm-lp/","artist":"Thomas Eigel","title":"c-turm-lp","year":"2025","img":"tei110","sizes":[[120,48],[160,64]],"ratio":0.4,"orientation":"landscape","from":990,"new":false,"fav":false,"large":true,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Technik"],"released":1777413600,"pop":64},{"id":"19757","path":"lilly_muth/where_love_and_time_reside/","artist":"Lilly Muth","title":"Where love and time reside","year":"2025","img":"lmu03","sizes":[[90,90]],"ratio":1.0,"orientation":"square","from":799,"new":false,"fav":false,"large":false,"finishes":["S"],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City","Konzept / Kreation"],"released":1777413600,"pop":66},{"id":"19792","path":"andre_monet/kate-9/","artist":"André Monet","title":"Kate","year":"2026","img":"amn77","sizes":[[86,100]],"ratio":1.167,"orientation":"portrait","from":1090,"new":false,"fav":false,"large":false,"finishes":["A","X"],"copies":[100],"signed":true,"colours":[],"topics":["Celebrity","Konzept / Kreation","Menschen","Portrait"],"released":1776981600,"pop":67},{"id":"18582","path":"tanja_hirschfeld/die_trinkerin/","artist":"Tanja Hirschfeld","title":"Die Trinkerin","year":"2023","img":"thi10","sizes":[[71,100],[85,120],[100,140]],"ratio":1.4,"orientation":"portrait","from":990,"new":false,"fav":false,"large":true,"finishes":["S"],"copies":[100,150],"signed":true,"colours":["colour"],"topics":["Menschen","Portrait"],"released":1709247600,"pop":68},{"id":"19676","path":"kevin_krautgartner/salt_shapes_xiii/","artist":"Kevin Krautgartner","title":"Salt Shapes XIII","year":"2018","img":"kkr72","sizes":[[75,100],[105,140]],"ratio":1.333,"orientation":"portrait","from":1050,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Landschaft","Wasser"],"released":1777413600,"pop":85},{"id":"19801","path":"patrizia_burra/suspended_encounter/","artist":"Patrizia Burra","title":"Suspended Encounter","year":"2025","img":"pbu16","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["green"],"topics":["Tiere","Konzept / Kreation","Menschen","Portrait"],"released":1777413600,"pop":86},{"id":"17973","path":"carol_muthiga_oyekunle/aset/","artist":"Carol Muthiga-Oyekunle","title":"Aset","year":"2022","img":"cmu22","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":1190,"new":false,"fav":true,"large":false,"finishes":["A"],"copies":[150],"signed":true,"colours":["colour"],"topics":["Menschen","Portrait"],"released":1690408800,"pop":87,"room":{"src":"assets/rooms/cmu23.jpg","w":768,"h":1376}},{"id":"19813","path":"sven_fennema/sogno_ligure_iii/","artist":"Sven Fennema","title":"Sogno Ligure III","year":"2026","img":"sfn95","sizes":[[110,82],[140,104]],"ratio":0.743,"orientation":"landscape","from":1199,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City","Interieurs"],"released":1777413600,"pop":88},{"id":"19745","path":"gerald_berghammer/calm_before_the_storm/","artist":"Gerald Berghammer","title":"Calm Before the Storm","year":"2021","img":"gbe01","sizes":[[80,80],[110,110]],"ratio":1.0,"orientation":"square","from":899,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation","Wasser"],"released":1777413600,"pop":100},{"id":"19793","path":"guachinarte/desert_fallingwater/","artist":"Guachinarte","title":"Desert Fallingwater","year":"2026","img":"gua50","sizes":[[60,92],[90,138]],"ratio":1.533,"orientation":"portrait","from":899,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City"],"released":1777413600,"pop":101},{"id":"19722","path":"manu_grinspan/waitress/","artist":"Manu Grinspan","title":"Waitress","year":"2026","img":"mgi52","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Portrait"],"released":1777413600,"pop":102},{"id":"19173","path":"charlotte_fonne/the_carlyle/","artist":"Charlotte Fonne","title":"The Carlyle","year":"2024","img":"cfo04","sizes":[[90,90],[120,120]],"ratio":1.0,"orientation":"square","from":990,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[150],"signed":true,"colours":[],"topics":["Architektur / City"],"released":1745964000,"pop":103},{"id":"19797","path":"patrizia_burra/calla_vermillion/","artist":"Patrizia Burra","title":"Calla Vermillion","year":"2025","img":"pbu04","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["warm"],"topics":["Konzept / Kreation","Menschen","Portrait"],"released":1777413600,"pop":105},{"id":"19691","path":"tomislav_marcijus/baroque_pools_iii/","artist":"Tomislav Marcijuš","title":"Baroque Pools III","year":"2024","img":"tmr07","sizes":[[66,80],[99,120]],"ratio":1.212,"orientation":"portrait","from":799,"new":false,"fav":false,"large":false,"finishes":["A","B"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Interieurs","Wasser"],"released":1777413600,"pop":106},{"id":"19322","path":"szymon_brodziak/horse/","artist":"Szymon Brodziak","title":"Horse","year":"2008","img":"sbo05","sizes":[[60,90],[80,120],[100,150]],"ratio":1.5,"orientation":"portrait","from":799,"new":false,"fav":false,"large":true,"finishes":["A","S"],"copies":[150],"signed":true,"colours":["bw"],"topics":["Tiere","Fashion","Interieurs","Menschen"],"released":1745964000,"pop":116},{"id":"19638","path":"babak_tafreshi/palm_galaxy/","artist":"Babak Tafreshi","title":"Palm Galaxy","year":"2025","img":"bta21","sizes":[[60,90]],"ratio":1.5,"orientation":"portrait","from":799,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":[],"topics":["Landschaft"],"released":1777413600,"pop":120},{"id":"19746","path":"gerald_berghammer/summer_delayed/","artist":"Gerald Berghammer","title":"Summer Delayed","year":"2021","img":"gbe04","sizes":[[100,50],[140,70],[180,90]],"ratio":0.5,"orientation":"landscape","from":899,"new":false,"fav":false,"large":true,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation","Wasser"],"released":1777413600,"pop":121},{"id":"19678","path":"kevin_krautgartner/salt_shapes_xii/","artist":"Kevin Krautgartner","title":"Salt Shapes XII","year":"2018","img":"kkr78","sizes":[[75,100],[105,140]],"ratio":1.333,"orientation":"portrait","from":1050,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":["warm"],"topics":["Landschaft","Wasser"],"released":1777413600,"pop":122},{"id":"19714","path":"massimo_colonna/nostalgia_i/","artist":"Massimo Colonna","title":"Nostalgia I","year":"2026","img":"mcn71","sizes":[[100,67],[140,94]],"ratio":0.671,"orientation":"landscape","from":990,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City","Konzept / Kreation"],"released":1777413600,"pop":123},{"id":"19685","path":"olaf_hajek/tree_butterflies/","artist":"Olaf Hajek","title":"Tree Butterflies","year":"2022","img":"oha77","sizes":[[101,120]],"ratio":1.188,"orientation":"portrait","from":1290,"new":false,"fav":false,"large":false,"finishes":["A","B"],"copies":[100],"signed":true,"colours":["colour","warm"],"topics":["Tiere","Blumen"],"released":1777413600,"pop":124},{"id":"19798","path":"patrizia_burra/calla_green/","artist":"Patrizia Burra","title":"Calla Green","year":"2025","img":"pbu07","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["green"],"topics":["Konzept / Kreation","Menschen","Portrait"],"released":1777413600,"pop":125},{"id":"19709","path":"tabita_pietsch/modern_03/","artist":"Tabita Pietsch","title":"Modern 03","year":"2022","img":"tpi01","sizes":[[67,100]],"ratio":1.493,"orientation":"portrait","from":990,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Architektur / City"],"released":1777413600,"pop":126},{"id":"19430","path":"erich_lessing/hagia_sophia_i/","artist":"Erich Lessing","title":"Hagia Sophia I","year":"1978","img":"els29","sizes":[[70,90],[94,120]],"ratio":1.277,"orientation":"portrait","from":899,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":false,"colours":["warm"],"topics":["Interieurs"],"released":1759269600,"pop":127},{"id":"19432","path":"erich_lessing/ski_children/","artist":"Erich Lessing","title":"Ski Children","year":"1953","img":"els33","sizes":[[60,90]],"ratio":1.5,"orientation":"portrait","from":990,"new":false,"fav":false,"large":false,"finishes":["H","W"],"copies":[100],"signed":false,"colours":["bw"],"topics":["Menschen","Sport"],"released":1759269600,"pop":128},{"id":"19784","path":"szymon_brodziak/ride_in_style/","artist":"Szymon Brodziak","title":"Ride in Style","year":"2021","img":"sbo29","sizes":[[60,90],[80,120],[100,150]],"ratio":1.5,"orientation":"portrait","from":799,"new":false,"fav":false,"large":true,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Fashion","Menschen"],"released":1776376800,"pop":130},{"id":"19786","path":"szymon_brodziak/gelato_al_colosseo/","artist":"Szymon Brodziak","title":"Gelato al Colosseo","year":"2011","img":"sbo36","sizes":[[45,90],[60,120],[75,150]],"ratio":2.0,"orientation":"portrait","from":799,"new":false,"fav":false,"large":true,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Fashion","Menschen"],"released":1777413600,"pop":131},{"id":"19641","path":"heiko_hellwig/butterfly_xvi/","artist":"Heiko Hellwig","title":"Butterfly XVI","year":"2025","img":"hhl157","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["blue","warm"],"topics":["Tiere"],"released":1776981600,"pop":132,"room":{"src":"assets/rooms/hhl157.jpg","w":1024,"h":1024}},{"id":"19653","path":"luc_dratwa/from_across/","artist":"Luc Dratwa","title":"From Across","year":"2025","img":"ldr109","sizes":[[112,80]],"ratio":0.714,"orientation":"landscape","from":1290,"new":false,"fav":false,"large":false,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Architektur / City"],"released":1777500000,"pop":133,"room":{"src":"assets/rooms/ldr109.jpg","w":1024,"h":1024}},{"id":"18736","path":"andre_monet/andy/","artist":"André Monet","title":"Andy","year":"2024","img":"amn53","sizes":[[80,100]],"ratio":1.25,"orientation":"portrait","from":1050,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[150],"signed":true,"colours":["colour"],"topics":["Celebrity","Konzept / Kreation","Menschen","Portrait"],"released":1713736800,"pop":134},{"id":"19693","path":"tomislav_marcijus/baroque_pools_v/","artist":"Tomislav Marcijuš","title":"Baroque Pools V","year":"2024","img":"tmr13","sizes":[[66,80],[99,120]],"ratio":1.212,"orientation":"portrait","from":799,"new":false,"fav":false,"large":false,"finishes":["A","B"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Interieurs","Wasser"],"released":1777413600,"pop":141},{"id":"19681","path":"dorothee_liebscher/waldhaus/","artist":"Dorothee Liebscher","title":"Waldhaus","year":"2023","img":"dli02","sizes":[[100,75],[133,100]],"ratio":0.752,"orientation":"landscape","from":1090,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":["blue","green","violet"],"topics":["Abstrakt / Graphisch","Interieurs","Landschaft"],"released":1777413600,"pop":148},{"id":"19741","path":"daria_petrilli/dalia/","artist":"Daria Petrilli","title":"Dalia","year":"2020","img":"dpe26","sizes":[[80,100]],"ratio":1.25,"orientation":"portrait","from":1099,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["green","warm"],"topics":["Blumen","Menschen"],"released":1777413600,"pop":149},{"id":"19748","path":"gerald_berghammer/edge_of_stillness/","artist":"Gerald Berghammer","title":"Edge of Stillness","year":"2021","img":"gbe10","sizes":[[80,80],[110,110]],"ratio":1.0,"orientation":"square","from":799,"new":false,"fav":false,"large":false,"finishes":["L","A"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Architektur / City","Konzept / Kreation"],"released":1777413600,"pop":150},{"id":"19715","path":"massimo_colonna/nostalgia_ii/","artist":"Massimo Colonna","title":"Nostalgia II","year":"2026","img":"mcn74","sizes":[[100,67],[140,94]],"ratio":0.671,"orientation":"landscape","from":990,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City","Konzept / Kreation"],"released":1777413600,"pop":151},{"id":"19695","path":"werner_pawlok/palazzo_di_alvise_ii/","artist":"Werner Pawlok","title":"Palazzo di Alvise II","year":"2019","img":"wpa264","sizes":[[83,110],[100,133]],"ratio":1.33,"orientation":"portrait","from":1199,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Interieurs"],"released":1777413600,"pop":152},{"id":"18082","path":"christian_popkes/manhattan_bridge/","artist":"Christian Popkes","title":"Manhattan Bridge","year":"2017","img":"cpo01","sizes":[[64,90],[85,120]],"ratio":1.412,"orientation":"portrait","from":799,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[150],"signed":true,"colours":["bw"],"topics":["Architektur / City"],"released":1711922400,"pop":153},{"id":"18513","path":"luc_dratwa/mountain_view/","artist":"Luc Dratwa","title":"mountain view","year":"2023","img":"ldr73","sizes":[[60,80],[90,120]],"ratio":1.333,"orientation":"portrait","from":1490,"new":false,"fav":false,"large":false,"finishes":["X","A"],"copies":[150],"signed":true,"colours":["blue"],"topics":["Landschaft"],"released":1695333600,"pop":154},{"id":"18596","path":"angela_bergling/hochlnder_12/","artist":"Angela Bergling","title":"Hochlænder 12","year":"2023","img":"abe01","sizes":[[112,75],[150,100]],"ratio":0.667,"orientation":"landscape","from":1050,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[150],"signed":true,"colours":["colour"],"topics":["Konzept / Kreation","Landschaft"],"released":1711922400,"pop":155},{"id":"19652","path":"luc_dratwa/the_miss_f_skyline/","artist":"Luc Dratwa","title":"The Miss F. Skyline","year":"2023","img":"ldr103","sizes":[[117,70]],"ratio":0.599,"orientation":"landscape","from":1290,"new":false,"fav":false,"large":false,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Architektur / City"],"released":1777500000,"pop":178},{"id":"19682","path":"dorothee_liebscher/something_like_paradise/","artist":"Dorothee Liebscher","title":"Something Like Paradise","year":"2024","img":"dli05","sizes":[[90,75],[120,100]],"ratio":0.833,"orientation":"landscape","from":899,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["blue","green","violet"],"topics":["Abstrakt / Graphisch","Interieurs","Landschaft"],"released":1777413600,"pop":179},{"id":"19683","path":"dorothee_liebscher/shifting/","artist":"Dorothee Liebscher","title":"Shifting","year":"2025","img":"dli08","sizes":[[90,75],[120,100]],"ratio":0.833,"orientation":"landscape","from":899,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["blue","green","violet","warm"],"topics":["Abstrakt / Graphisch","Interieurs","Landschaft"],"released":1777413600,"pop":180},{"id":"19744","path":"daria_petrilli/crossed_glances/","artist":"Daria Petrilli","title":"Crossed Glances","year":"2019","img":"dpe32","sizes":[[100,70]],"ratio":0.7,"orientation":"landscape","from":1099,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["green","warm"],"topics":["Blumen","Menschen"],"released":1777413600,"pop":181},{"id":"19684","path":"olaf_hajek/antoinette_blue/","artist":"Olaf Hajek","title":"Antoinette Blue","year":"2022","img":"oha75","sizes":[[90,120]],"ratio":1.333,"orientation":"portrait","from":1290,"new":false,"fav":false,"large":false,"finishes":["A","B"],"copies":[100],"signed":true,"colours":["blue","violet","warm"],"topics":["Blumen","Portrait"],"released":1777413600,"pop":182},{"id":"19799","path":"patrizia_burra/the_swan_whisper/","artist":"Patrizia Burra","title":"The Swan Whisper","year":"2025","img":"pbu10","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["warm"],"topics":["Tiere","Konzept / Kreation","Menschen","Portrait"],"released":1777413600,"pop":183},{"id":"19816","path":"sven_fennema/palazzo/","artist":"Sven Fennema","title":"Palazzo","year":"2026","img":"sfn104","sizes":[[82,110],[104,140]],"ratio":1.346,"orientation":"portrait","from":1199,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City","Interieurs"],"released":1777413600,"pop":184},{"id":"19725","path":"thomas_eigel/fanu3_22023/","artist":"Thomas Eigel","title":"FANU3 22023","year":"2025","img":"tei108","sizes":[[76,90]],"ratio":1.184,"orientation":"portrait","from":990,"new":false,"fav":false,"large":false,"finishes":["A","X"],"copies":[100],"signed":true,"colours":["warm"],"topics":["Technik"],"released":1777413600,"pop":185},{"id":"19692","path":"tomislav_marcijus/baroque_pools_iv/","artist":"Tomislav Marcijuš","title":"Baroque Pools IV","year":"2024","img":"tmr10","sizes":[[66,80],[99,120]],"ratio":1.212,"orientation":"portrait","from":799,"new":false,"fav":false,"large":false,"finishes":["A","B"],"copies":[100],"signed":true,"colours":[],"topics":["Konzept / Kreation","Interieurs","Wasser"],"released":1777413600,"pop":186},{"id":"19694","path":"werner_pawlok/ca_foscari_i/","artist":"Werner Pawlok","title":"Ca Foscari I","year":"2020","img":"wpa254","sizes":[[107,80]],"ratio":0.749,"orientation":"landscape","from":1090,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Interieurs"],"released":1777413600,"pop":187},{"id":"19752","path":"thanassis_krikis_trunk_archive/greek_summer_i/","artist":"Thanassis Krikis | Trunk Archive","title":"Greek Summer I","year":"2022","img":"trn201","sizes":[[68,90],[90,120]],"ratio":1.333,"orientation":"portrait","from":799,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Landschaft","Menschen"],"released":1777413600,"pop":188},{"id":"19136","path":"daria_petrilli/the_enchantress/","artist":"Daria Petrilli","title":"The Enchantress","year":"2024","img":"dpe17","sizes":[[70,100]],"ratio":1.429,"orientation":"portrait","from":1050,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[150],"signed":true,"colours":["violet","warm"],"topics":["Blumen","Menschen"],"released":1745964000,"pop":189},{"id":"19740","path":"carl_miller/neo_pool_11/","artist":"Carl Miller","title":"Neo Pool 11","year":"2025","img":"cmi60","sizes":[[80,50],[128,80]],"ratio":0.625,"orientation":"landscape","from":699,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Architektur / City"],"released":1777413600,"pop":190},{"id":"19742","path":"daria_petrilli/mushroom/","artist":"Daria Petrilli","title":"Mushroom","year":"2020","img":"dpe28","sizes":[[80,100]],"ratio":1.25,"orientation":"portrait","from":1099,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["green","violet","warm"],"topics":["Blumen","Menschen"],"released":1777413600,"pop":191},{"id":"5959","path":"rudolf_rother/kitzsteinhorn/","artist":"Rudolf Rother","title":"Kitzsteinhorn","year":"1976","img":"rro25","sizes":[[100,17]],"ratio":0.17,"orientation":"landscape","from":349,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[150],"signed":true,"colours":["blue"],"topics":["Landschaft"],"released":1348610400,"pop":192},{"id":"19791","path":"torabi/life_in_motion_iii/","artist":"Torabi","title":"Life in Motion III","year":"2022","img":"tor08","sizes":[[120,60],[180,90]],"ratio":0.5,"orientation":"landscape","from":999,"new":false,"fav":false,"large":true,"finishes":["S"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Architektur / City","Celebrity","Menschen"],"released":1777413600,"pop":213},{"id":"19759","path":"lilly_muth/rooms_we_never_left/","artist":"Lilly Muth","title":"Rooms we never left","year":"2025","img":"lmu07","sizes":[[90,70]],"ratio":0.778,"orientation":"landscape","from":699,"new":false,"fav":false,"large":false,"finishes":["S"],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City","Konzept / Kreation"],"released":1777413600,"pop":214},{"id":"19789","path":"torabi/life_in_motion_i/","artist":"Torabi","title":"Life in Motion I","year":"2024","img":"tor02","sizes":[[93,80],[140,120]],"ratio":0.857,"orientation":"landscape","from":799,"new":false,"fav":false,"large":true,"finishes":["S"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Architektur / City","Celebrity","Menschen"],"released":1777413600,"pop":215},{"id":"19637","path":"babak_tafreshi/a_starry_night_in_the_tropics/","artist":"Babak Tafreshi","title":"A Starry Night in the Tropics","year":"2024","img":"bta19","sizes":[[90,60]],"ratio":0.667,"orientation":"landscape","from":799,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Landschaft"],"released":1777413600,"pop":216},{"id":"19747","path":"gerald_berghammer/lake_in_balance/","artist":"Gerald Berghammer","title":"Lake in Balance","year":"2025","img":"gbe07","sizes":[[100,50],[140,70],[180,90]],"ratio":0.5,"orientation":"landscape","from":899,"new":false,"fav":false,"large":true,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation","Wasser"],"released":1777413600,"pop":217},{"id":"19749","path":"gerald_berghammer/mont_saint-_michel_sea_and_sky/","artist":"Gerald Berghammer","title":"Mont Saint-Michel - Sea and Sky","year":"2013","img":"gbe13","sizes":[[80,80],[110,110]],"ratio":1.0,"orientation":"square","from":799,"new":false,"fav":false,"large":false,"finishes":["L","A"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Konzept / Kreation","Landschaft"],"released":1777413600,"pop":218},{"id":"19632","path":"gavin_evans/beijing_opera/","artist":"Gavin Evans","title":"The Little Phoenix","year":"1993","img":"gve39","sizes":[[72,90]],"ratio":1.25,"orientation":"portrait","from":1090,"new":false,"fav":false,"large":false,"finishes":["H"],"copies":[100],"signed":true,"colours":["warm"],"topics":["Asien","Menschen","Portrait"],"released":1777413600,"pop":219},{"id":"19633","path":"gavin_evans/beijing_opera_ii/","artist":"Gavin Evans","title":"The Little Phoenix II","year":"1993","img":"gve41","sizes":[[72,90]],"ratio":1.25,"orientation":"portrait","from":1090,"new":false,"fav":false,"large":false,"finishes":["H"],"copies":[100],"signed":true,"colours":["warm"],"topics":["Asien","Menschen","Portrait"],"released":1777413600,"pop":220},{"id":"19634","path":"gavin_evans/beijing_opera_iii/","artist":"Gavin Evans","title":"The Little Phoenix III","year":"1993","img":"gve43","sizes":[[72,90]],"ratio":1.25,"orientation":"portrait","from":1090,"new":false,"fav":false,"large":false,"finishes":["H"],"copies":[100],"signed":true,"colours":["warm"],"topics":["Asien","Menschen","Portrait"],"released":1777413600,"pop":221},{"id":"19635","path":"gavin_evans/beijing_opera_iv/","artist":"Gavin Evans","title":"The Little Phoenix IV","year":"1993","img":"gve45","sizes":[[72,90]],"ratio":1.25,"orientation":"portrait","from":1090,"new":false,"fav":false,"large":false,"finishes":["H"],"copies":[100],"signed":true,"colours":["warm"],"topics":["Asien","Menschen","Portrait"],"released":1777413600,"pop":222},{"id":"19636","path":"gavin_evans/beijing_opera_v/","artist":"Gavin Evans","title":"The Little Phoenix V","year":"1993","img":"gve47","sizes":[[72,90]],"ratio":1.25,"orientation":"portrait","from":1090,"new":false,"fav":false,"large":false,"finishes":["H"],"copies":[100],"signed":true,"colours":["warm"],"topics":["Asien","Menschen","Portrait"],"released":1777413600,"pop":223},{"id":"19662","path":"juan_fortes/feral_03/","artist":"Juan Fortes","title":"Feral 03","year":"2025","img":"jfo79","sizes":[[90,90],[120,120]],"ratio":1.0,"orientation":"square","from":990,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Blumen"],"released":1777413600,"pop":224},{"id":"19677","path":"kevin_krautgartner/salt_shapes_xiv/","artist":"Kevin Krautgartner","title":"Salt Shapes XIV","year":"2022","img":"kkr75","sizes":[[75,100],[105,140]],"ratio":1.333,"orientation":"portrait","from":1050,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Landschaft","Wasser"],"released":1777413600,"pop":225},{"id":"19686","path":"olaf_hajek/icequeen/","artist":"Olaf Hajek","title":"Icequeen","year":"2024","img":"oha79","sizes":[[84,120]],"ratio":1.429,"orientation":"portrait","from":1290,"new":false,"fav":false,"large":false,"finishes":["A","B"],"copies":[100],"signed":true,"colours":["blue","colour"],"topics":["Tiere","Blumen","Menschen"],"released":1777413600,"pop":226},{"id":"19669","path":"robert_lebeck/friedrichstadt-palast/","artist":"Robert Lebeck","title":"Friedrichstadt-Palast","year":"2003","img":"rle68","sizes":[[68,90]],"ratio":1.324,"orientation":"portrait","from":799,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":false,"colours":["warm"],"topics":["Architektur / City"],"released":1777413600,"pop":227},{"id":"19670","path":"robert_lebeck/reichstagskuppel/","artist":"Robert Lebeck","title":"Reichstagskuppel","year":"2003","img":"rle70","sizes":[[90,68]],"ratio":0.756,"orientation":"landscape","from":799,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":false,"colours":["blue"],"topics":["Architektur / City"],"released":1777413600,"pop":228},{"id":"19671","path":"robert_lebeck/sony_center/","artist":"Robert Lebeck","title":"Sony Center","year":"2003","img":"rle72","sizes":[[90,68]],"ratio":0.756,"orientation":"landscape","from":799,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":false,"colours":["blue"],"topics":["Architektur / City"],"released":1777413600,"pop":229},{"id":"19814","path":"sven_fennema/sogno_ligure_iv/","artist":"Sven Fennema","title":"Sogno Ligure IV","year":"2026","img":"sfn98","sizes":[[110,82],[140,104]],"ratio":0.743,"orientation":"landscape","from":1199,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City","Interieurs"],"released":1777413600,"pop":230},{"id":"19815","path":"sven_fennema/salt_and_silence_ii/","artist":"Sven Fennema","title":"Salt and Silence II","year":"2026","img":"sfn101","sizes":[[110,82],[140,104]],"ratio":0.743,"orientation":"landscape","from":1199,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City","Interieurs"],"released":1777413600,"pop":231},{"id":"19817","path":"sven_fennema/skyfall/","artist":"Sven Fennema","title":"Skyfall","year":"2026","img":"sfn107","sizes":[[90,90],[120,120]],"ratio":1.0,"orientation":"square","from":990,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Architektur / City","Interieurs"],"released":1777413600,"pop":232},{"id":"19710","path":"tabita_pietsch/modern_04/","artist":"Tabita Pietsch","title":"Modern 04","year":"2022","img":"tpi03","sizes":[[67,100]],"ratio":1.493,"orientation":"portrait","from":990,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["colour","warm"],"topics":["Architektur / City"],"released":1777413600,"pop":233},{"id":"19711","path":"tabita_pietsch/modern_05/","artist":"Tabita Pietsch","title":"Modern 05","year":"2022","img":"tpi05","sizes":[[80,100]],"ratio":1.25,"orientation":"portrait","from":990,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["colour","warm"],"topics":["Architektur / City"],"released":1777413600,"pop":234},{"id":"19712","path":"tabita_pietsch/modern_06/","artist":"Tabita Pietsch","title":"Modern 06","year":"2022","img":"tpi07","sizes":[[67,100]],"ratio":1.493,"orientation":"portrait","from":990,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["blue","colour"],"topics":["Architektur / City"],"released":1777413600,"pop":235},{"id":"19753","path":"thanassis_krikis_trunk_archive/greek_summer_ii/","artist":"Thanassis Krikis | Trunk Archive","title":"Greek Summer II","year":"2022","img":"trn205","sizes":[[90,60],[135,90]],"ratio":0.667,"orientation":"landscape","from":799,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[100],"signed":true,"colours":["colour"],"topics":["Landschaft","Menschen"],"released":1777413600,"pop":236},{"id":"19754","path":"thanassis_krikis_trunk_archive/watercolor/","artist":"Thanassis Krikis | Trunk Archive","title":"Watercolor","year":"2025","img":"trn207","sizes":[[68,90],[90,120]],"ratio":1.333,"orientation":"portrait","from":799,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["blue","colour","warm"],"topics":["Landschaft","Menschen"],"released":1777413600,"pop":237},{"id":"19755","path":"thanassis_krikis_trunk_archive/summer_twins/","artist":"Thanassis Krikis | Trunk Archive","title":"Summer Twins","year":"2024","img":"trn211","sizes":[[80,60],[120,90]],"ratio":0.75,"orientation":"landscape","from":749,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Landschaft","Menschen"],"released":1777413600,"pop":238},{"id":"19640","path":"heiko_hellwig/butterfly_xv/","artist":"Heiko Hellwig","title":"Butterfly XV","year":"2025","img":"hhl154","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":["blue"],"topics":["Tiere"],"released":1776981600,"pop":239},{"id":"19734","path":"alexander_von_reiswitz/manuel/","artist":"Alexander Von Reiswitz","title":"Manuel","year":"2012","img":"are209","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":1150,"new":false,"fav":false,"large":false,"finishes":["S"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Tiere"],"released":1776376800,"pop":240},{"id":"17914","path":"nick_aston/summer_night_garden/","artist":"Nick Aston","title":"Summer Night Garden","year":"2019","img":"nas05","sizes":[[80,80],[120,120]],"ratio":1.0,"orientation":"square","from":899,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[150],"signed":true,"colours":["warm"],"topics":["Blumen"],"released":1711922400,"pop":241},{"id":"18505","path":"nicolai_chau/infp/","artist":"Nicolai Chau","title":"I.N.F.P.","year":"2022","img":"nca04","sizes":[[90,90],[120,120]],"ratio":1.0,"orientation":"square","from":990,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[150],"signed":true,"colours":["colour"],"topics":["Portrait"],"released":1711922400,"pop":242},{"id":"19308","path":"margarete_schruefer/fruehling_in_simulacrum_xv/","artist":"Margarete Schrüfer","title":"Frühling in Simulacrum XV","year":"2024","img":"msr07","sizes":[[67,100],[94,140]],"ratio":1.489,"orientation":"portrait","from":1050,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[150],"signed":true,"colours":[],"topics":["Blumen"],"released":1745964000,"pop":243},{"id":"19785","path":"szymon_brodziak/elegance_in_transit/","artist":"Szymon Brodziak","title":"Elegance in Transit","year":"2021","img":"sbo33","sizes":[[60,90],[80,120]],"ratio":1.5,"orientation":"portrait","from":799,"new":false,"fav":false,"large":false,"finishes":["A","S"],"copies":[100],"signed":true,"colours":["bw"],"topics":["Fashion","Menschen"],"released":1777413600,"pop":244},{"id":"19807","path":"andrey_yakovlev_lili_aleeva/shore/","artist":"Andrey Yakovlev & Lili Aleeva","title":"Shore","year":"2024","img":"ala67","sizes":[[67,80],[101,120]],"ratio":1.188,"orientation":"portrait","from":799,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[100],"signed":true,"colours":[],"topics":["Menschen","Sport"],"released":1777413600,"pop":245},{"id":"18670","path":"christiane_zschommler/reflections/","artist":"Christiane Zschommler","title":"Reflections","year":"2023","img":"czs05","sizes":[[100,100]],"ratio":1.0,"orientation":"square","from":1199,"new":false,"fav":false,"large":false,"finishes":["A"],"copies":[150],"signed":true,"colours":["blue"],"topics":["Konzept / Kreation","Landschaft"],"released":1713736800,"pop":246},{"id":"18638","path":"marc_fischer/sideview_ii/","artist":"Marc Fischer","title":"Sideview II","year":"2021","img":"mfs01","sizes":[[79,100],[110,140]],"ratio":1.273,"orientation":"portrait","from":1090,"new":false,"fav":false,"large":true,"finishes":["A"],"copies":[150],"signed":true,"colours":["colour"],"topics":["Architektur / City"],"released":1713736800,"pop":247},{"id":"18542","path":"mikhail_kirakosyan/lion_iii-2/","artist":"Mikhail Kirakosyan","title":"Lion III","year":"2023","img":"mki37","sizes":[[64,84],[94,124]],"ratio":1.339,"orientation":"portrait","from":799,"new":false,"fav":false,"large":false,"finishes":["S"],"copies":[150],"signed":false,"colours":["bw"],"topics":["Tiere"],"released":1711922400,"pop":248}];
+const PASSWORD = 'creators';
+const CONTACT = 'jennifer@heilborn-marketing.de';
+const SHOP = 'https://www.lumas.de/pictures/';
+const SOURCE = 'lp-creators';
+
+const T = {
+  de: {
+    'gate.title': 'Die LUMAS Auswahl für Creators',
+    'gate.text': 'Gib das erhaltene Passwort ein.',
+    'gate.ph': 'Passwort', 'gate.open': 'Öffnen', 'gate.err': 'Das Passwort stimmt nicht.',
+    'nav.label': 'Für Creators', 'nav.selection': 'Auswahl',
+    'hero.eyebrow': 'Kuratiert für Creators', 'hero.title': 'Neue Kunst.\nNeue Ideen für deinen Content.',
+    'hero.l1': '<b>{n} handverlesene Werke</b> aus dem aktuellen LUMAS Programm, mit unseren neuesten Editionen und Künstlern, die neu bei uns sind. Mit dabei: Carol Muthiga-Oyekunle, Claire Denarié-Soffietti, Daniel Kordan und Stephen Haley sowie neue Werke von Luc Dratwa, Marta Contreras Simó und Werner Pawlok.',
+    'hero.l2': 'Ausdrucksstarke Farben, überraschende Perspektiven und große Formate: Finde die Kunst, die zu dir passt und die du mit deiner Community teilen möchtest.',
+    'hero.l3': 'Markiere deine Favoriten und schick uns deine Auswahl. Um den Rest kümmern wir uns.',
+    'hero.cta': 'Zu den Werken', 'hero.how': 'So funktioniert es',
+    'steps.title': 'So nutzt du diese Seite',
+    'steps.1h': 'Favoriten markieren', 'steps.1': 'Tippe auf das Herz, um Werke zu deiner Auswahl hinzuzufügen. Deine Favoriten bleiben gespeichert.',
+    'steps.2h': 'Auswahl teilen', 'steps.2': 'Schick uns deine Liste per E-Mail oder teil sie als Link. Wir melden uns bei dir.',
+    'steps.3h': 'Wir machen den Rest', 'steps.3': 'Verfügbarkeit, Formate, Rahmen, Versand und bei Bedarf Leihgaben für Shootings: Das koordinieren wir für dich.',
+    'works.title': 'Die Auswahl', 'works.search': 'Künstler oder Titel', 'works.filter': 'Filter', 'works.reset': 'Filter zurücksetzen',
+    'works.count': '{n} Werke', 'works.count1': '1 Werk', 'works.empty': 'Für diese Filter gibt es keine Werke. Setz die Filter zurück oder such nach einem anderen Namen.', 'works.show': '{n} Werke zeigen',
+    'view.all': 'Alle', 'view.new': 'Neu', 'view.fav': 'Publikumslieblinge',
+    'f.format': 'Format', 'f.size': 'Größe', 'f.colour': 'Farbwelt', 'f.sort': 'Sortierung',
+    'fmt.portrait': 'Hochformat', 'fmt.landscape': 'Querformat', 'fmt.square': 'Quadratisch',
+    'size.m': 'bis 130 cm', 'size.l': 'ab 130 cm',
+    'col.bw': 'Schwarzweiß', 'col.colour': 'Bunt', 'col.blue': 'Blau', 'col.green': 'Grün', 'col.warm': 'Warme Töne', 'col.violet': 'Violett',
+    'sort.new': 'Neueste zuerst', 'sort.pop': 'Beliebt', 'sort.asc': 'Preis aufsteigend', 'sort.desc': 'Preis absteigend',
+    'tag.new': 'Neu', 'tag.fav': 'Publikumsliebling', 'tag.favShort': 'Beliebt', 'tag.large': 'Großformat verfügbar',
+    'card.sizes': '{n} Größen bis {max} cm', 'card.size': '{w} × {h} cm', 'price': 'ab € {p}',
+    'heart.add': 'Zur Auswahl hinzufügen', 'heart.rm': 'Aus der Auswahl entfernen',
+    'detail.sizes': 'Format', 'detail.finish': 'Rahmen / Finish', 'detail.edition': 'Edition', 'detail.year': 'Jahr',
+    'detail.ed': 'Limitiert auf {n} Exemplare je Größe', 'detail.edr': 'Limitiert auf {a} bis {b} Exemplare je Größe', 'detail.signed': 'handsigniert',
+    'detail.add': 'Zur Auswahl', 'detail.added': 'In deiner Auswahl', 'detail.link': 'Werk auf lumas.de ansehen',
+    'detail.work': 'Werk', 'detail.room': 'Im Raum',
+    'fin.A': 'Kaschierung unter Acrylglas', 'fin.L': 'Kaschierung auf Lumabond', 'fin.X': 'LUMAS Artbox', 'fin.S': 'Rahmen Basel mit Schattenfuge', 'fin.B': 'Rahmen Barcelona mit Schattenfuge',
+    'fin.H': 'Rahmen Hamburg mit Passepartout', 'fin.W': 'Rahmen Wien mit Passepartout', 'fin.F': 'Rahmen mit Schattenfuge', 'fin.P': 'Rahmen mit Passepartout',
+    'sel.change': 'Ändern', 'mail.choice': 'Format: {size}, {finish}',
+    'sel.view': 'Auswahl ansehen', 'sel.title': 'Deine Auswahl', 'sel.none': 'Du hast noch keine Werke markiert. Tippe bei einem Werk auf das Herz.',
+    'sel.sum': '{n} Werke in deiner Auswahl', 'sel.sum1': '1 Werk in deiner Auswahl', 'sel.hint': 'Schick sie uns, wenn du so weit bist.',
+    'sel.mail': 'Per E-Mail senden', 'sel.link': 'Link zum Teilen kopieren', 'sel.rm': 'Entfernen',
+    'sel.linked': 'Link kopiert. Wer ihn öffnet, sieht deine Auswahl.',
+    'mail.subject': 'Meine LUMAS Auswahl für Creators', 'mail.intro': 'Hallo LUMAS Team, das ist meine Auswahl:', 'mail.link': 'Link zur Auswahl:',
+    'shared.eyebrow': 'Geteilte Auswahl', 'shared.title': 'Eine Auswahl mit {n} Werken', 'shared.title1': 'Eine Auswahl mit einem Werk',
+    'shared.text': 'Zusammengestellt auf LUMAS für Creators. Tippe auf ein Werk für Größen, Preise und Details.',
+    'shared.adopt': 'In meine Auswahl übernehmen', 'shared.done': 'Übernommen', 'shared.all': 'Alle Werke ansehen',
+    'about.eyebrow': 'Über LUMAS', 'about.title': 'Kunst, die im Raum wirkt.',
+    'about.text': 'LUMAS ist eine internationale Galerie für zeitgenössische Fotografie und Editionskunst. Seit 2004 arbeiten wir mit über 500 etablierten und aufstrebenden Künstlern aus aller Welt und veröffentlichen ihre Werke als handsignierte, limitierte Editionen. Zugänglich, aber museal in Qualität und Anspruch.',
+    'why.eyebrow': 'Warum diese Auswahl', 'why.title': 'Großformate mit Bildkraft.',
+    'why.text': 'Werke, die in Reels, Fotos und Wohnsettings funktionieren: ausdrucksstarke Motive, neue Stimmen und Formate, die eine Wand tragen. Vom intimen Porträt bis zur großen Landschaft, kuratiert für deinen Stil.',
+    'consult.eyebrow': 'Persönliche Beratung', 'consult.title': 'Wir kuratieren mit dir.',
+    'consult.text': 'Du bist unsicher, was zu deinem Raum oder deiner Bildsprache passt? Wir beraten dich gern, von der Motivauswahl über Formate und Rahmen bis zu Hängung und Logistik.',
+    'consult.cta': 'Beratung anfragen', 'consult.subject': 'Beratungsanfrage LUMAS Creators',
+    'contact.eyebrow': 'Kontakt für Creators', 'contact.title': 'Bereit, deine Auswahl zu besprechen?',
+    'contact.text': 'Schreib uns mit deinem Konzept, deiner Plattform und deinen Lieblingswerken. Wir antworten innerhalb von zwei Werktagen.',
+    'foot.prices': 'Preise für Deutschland inkl. MwSt., zzgl. Versand.'
+  },
+  en: {
+    'gate.title': 'The LUMAS selection for creators',
+    'gate.text': 'Enter the password you received.',
+    'gate.ph': 'Password', 'gate.open': 'Open', 'gate.err': 'That password is not right.',
+    'nav.label': 'For creators', 'nav.selection': 'Selection',
+    'hero.eyebrow': 'Curated for creators', 'hero.title': 'New art.\nNew ideas for your content.',
+    'hero.l1': '<b>{n} hand-picked works</b> from the current LUMAS programme, with our latest editions and artists who are new to LUMAS. Featuring Carol Muthiga-Oyekunle, Claire Denarié-Soffietti, Daniel Kordan and Stephen Haley, plus new works by Luc Dratwa, Marta Contreras Simó and Werner Pawlok.',
+    'hero.l2': 'Bold colours, surprising perspectives and large formats: find the art that suits you and that you want to share with your community.',
+    'hero.l3': 'Mark your favourites and send us your selection. We take care of the rest.',
+    'hero.cta': 'View the works', 'hero.how': 'How it works',
+    'steps.title': 'How to use this page',
+    'steps.1h': 'Mark your favourites', 'steps.1': 'Tap the heart to add works to your selection. Your favourites stay saved.',
+    'steps.2h': 'Share your selection', 'steps.2': 'Send us your list by email or share it as a link. We get back to you.',
+    'steps.3h': 'We do the rest', 'steps.3': 'Availability, sizes, frames, shipping and, if needed, loans for shoots: we coordinate it all for you.',
+    'works.title': 'The selection', 'works.search': 'Artist or title', 'works.filter': 'Filters', 'works.reset': 'Clear filters',
+    'works.count': '{n} works', 'works.count1': '1 work', 'works.empty': 'No works match these filters. Clear the filters or search for another name.', 'works.show': 'Show {n} works',
+    'view.all': 'All', 'view.new': 'New', 'view.fav': 'Audience favourites',
+    'f.format': 'Format', 'f.size': 'Size', 'f.colour': 'Colour', 'f.sort': 'Sort',
+    'fmt.portrait': 'Portrait', 'fmt.landscape': 'Landscape', 'fmt.square': 'Square',
+    'size.m': 'up to 130 cm', 'size.l': '130 cm and up',
+    'col.bw': 'Black and white', 'col.colour': 'Colourful', 'col.blue': 'Blue', 'col.green': 'Green', 'col.warm': 'Warm tones', 'col.violet': 'Violet',
+    'sort.new': 'Newest first', 'sort.pop': 'Popular', 'sort.asc': 'Price: low to high', 'sort.desc': 'Price: high to low',
+    'tag.new': 'New', 'tag.fav': 'Audience favourite', 'tag.favShort': 'Favourite', 'tag.large': 'Large format available',
+    'card.sizes': '{n} sizes up to {max} cm', 'card.size': '{w} × {h} cm', 'price': 'from € {p}',
+    'heart.add': 'Add to selection', 'heart.rm': 'Remove from selection',
+    'detail.sizes': 'Size', 'detail.finish': 'Frame / finish', 'detail.edition': 'Edition', 'detail.year': 'Year',
+    'detail.ed': 'Limited to {n} editions per size', 'detail.edr': 'Limited to {a} to {b} editions per size', 'detail.signed': 'hand-signed',
+    'detail.add': 'Add to selection', 'detail.added': 'In your selection', 'detail.link': 'View the work on lumas.de',
+    'detail.work': 'Work', 'detail.room': 'In a room',
+    'fin.A': 'Face-mounted under acrylic glass', 'fin.L': 'Mounted on Lumabond', 'fin.X': 'LUMAS Artbox', 'fin.S': 'Basel frame with shadow gap', 'fin.B': 'Barcelona frame with shadow gap',
+    'fin.H': 'Hamburg frame with passe-partout', 'fin.W': 'Vienna frame with passe-partout', 'fin.F': 'Frame with shadow gap', 'fin.P': 'Frame with passe-partout',
+    'sel.change': 'Change', 'mail.choice': 'Size: {size}, {finish}',
+    'sel.view': 'View selection', 'sel.title': 'Your selection', 'sel.none': 'You have not marked any works yet. Tap the heart on a work.',
+    'sel.sum': '{n} works in your selection', 'sel.sum1': '1 work in your selection', 'sel.hint': 'Send it to us when you are ready.',
+    'sel.mail': 'Send by email', 'sel.link': 'Copy share link', 'sel.rm': 'Remove',
+    'sel.linked': 'Link copied. Anyone who opens it sees your selection.',
+    'mail.subject': 'My LUMAS selection for creators', 'mail.intro': 'Hello LUMAS team, this is my selection:', 'mail.link': 'Link to the selection:',
+    'shared.eyebrow': 'Shared selection', 'shared.title': 'A selection of {n} works', 'shared.title1': 'A selection of one work',
+    'shared.text': 'Put together on LUMAS for Creators. Tap a work for sizes, prices and details.',
+    'shared.adopt': 'Add to my selection', 'shared.done': 'Added', 'shared.all': 'See all works',
+    'about.eyebrow': 'About LUMAS', 'about.title': 'Art that works in a room.',
+    'about.text': 'LUMAS is an international gallery for contemporary photography and edition art. Since 2004 we have worked with more than 500 established and emerging artists from around the world and publish their works as hand-signed, limited editions. Accessible, yet museum-grade in quality and ambition.',
+    'why.eyebrow': 'Why this selection', 'why.title': 'Large formats with visual power.',
+    'why.text': 'Works that hold up in reels, photos and home settings: expressive motifs, new voices and sizes that carry a wall. From the intimate portrait to the wide landscape, curated for your style.',
+    'consult.eyebrow': 'Personal advice', 'consult.title': 'We curate with you.',
+    'consult.text': 'Not sure what fits your space or your visual language? We are happy to advise you, from choosing the motif to sizes and frames, hanging and logistics.',
+    'consult.cta': 'Request advice', 'consult.subject': 'Advice request LUMAS creators',
+    'contact.eyebrow': 'Contact for creators', 'contact.title': 'Ready to talk about your selection?',
+    'contact.text': 'Write to us with your concept, your platform and your favourite works. We reply within two working days.',
+    'foot.prices': 'Prices for Germany, including VAT, plus shipping.'
+  }
+};
+
+const store = {
+  get(k, f) { try { const v = localStorage.getItem(k); return v === null ? f : JSON.parse(v); } catch (e) { return f; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const BY_ID = new Map(WORKS.map(w => [w.id, w]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let lang = store.get('lc-lang', (navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en');
+let picks = store.get('lc-picks', []).filter(id => BY_ID.has(id));
+const choices = store.get('lc-choices', {});
+const sharedEntries = (location.hash.match(/sel=([\w.-]+)/) || [, ''])[1].split('.').map(e => e.split('-')).filter(([id]) => BY_ID.has(id));
+const sharedIds = sharedEntries.map(([id]) => id);
+const sharedChoices = Object.fromEntries(sharedEntries.map(([id, s, f]) => [id, { s: Number(s), f }]));
+const sharedMode = sharedIds.length > 0;
+const state = { view: sharedMode ? 'shared' : 'all', fmt: new Set(), size: new Set(), colour: new Set(), q: '', sort: 'new' };
+let visible = [];
+
+function t(key, vars = {}) {
+  const s = (T[lang][key] ?? T.de[key] ?? key);
+  return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+}
+const num = n => new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-GB').format(n);
+const img = (w, size = 'desktop') => `https://img.lumas.com/showimg_${w.img}_${size}.jpg`;
+const link = w => `${SHOP}${w.path}?source=${SOURCE}`;
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const maxSide = w => Math.max(...w.sizes.map(s => Math.max(s[0], s[1])));
+const ratio = w => w.ratio;
+const sizeText = s => `${s[0]} × ${s[1]} cm`;
+function choiceOf(w, source = choices) {
+  const c = source[w.id] || {};
+  return { s: w.sizes[c.s] ? c.s : w.sizes.length - 1, f: w.finishes.includes(c.f) ? c.f : w.finishes[0] };
+}
+const choiceText = (w, source) => { const c = choiceOf(w, source); return [sizeText(w.sizes[c.s]), c.f && t(`fin.${c.f}`)].filter(Boolean).join(', '); };
+function setChoice(id, patch) { choices[id] = { ...choiceOf(BY_ID.get(id)), ...patch }; store.set('lc-choices', choices); }
+const tagList = (...labels) => labels.filter(Boolean).map(l => `<span>${l}</span>`).join('');
+const tagsOf = w => tagList(w.fav ? t('tag.favShort') : w.new && t('tag.new'));
+const factsOf = w => {
+  const sz = sharedMode ? choiceText(w, sharedChoices) : w.sizes.length > 2 ? t('card.sizes', { n: w.sizes.length, max: maxSide(w) }) : w.sizes.map(sizeText).join(' · ');
+  return `<span>${sz}</span><b>${t('price', { p: num(w.from) })}</b>`;
+};
+
+/* ---------- gate ---------- */
+function unlock() { $('#gate').hidden = true; document.body.classList.remove('locked'); }
+function initGate() {
+  let open = false;
+  try { open = sessionStorage.getItem('lc-open') === '1'; } catch (e) {}
+  if (open || sharedMode) return unlock();
+  $('#gateForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if ($('#gatePw').value.trim().toLowerCase() === PASSWORD) {
+      try { sessionStorage.setItem('lc-open', '1'); } catch (e) {}
+      unlock();
+    } else { $('#gateErr').textContent = t('gate.err'); }
+  });
+  $('#gatePw').focus();
+}
+
+/* ---------- language ---------- */
+function applyLang() {
+  document.documentElement.lang = lang;
+  $$('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  $$('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
+  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  $('#heroLede').innerHTML = ['hero.l1', 'hero.l2', 'hero.l3'].map(k => `<p>${t(k, { n: WORKS.length })}</p>`).join('');
+  const consult = `mailto:${CONTACT}?subject=${encodeURIComponent(t('consult.subject'))}`;
+  $('#consultBtn').href = consult;
+  $('#mailLink').href = `mailto:${CONTACT}`; $('#mailLink').textContent = CONTACT;
+  if ($('#gateErr').textContent) $('#gateErr').textContent = t('gate.err');
+  buildControls();
+  $$('.card').forEach(fillCard);
+  renderHang();
+  update();
+  renderSel();
+}
+$$('[data-lang]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; store.set('lc-lang', lang); applyLang(); }));
+
+/* ---------- controls ---------- */
+const FACETS = [
+  ['fmt', 'f.format', ['portrait', 'landscape', 'square'], k => `fmt.${k}`],
+  ['size', 'f.size', ['m', 'l'], k => `size.${k}`],
+  ['colour', 'f.colour', ['bw', 'colour', 'blue', 'green', 'warm', 'violet'], k => `col.${k}`]
+];
+const SORTS = ['new', 'pop', 'asc', 'desc'];
+function chip(label, pressed, onClick, count) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', String(pressed));
+  b.innerHTML = label + (count != null ? `<span class="c">${count}</span>` : '');
+  b.addEventListener('click', onClick);
+  return b;
+}
+function buildControls() {
+  const views = $('#views'); views.innerHTML = '';
+  const viewDefs = [['all', WORKS.length], ['new', WORKS.filter(w => w.new).length], ['fav', WORKS.filter(w => w.fav).length]];
+  viewDefs.forEach(([v, n]) => views.append(chip(t(`view.${v}`), state.view === v, () => { state.view = v; buildControls(); update(true); }, v === 'all' ? null : n)));
+  const facets = $('#facets'); facets.innerHTML = '';
+  const groups = $('#fgroups'); groups.innerHTML = '';
+  FACETS.forEach(([key, label, opts, lk]) => {
+    const desk = document.createElement('div'); desk.className = 'facet';
+    desk.innerHTML = `<span class="label">${t(label)}</span>`;
+    const mob = document.createElement('div');
+    mob.innerHTML = `<span class="label">${t(label)}</span><div class="chips"></div>`;
+    opts.forEach(o => {
+      const toggle = () => { state[key].has(o) ? state[key].delete(o) : state[key].add(o); buildControls(); update(true); };
+      desk.append(chip(t(lk(o)), state[key].has(o), toggle));
+      $('.chips', mob).append(chip(t(lk(o)), state[key].has(o), toggle));
+    });
+    facets.append(desk); groups.append(mob);
+  });
+  const sortMob = document.createElement('div');
+  sortMob.innerHTML = `<span class="label">${t('f.sort')}</span><div class="chips"></div>`;
+  SORTS.forEach(s => $('.chips', sortMob).append(chip(t(`sort.${s}`), state.sort === s, () => { state.sort = s; buildControls(); update(true); })));
+  groups.append(sortMob);
+  const sel = $('#sortDesk');
+  sel.innerHTML = SORTS.map(s => `<option value="${s}" ${state.sort === s ? 'selected' : ''}>${t(`sort.${s}`)}</option>`).join('');
+  const active = state.fmt.size + state.size.size + state.colour.size;
+  $('#fCount').textContent = active ? `(${active})` : '';
+}
+$('#sortDesk').addEventListener('change', e => { state.sort = e.target.value; buildControls(); update(true); });
+$$('.q').forEach(inp => inp.addEventListener('input', e => {
+  state.q = e.target.value; $$('.q').forEach(o => { if (o !== e.target) o.value = e.target.value; });
+  clearTimeout(inp._t); inp._t = setTimeout(() => update(true), 160);
+}));
+function resetFilters() { state.fmt.clear(); state.size.clear(); state.colour.clear(); state.q = ''; $$('.q').forEach(i => i.value = ''); state.view = 'all'; buildControls(); update(true); }
+$('#reset').addEventListener('click', resetFilters);
+$('#fReset').addEventListener('click', resetFilters);
+$('#openFilters').addEventListener('click', () => openDlg('#fsheet'));
+function syncLayout() {
+  const wide = matchMedia('(min-width: 1000px)').matches;
+  $('#searchDesk').hidden = !wide; $('#sortDesk').hidden = !wide; $('#mobileRow').hidden = wide;
+}
+
+/* ---------- filtering ---------- */
+function matches(w) {
+  if (state.view === 'new' && !w.new) return false;
+  if (state.view === 'fav' && !w.fav) return false;
+  if (state.view === 'shared' && !sharedIds.includes(w.id)) return false;
+  if (state.fmt.size && !state.fmt.has(w.orientation)) return false;
+  if (state.size.size) {
+    const hasM = w.sizes.some(s => Math.max(...s) < 130), hasL = w.sizes.some(s => Math.max(...s) >= 130);
+    if (!((state.size.has('m') && hasM) || (state.size.has('l') && hasL))) return false;
+  }
+  if (state.colour.size && !w.colours.some(c => state.colour.has(c))) return false;
+  if (state.q.trim()) {
+    const hay = fold(`${w.artist} ${w.title} ${w.topics.join(' ')}`);
+    if (!fold(state.q).split(/\s+/).filter(Boolean).every(p => hay.includes(p))) return false;
+  }
+  return true;
+}
+const SORTERS = {
+  new: (a, b) => (b.new - a.new) || (a.pop - b.pop),
+  pop: (a, b) => a.pop - b.pop,
+  asc: (a, b) => a.from - b.from || a.pop - b.pop,
+  desc: (a, b) => b.from - a.from || a.pop - b.pop
+};
+
+/* ---------- cards + masonry ---------- */
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg>';
+const cards = new Map();
+function makeCard(w) {
+  const el = document.createElement('article');
+  el.className = 'card'; el.dataset.id = w.id;
+  const r = ratio(w);
+  el.innerHTML = `<button class="art" type="button"><img loading="lazy" decoding="async" width="720" height="${Math.round(720 * r)}" src="${img(w)}" alt=""></button>
+    <div class="meta"><p class="tags"></p><p class="artist"></p><h3 class="title"></h3><button class="heart" type="button">${HEART}</button><p class="facts"></p></div>`;
+  $('img', el).addEventListener('load', e => e.target.classList.add('loaded'), { once: true });
+  $('.art', el).addEventListener('click', () => openDetail(w.id));
+  $('.heart', el).addEventListener('click', e => togglePick(w.id, $('img', el), e.currentTarget));
+  fillCard(el);
+  return el;
+}
+function fillCard(el) {
+  const w = BY_ID.get(el.dataset.id);
+  $('img', el).alt = `${w.artist}: ${w.title}`;
+  $('.tags', el).innerHTML = tagsOf(w);
+  $('.artist', el).textContent = w.artist;
+  $('.title', el).textContent = w.title;
+  $('.facts', el).innerHTML = factsOf(w);
+  const on = picks.includes(w.id), h = $('.heart', el);
+  h.setAttribute('aria-pressed', String(on));
+  h.setAttribute('aria-label', `${t(on ? 'heart.rm' : 'heart.add')}: ${w.title}`);
+}
+function columns() { const w = innerWidth; return w < 600 ? 2 : w < 1000 ? 3 : w < 1500 ? 4 : 5; }
+let firstPaint = true;
+function layout(animate) {
+  const grid = $('#grid'); const n = sharedMode ? Math.min(columns(), Math.max(2, visible.length)) : columns();
+  const cols = Array.from({ length: n }, () => { const c = document.createElement('div'); c.className = 'col'; return c; });
+  const heights = new Array(n).fill(0);
+  visible.forEach((w, i) => {
+    const el = cards.get(w.id) || (cards.set(w.id, makeCard(w)), cards.get(w.id));
+    const k = heights.indexOf(Math.min(...heights));
+    cols[k].append(el); heights[k] += ratio(w) + 0.42;
+    el.classList.remove('enter');
+    if ((animate || firstPaint) && !reduced && !document.hidden && i < 24) { void el.offsetWidth; el.style.setProperty('--d', `${i * 35}ms`); el.classList.add('enter'); }
+  });
+  grid.replaceChildren(...cols);
+  firstPaint = false;
+}
+function update(animate) {
+  visible = WORKS.filter(matches).sort(SORTERS[state.sort]);
+  layout(animate);
+  $('#count').textContent = visible.length === 1 ? t('works.count1') : t('works.count', { n: num(visible.length) });
+  $('#empty').classList.toggle('on', visible.length === 0);
+  const filtered = state.view !== 'all' || state.fmt.size || state.size.size || state.colour.size || state.q.trim();
+  $('#reset').hidden = !filtered;
+  $('#fShow').textContent = t('works.show', { n: visible.length });
+  $('#sharedTitle').textContent = sharedIds.length === 1 ? t('shared.title1') : t('shared.title', { n: sharedIds.length });
+  if (animate && scrollY > $('#werke').offsetTop) $('#werke').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+}
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { syncLayout(); layout(false); }, 150); });
+
+/* ---------- hero + why art ---------- */
+function pickArt(n, filter) { return [...WORKS].filter(filter).sort((a, b) => a.pop - b.pop).slice(0, n); }
+function renderHang() {
+  const wide = innerWidth >= 1000;
+  const art = pickArt(wide ? 3 : 4, w => w.new && w.fav && w.orientation !== 'landscape' && w.colours.length && !w.colours.every(c => c === 'bw'));
+  const heights = wide ? [380, 480, 420] : [220, 280, 200, 250];
+  $('#hang').innerHTML = art.map((w, i) => `<figure><button type="button" data-id="${w.id}" aria-label="${w.artist}: ${w.title}"><img src="${img(w)}" alt="" style="--h:${heights[i]}px"></button><figcaption><b>${w.title}</b>${w.artist}</figcaption></figure>`).join('');
+  $$('#hang button').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.id)));
+}
+
+/* ---------- picks ---------- */
+function savePicks() { store.set('lc-picks', picks); }
+function togglePick(id, fromImg, heartBtn) {
+  const on = !picks.includes(id);
+  picks = on ? [...picks, id] : picks.filter(p => p !== id);
+  savePicks();
+  const el = cards.get(id); if (el) fillCard(el);
+  if (heartBtn) { heartBtn.classList.remove('pop'); void heartBtn.offsetWidth; heartBtn.classList.add('pop'); }
+  renderSel();
+  if (on && fromImg && !reduced) flyTo(fromImg);
+  if ($('#detail').open && current === id) fillDetailPick();
+}
+function flyTo(fromImg) {
+  const target = $('#selbar').classList.contains('on') && $('#thumbs img:last-child') || $('#navN');
+  const a = fromImg.getBoundingClientRect(); if (!a.width) return;
+  requestAnimationFrame(() => {
+    const b = target.getBoundingClientRect();
+    const clone = fromImg.cloneNode(); clone.className = 'fly';
+    Object.assign(clone.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` });
+    document.body.append(clone);
+    const s = Math.max(b.height / a.height, 0.06);
+    clone.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${s})`, opacity: .9 }
+    ], { duration: 700, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }).onfinish = () => {
+      clone.remove(); const n = $('#navN'); n.classList.add('bump'); setTimeout(() => n.classList.remove('bump'), 300);
+    };
+  });
+}
+function selText() {
+  const lines = picks.map((id, i) => { const w = BY_ID.get(id); const c = choiceOf(w); return `${i + 1}. ${w.artist}: ${w.title} (${w.year}), ${t('price', { p: num(w.from) })}\n   ${t('mail.choice', { size: sizeText(w.sizes[c.s]), finish: c.f ? t(`fin.${c.f}`) : '' })}\n   ${link(w)}`; });
+  return `${t('mail.intro')}\n\n${lines.join('\n')}\n\n${t('mail.link')}\n${shareUrl()}`;
+}
+function shareUrl() { return `${location.origin}${location.pathname}#sel=${picks.map(id => { const c = choiceOf(BY_ID.get(id)); return [id, c.s, c.f].filter(v => v !== undefined).join('-'); }).join('.')}`; }
+function renderSel() {
+  const n = picks.length;
+  $('#navN').textContent = n;
+  $('#selbar').classList.toggle('on', n > 0);
+  $('#thumbs').innerHTML = picks.slice(-4).map(id => `<img src="${img(BY_ID.get(id))}" alt="">`).join('');
+  $('#selSum').innerHTML = `<span class="long">${n === 1 ? t('sel.sum1') : t('sel.sum', { n })}<br><small>${t('sel.hint')}</small></span><span class="short">${n === 1 ? t('works.count1') : t('works.count', { n })}</span>`;
+  $('#sList').innerHTML = picks.map(id => {
+    const w = BY_ID.get(id);
+    return `<li><img src="${img(w)}" alt=""><div><div class="t">${w.title}</div><div class="a">${w.artist} · ${t('price', { p: num(w.from) })}</div><button class="c" type="button" data-edit="${id}" aria-label="${t('sel.change')}: ${w.title}">${choiceText(w)}</button></div><button class="rm" type="button" data-rm="${id}">${t('sel.rm')}</button></li>`;
+  }).join('');
+  $$('[data-rm]').forEach(b => b.addEventListener('click', () => togglePick(b.dataset.rm)));
+  $$('[data-edit]').forEach(b => b.addEventListener('click', () => { $('#sheet').close(); openDetail(b.dataset.edit); }));
+  $('#sNone').hidden = n > 0; $('#sFoot').hidden = n === 0;
+  $('#sMail').href = `mailto:${CONTACT}?subject=${encodeURIComponent(t('mail.subject'))}&body=${encodeURIComponent(selText())}`;
+}
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast(msg);
+}
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
+$('#sLink').addEventListener('click', () => copy(shareUrl(), t('sel.linked')));
+function openDlg(sel) { const d = $(sel); d.showModal(); d.focus(); }
+['#openSel', '#openSel2'].forEach(s => $(s).addEventListener('click', () => openDlg('#sheet')));
+$('#adopt').addEventListener('click', () => {
+  sharedIds.forEach(id => { if (!choices[id]) setChoice(id, choiceOf(BY_ID.get(id), sharedChoices)); });
+  picks = [...new Set([...picks, ...sharedIds])]; savePicks(); $$('.card').forEach(fillCard); renderSel(); toast(t('shared.done'));
+});
+
+/* ---------- detail ---------- */
+let current = null, roomView = false;
+function openDetail(id) {
+  current = id; roomView = false; fillDetail();
+  if (!$('#detail').open) { $('#detail').showModal(); $('#detail').focus(); }
+}
+function fillDetail() {
+  const w = BY_ID.get(current);
+  const im = $('#dImg');
+  im.classList.toggle('room', roomView && !!w.room);
+  im.src = roomView && w.room ? w.room.src : img(w, 'full');
+  im.alt = `${w.artist}: ${w.title}`;
+  $('#dTags').innerHTML = tagList(w.new && t('tag.new'), w.fav && t('tag.fav'), w.large && t('tag.large'));
+  $('#dArtist').textContent = w.artist;
+  $('#dTitle').textContent = w.title;
+  const ed = w.copies.length > 1 ? t('detail.edr', { a: w.copies[0], b: w.copies[w.copies.length - 1] }) : w.copies.length ? t('detail.ed', { n: w.copies[0] }) : '';
+  const rows = [
+    [t('detail.year'), w.year],
+    ed && [t('detail.edition'), `${ed}${w.signed ? `, ${t('detail.signed')}` : ''}`]
+  ].filter(Boolean);
+  $('#dSpec').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  const c = choiceOf(w);
+  const optRow = (key, items, isOn, attr) => `<div><span class="label">${t(key)}</span><div class="opt-row">${items.map((label, i) => `<button class="opt" type="button" ${attr}="${i}" aria-pressed="${isOn(i)}">${label}</button>`).join('')}</div></div>`;
+  $('#dOpts').innerHTML = optRow('detail.sizes', w.sizes.map(sizeText), i => i === c.s, 'data-size')
+    + (w.finishes.length ? optRow('detail.finish', w.finishes.map(f => t(`fin.${f}`)), i => w.finishes[i] === c.f, 'data-finish') : '');
+  $$('[data-size]', $('#dOpts')).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { s: Number(b.dataset.size) }); fillDetail(); renderSel(); }));
+  $$('[data-finish]', $('#dOpts')).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { f: w.finishes[b.dataset.finish] }); fillDetail(); renderSel(); }));
+  $('#dPrice').textContent = t('price', { p: num(w.from) });
+  $('#dLink').href = link(w);
+  const views = $('#dViews');
+  views.hidden = !w.room;
+  views.innerHTML = w.room ? [['work', false], ['room', true]].map(([k, r]) => `<button class="chip" type="button" aria-pressed="${roomView === r}" data-room="${r}">${t(`detail.${k}`)}</button>`).join('') : '';
+  $$('[data-room]', views).forEach(b => b.addEventListener('click', () => { roomView = b.dataset.room === 'true'; fillDetail(); }));
+  const i = visible.findIndex(v => v.id === current);
+  $('#dPrev').hidden = i <= 0; $('#dNext').hidden = i < 0 || i >= visible.length - 1;
+  fillDetailPick();
+}
+function fillDetailPick() {
+  const on = picks.includes(current);
+  $('#dPick').innerHTML = `${HEART.replace('<svg', `<svg width="18" height="18" style="fill:${on ? 'currentColor' : 'none'};stroke:currentColor;stroke-width:1.5"`)}${t(on ? 'detail.added' : 'detail.add')}`;
+}
+function step(d) { const i = visible.findIndex(v => v.id === current); const n = visible[i + d]; if (n) { current = n.id; roomView = false; fillDetail(); } }
+$('#dPrev').addEventListener('click', () => step(-1));
+$('#dNext').addEventListener('click', () => step(1));
+$('#dPick').addEventListener('click', () => togglePick(current, null));
+$('#detail').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+
+$$('dialog').forEach(d => {
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+});
+
+/* ---------- boot ---------- */
+document.body.classList.toggle('shared', sharedMode);
+$('#seeAll').href = location.pathname;
+addEventListener('hashchange', () => { if (/sel=/.test(location.hash)) location.reload(); });
+syncLayout();
+applyLang();
+initGate();
+</script>
+</body>
+</html>

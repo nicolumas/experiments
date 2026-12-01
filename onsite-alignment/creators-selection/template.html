@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>LUMAS für Creators</title>
+<link rel="stylesheet" href="../assets/lumas-fonts.css">
+<style>
+@font-face { font-family: 'Archivo'; src: url('../assets/fonts/archivo.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+:root {
+  color-scheme: light;
+  --ink: #1C1A18; --ink-2: #5A5752; --line: #E2D8CC; --line-soft: #EAE2D8;
+  --raised: #F7F1E9; --sunken: #F4EDE2; --page: #FFFFFF; --ivory: #F4EDE2;
+  --display: 'UtileDisplay', 'Helvetica Neue', Arial, sans-serif;
+  --sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --pad: clamp(16px, 4.5vw, 80px);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --head: 64px;
+  --lift: 0 18px 50px -20px rgba(28, 26, 24, 0.38);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 140px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+body.locked { overflow: hidden; }
+img { display: block; max-width: 100%; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wrap { padding: 0 var(--pad); }
+.label { font: 600 13px/1.5 var(--sans); letter-spacing: .1em; text-transform: uppercase; margin: 0; }
+.display { font-family: var(--display); font-weight: 400; letter-spacing: 0; line-height: 1.1; font-synthesis: none; margin: 0; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 26px; border: 1px solid var(--ink); border-radius: 0; background: var(--ink); color: var(--ivory); font: 600 13px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; transition: background .2s, color .2s; }
+.btn:hover { background: #3A3835; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:hover { background: var(--ink); color: var(--ivory); }
+.textlink { display: inline-flex; align-items: center; min-height: 44px; border: 0; background: none; padding: 0; font: 600 13px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+
+/* gate */
+.gate { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; background: var(--ink); color: var(--ivory); }
+.gate[hidden] { display: none; }
+.gate-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--head); padding: 0 var(--pad); }
+.gate .logo { display: block; width: 116px; aspect-ratio: 160 / 30; background: var(--ivory); -webkit-mask: url(../assets/lumas-logo-black.svg) no-repeat center / contain; mask: url(../assets/lumas-logo-black.svg) no-repeat center / contain; }
+.gate .lang { border-color: rgba(244, 237, 226, .3); }
+.gate .lang button { color: rgba(244, 237, 226, .72); }
+.gate .lang button[aria-pressed="true"] { background: var(--ivory); color: var(--ink); }
+.gate-form { align-self: center; justify-self: center; width: min(100%, 960px); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 28px; padding: 0 var(--pad) var(--head); text-align: center; }
+.gate h1 { font-size: clamp(20px, 6vw, 52px); white-space: nowrap; }
+.gate-text { margin: -14px 0 0; font-size: 16px; color: rgba(244, 237, 226, .75); }
+.gate-row { width: min(100%, 440px); display: flex; gap: 10px; }
+.gate input { flex: 1 1 0; min-width: 0; width: 100%; min-height: 48px; border: 1px solid rgba(244, 237, 226, .35); border-radius: 0; padding: 0 14px; background: transparent; color: var(--ivory); }
+.gate input::placeholder { color: rgba(244, 237, 226, .6); }
+.gate input:focus { border-color: var(--ivory); outline: none; }
+.gate .btn { flex: 0 0 auto; padding: 0 22px; background: var(--ivory); color: var(--ink); border-color: var(--ivory); }
+.gate .btn:hover { background: #fff; }
+.gate .err { margin: -12px 0 0; min-height: 22px; font-size: 14px; color: var(--ivory); }
+
+/* header */
+.top { position: sticky; top: 0; z-index: 40; height: var(--head); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 var(--pad); background: rgba(255,255,255,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-soft); }
+.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.brand img { width: 96px; }
+.brand .label { color: var(--ink-2); padding-left: 14px; border-left: 1px solid var(--line); }
+.top-actions { display: flex; align-items: center; gap: 6px; }
+.lang { display: flex; border: 1px solid var(--line); border-radius: 2px; }
+.lang button { min-width: 44px; min-height: 36px; border: 0; background: none; font: 600 13px/1 var(--sans); letter-spacing: .1em; color: var(--ink-2); }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--ivory); }
+.pick-count { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px 0 14px; border: 0; background: none; font: 600 13px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+.pick-count .n { min-width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 12px; background: var(--ink); color: var(--ivory); font-size: 13px; letter-spacing: 0; transition: transform .35s var(--ease); }
+.pick-count .n.bump { transform: scale(1.25); }
+@media (max-width: 600px) { .brand .label { display: none; } .pick-count .word { display: none; } }
+
+/* hero */
+.hero { display: grid; gap: 40px; padding: clamp(36px, 6vw, 88px) var(--pad) clamp(40px, 6vw, 96px); align-items: end; }
+.hero-copy { display: flex; flex-direction: column; gap: 22px; max-width: 620px; }
+.hero h1 { font-size: clamp(38px, 9vw, 64px); white-space: pre-line; text-wrap: balance; }
+.hero .lede { display: grid; gap: 12px; font-size: clamp(16px, 1.15vw, 18px); color: var(--ink-2); max-width: 56ch; }
+.hero .lede p { margin: 0; }
+.hero .lede b { color: var(--ink); font-weight: 600; }
+.hero-cta { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 6px; }
+.hang { display: flex; align-items: flex-end; gap: clamp(16px, 2.4vw, 40px); overflow-x: auto; scrollbar-width: none; padding: 0 0 28px; margin: 0 calc(var(--pad) * -1); padding-left: var(--pad); padding-right: var(--pad); }
+.hang::-webkit-scrollbar { display: none; }
+.hang figure { margin: 0; flex: 0 0 auto; }
+.hang button { display: block; padding: 0; border: 0; background: none; }
+.hang img { height: var(--h, 260px); width: auto; box-shadow: var(--lift); transition: transform .5s var(--ease); }
+.hang button:hover img { transform: translateY(-6px); }
+.hang figcaption { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--ink-2); max-width: 100%; }
+.hang figcaption b { display: block; font-weight: 600; color: var(--ink); }
+@media (min-width: 1000px) {
+  .hero { grid-template-columns: minmax(420px, 5fr) 7fr; }
+  .hero h1 { font-size: clamp(44px, 4.2vw, 68px); }
+  .hang { margin: 0; padding-left: 0; padding-right: 0; justify-content: flex-end; overflow: visible; min-width: 0; }
+  .hang figure { flex: 0 1 auto; min-width: 0; }
+  .hang img { height: auto; max-height: var(--h); max-width: 100%; }
+}
+
+/* steps */
+.steps { background: var(--raised); padding: clamp(40px, 5vw, 72px) var(--pad); }
+.steps-in { display: grid; gap: 28px; }
+.steps h2 { font-size: clamp(28px, 2.6vw, 38px); }
+.steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 44px 1fr; gap: 4px 14px; counter-increment: s; }
+.steps li::before { content: '0' counter(s); grid-row: span 2; font: 400 28px/1 var(--display); padding-top: 2px; }
+.steps li strong { font-weight: 600; }
+.steps li span { color: var(--ink-2); }
+@media (min-width: 900px) {
+  .steps-in { grid-template-columns: 4fr 8fr; align-items: start; }
+  .steps ol { grid-template-columns: repeat(3, 1fr); gap: 40px; }
+}
+
+/* works + toolbar */
+.works { padding: clamp(40px, 5vw, 72px) 0 120px; }
+.works-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 var(--pad) 20px; }
+.works-head h2 { font-size: clamp(30px, 3vw, 46px); }
+.bar { position: sticky; top: var(--head); z-index: 30; background: #fff; border-bottom: 1px solid var(--line-soft); }
+.bar-row { display: flex; align-items: center; gap: 10px; padding: 10px var(--pad); }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 2px; background: #fff; font: 500 14px/1 var(--sans); white-space: nowrap; transition: background .2s, color .2s, border-color .2s; }
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+.chip .c { opacity: .62; margin-left: 4px; font-size: 13px; }
+.search { position: relative; flex: 1 1 200px; min-width: 0; max-width: 340px; margin-left: auto; }
+.search input { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 2px; padding: 0 12px 0 36px; background: #fff; }
+.search input:focus { border-color: var(--ink); outline: none; }
+.search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; }
+.sort { min-height: 40px; border: 1px solid var(--line); border-radius: 4px; padding: 0 30px 0 12px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231C1A18' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 12px center; -webkit-appearance: none; appearance: none; }
+.facets { display: none; }
+.filter-btn { display: inline-flex; align-items: center; gap: 8px; }
+.bar-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 var(--pad) 10px; font-size: 14px; color: var(--ink-2); }
+.bar-meta .textlink { min-height: 32px; font-size: 12px; }
+@media (min-width: 1000px) {
+  .facets { display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 0 var(--pad) 12px; }
+  .facet { display: flex; align-items: center; gap: 8px; }
+  .facet .label { color: var(--ink-2); margin-right: 4px; font-size: 12px; }
+  .facet .chip { min-height: 34px; font-size: 13px; padding: 0 12px; }
+  .filter-btn { display: none; }
+}
+@media (max-width: 999px) {
+  .bar-row.two .sort { display: none; }
+  .search { max-width: none; margin-left: 0; }
+}
+.shared-head { display: none; gap: 18px; max-width: 760px; padding: clamp(36px, 6vw, 88px) var(--pad) clamp(28px, 4vw, 56px); }
+.shared-head h1 { font-size: clamp(36px, 4.6vw, 64px); }
+.shared-head .lede { margin: 0; font-size: clamp(17px, 1.3vw, 19px); color: var(--ink-2); max-width: 46ch; }
+body.shared .shared-head { display: grid; }
+body.shared :is(.hero, .steps, .works-head, .bar) { display: none !important; }
+
+.grid { display: flex; gap: clamp(14px, 2vw, 32px); padding: 28px var(--pad) 0; align-items: flex-start; }
+.col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: clamp(28px, 3vw, 48px); }
+.card { position: relative; }
+.card.enter { animation: rise .7s var(--ease) both; animation-delay: var(--d, 0ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.art { display: block; width: 100%; padding: 0; border: 0; background: var(--raised); }
+.art img { width: 100%; height: auto; transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+.art:hover img { transform: translateY(-4px); box-shadow: var(--lift); }
+.art img.loaded { background: #fff; }
+.meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding-top: 14px; }
+.tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.tags span { padding: 5px 8px 4px; background: var(--sunken); color: var(--ink); font: 500 13px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.tags:empty { display: none; }
+.artist { grid-column: 1; grid-row: 2; margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
+.title { grid-column: 1 / -1; grid-row: 3; margin: 4px 0 0; font: 400 20px/1.2 var(--display); font-synthesis: none; overflow-wrap: break-word; }
+.facts { grid-column: 1 / -1; grid-row: 4; margin: 8px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.facts b { display: block; margin-top: 2px; color: var(--ink); font-weight: 500; white-space: nowrap; }
+.heart { grid-row: 2; grid-column: 2; align-self: center; width: 44px; height: 44px; margin: -12px -10px -12px 0; border: 0; background: none; display: grid; place-items: center; }
+.heart svg { width: 22px; height: 22px; transition: transform .35s var(--ease); }
+.heart path { fill: none; stroke: var(--ink); stroke-width: 1.4; transition: fill .2s; }
+.heart[aria-pressed="true"] path { fill: var(--ink); }
+.heart:active svg { transform: scale(.86); }
+.heart.pop svg { animation: pop .45s var(--ease); }
+@keyframes pop { 40% { transform: scale(1.3); } }
+.empty { display: none; padding: 60px var(--pad); color: var(--ink-2); }
+.empty.on { display: block; }
+
+/* outro: about, why, advice, contact */
+.outro { padding: 0 var(--pad); border-top: 1px solid var(--line-soft); }
+.outro-cols { display: grid; gap: 36px; padding: clamp(40px, 5vw, 72px) 0; }
+.outro-cols > div { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.outro h2 { font-size: clamp(24px, 2.2vw, 32px); }
+.outro p { margin: 0; color: var(--ink-2); max-width: 52ch; }
+.outro .btn { margin-top: 6px; }
+.outro-contact { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 40px; padding: clamp(28px, 3.4vw, 48px) 0; border-top: 1px solid var(--line-soft); }
+.outro-contact > div { display: flex; flex-direction: column; gap: 10px; }
+.outro .mail { font: 400 clamp(20px, 2vw, 26px)/1.3 var(--display); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+@media (min-width: 900px) { .outro-cols { grid-template-columns: repeat(3, 1fr); gap: 48px; } }
+.foot { background: var(--ink); color: var(--ivory); padding: 40px var(--pad) 120px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; }
+.foot a { color: var(--ivory); }
+.foot p { margin: 0; opacity: .8; }
+
+/* selection bar */
+.selbar { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 50; transform: translate(-50%, 140%); width: min(720px, calc(100% - 24px)); display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 14px; background: var(--ink); color: var(--ivory); box-shadow: 0 18px 50px -14px rgba(28,26,24,.55); transition: transform .55s var(--ease); }
+.selbar.on { transform: translate(-50%, 0); }
+.thumbs { display: flex; align-items: center; height: 44px; }
+.thumbs img { height: 40px; width: auto; max-width: 54px; object-fit: contain; margin-left: -8px; outline: 2px solid var(--ink); background: #fff; }
+.thumbs img:first-child { margin-left: 0; }
+.selbar .sum { flex: 1; font-size: 14px; line-height: 1.35; }
+.selbar .btn { background: var(--ivory); color: var(--ink); border-color: var(--ivory); min-height: 44px; padding: 0 18px; }
+.selbar .btn:hover { background: #fff; }
+.selbar .btn { white-space: nowrap; }
+@media (max-width: 520px) {
+  .selbar { gap: 10px; }
+  .selbar .sum { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .selbar .sum small, .selbar .sum .long { display: none; }
+  .thumbs img:nth-last-child(n+3) { display: none; }
+}
+@media (min-width: 521px) { .selbar .sum .short { display: none; } }
+
+/* dialogs */
+dialog:focus { outline: none; }
+dialog { border: 0; padding: 0; color: var(--ink); background: #fff; max-width: none; max-height: none; }
+dialog::backdrop { background: rgba(28,26,24,.42); }
+dialog[open] { animation: dlg .45s var(--ease); }
+@keyframes dlg { from { opacity: 0; transform: translateY(16px); } }
+.x { position: absolute; top: 10px; right: 10px; z-index: 3; width: 44px; height: 44px; border: 0; background: #fff; display: grid; place-items: center; }
+.x svg { width: 18px; height: 18px; }
+
+.detail { width: min(1240px, 100vw); height: min(860px, 100dvh); }
+.detail-in { display: grid; height: 100%; }
+.stage { position: relative; display: flex; flex-direction: column; background: var(--raised); min-height: 0; }
+.stage-img { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: clamp(24px, 4vw, 56px); }
+.stage-img img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; box-shadow: var(--lift); }
+.stage-img img.room { box-shadow: none; }
+.views { display: flex; gap: 8px; padding: 0 20px 18px; justify-content: center; }
+.views[hidden] { display: none; }
+.nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(28,26,24,.12); transition: background .2s; }
+.nav:hover { background: var(--ink); }
+.nav:hover path { stroke: var(--ivory); }
+.nav path { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.nav.prev { left: 14px; } .nav.next { right: 14px; }
+.info { overflow-y: auto; padding: clamp(28px, 3.4vw, 52px); display: flex; flex-direction: column; gap: 18px; }
+.info .title-xl { font: 400 clamp(32px, 3.2vw, 48px)/1.1 var(--display); margin: 0; font-synthesis: none; }
+.info .artist-l { font-size: 16px; margin: 0; }
+.spec { display: grid; gap: 16px; margin: 6px 0; padding: 18px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+.spec > div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; font-size: 15px; }
+.spec dt { color: var(--ink-2); margin: 0; }
+.spec dd { margin: 0; }
+.opts { display: grid; gap: 16px; margin: 6px 0 0; padding: 18px 0 4px; border-top: 1px solid var(--line-soft); }
+.opts .label { display: block; margin-bottom: 8px; color: var(--ink-2); }
+.opt-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.opt { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 500 14px/1.2 var(--sans); text-align: left; }
+.opt[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+.opt:only-child { pointer-events: none; }
+.price-l { font: 400 28px/1 var(--display); margin: 0; }
+.detail-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+@media (min-width: 900px) { .detail-in { grid-template-columns: 7fr 5fr; } }
+@media (max-width: 899px) {
+  .detail { width: 100vw; height: 100dvh; }
+  .detail-in { grid-template-rows: minmax(46vh, 56vh) auto; overflow-y: auto; }
+  .info { overflow: visible; }
+}
+
+.sheet { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(460px, 100vw); height: 100dvh; }
+.sheet-in { display: flex; flex-direction: column; height: 100%; }
+.sheet h2 { font-size: 30px; padding: 28px 24px 18px; border-bottom: 1px solid var(--line-soft); }
+.sheet-list { flex: 1; overflow-y: auto; padding: 8px 24px; margin: 0; list-style: none; }
+.sheet-list li { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+.sheet-list img { justify-self: center; height: 56px; width: auto; max-width: 72px; }
+.sheet-list .t { font: 400 18px/1.2 var(--display); font-synthesis: none; }
+.sheet-list .a { font-size: 13px; color: var(--ink-2); }
+.sheet-list .c { margin-top: 4px; padding: 0; border: 0; background: none; font-size: 13px; color: var(--ink); text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.sheet-list .rm { border: 0; background: none; min-height: 44px; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; color: var(--ink-2); }
+.sheet-foot { padding: 18px 24px max(24px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); display: grid; gap: 10px; }
+.sheet .none { padding: 40px 24px; color: var(--ink-2); }
+
+.fsheet { position: fixed; inset: auto 0 0 0; margin: 0; width: 100vw; max-height: 86dvh; }
+.fsheet-in { display: flex; flex-direction: column; max-height: 86dvh; }
+.fsheet h2 { font-size: 26px; padding: 22px 20px 6px; }
+.fgroups { overflow-y: auto; padding: 8px 20px 12px; display: grid; gap: 22px; }
+.fgroups .label { color: var(--ink-2); margin-bottom: 10px; display: block; }
+.fgroups .chips { flex-wrap: wrap; }
+.fsheet-foot .btn, .fsheet-foot .textlink { white-space: nowrap; }
+.fsheet-foot .btn { padding: 0 18px; }
+.fsheet-foot { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 14px 20px max(18px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); }
+
+.toast { position: fixed; left: 50%; top: 84px; z-index: 120; transform: translate(-50%, -20px); opacity: 0; background: var(--ink); color: var(--ivory); padding: 12px 18px; font-size: 14px; transition: opacity .3s, transform .45s var(--ease); pointer-events: none; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.fly { position: fixed; z-index: 90; pointer-events: none; box-shadow: var(--lift); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body class="locked">
+
+<div class="gate" id="gate">
+  <div class="gate-top">
+    <span class="logo" role="img" aria-label="LUMAS"></span>
+    <div class="lang" role="group" aria-label="Sprache"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
+  </div>
+  <form class="gate-form" id="gateForm" autocomplete="off">
+    <h1 class="display" data-t="gate.title"></h1>
+    <p class="gate-text" data-t="gate.text"></p>
+    <div class="gate-row">
+      <input id="gatePw" type="password" data-ph="gate.ph" aria-label="Passwort">
+      <button class="btn" type="submit" data-t="gate.open"></button>
+    </div>
+    <p class="err" id="gateErr" role="alert"></p>
+  </form>
+</div>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="LUMAS"><img src="../assets/lumas-logo-black.svg" alt="LUMAS"><span class="label" data-t="nav.label"></span></a>
+  <div class="top-actions">
+    <div class="lang" role="group" aria-label="Sprache"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
+    <button class="pick-count" type="button" id="openSel"><span class="word" data-t="nav.selection"></span><span class="n" id="navN">0</span></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="label" data-t="hero.eyebrow"></p>
+      <h1 class="display" data-t="hero.title"></h1>
+      <div class="lede" id="heroLede"></div>
+      <div class="hero-cta">
+        <a class="btn" href="#werke" data-t="hero.cta"></a>
+        <a class="textlink" href="#so-gehts" data-t="hero.how"></a>
+      </div>
+    </div>
+    <div class="hang" id="hang"></div>
+  </section>
+
+  <section class="steps" id="so-gehts">
+    <div class="steps-in">
+      <h2 class="display" data-t="steps.title"></h2>
+      <ol>
+        <li><strong data-t="steps.1h"></strong><span data-t="steps.1"></span></li>
+        <li><strong data-t="steps.2h"></strong><span data-t="steps.2"></span></li>
+        <li><strong data-t="steps.3h"></strong><span data-t="steps.3"></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="works" id="werke">
+    <div class="works-head"><h2 class="display" data-t="works.title"></h2></div>
+    <div class="bar" id="bar">
+      <div class="bar-row">
+        <div class="chips" id="views" role="group"></div>
+        <label class="search" id="searchDesk" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="#1C1A18" stroke-width="1.4"/><path d="M11 11l4 4" stroke="#1C1A18" stroke-width="1.4"/></svg><input type="search" class="q" data-ph="works.search"></label>
+        <select class="sort" id="sortDesk" aria-label="Sortierung" hidden></select>
+      </div>
+      <div class="bar-row two" id="mobileRow">
+        <label class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="#1C1A18" stroke-width="1.4"/><path d="M11 11l4 4" stroke="#1C1A18" stroke-width="1.4"/></svg><input type="search" class="q" data-ph="works.search"></label>
+        <button class="chip filter-btn" type="button" id="openFilters"><span data-t="works.filter"></span><span class="c" id="fCount"></span></button>
+      </div>
+      <div class="facets" id="facets"></div>
+      <div class="bar-meta"><span id="count"></span><button class="textlink" type="button" id="reset" data-t="works.reset" hidden></button></div>
+    </div>
+    <div class="shared-head">
+      <p class="label" data-t="shared.eyebrow"></p>
+      <h1 class="display" id="sharedTitle"></h1>
+      <p class="lede" data-t="shared.text"></p>
+      <div class="hero-cta"><button class="btn" type="button" id="adopt" data-t="shared.adopt"></button><a class="textlink" id="seeAll" data-t="shared.all"></a></div>
+    </div>
+    <div class="grid" id="grid" aria-live="polite"></div>
+    <p class="empty" id="empty" data-t="works.empty"></p>
+  </section>
+
+  <section class="outro" id="kontakt">
+    <div class="outro-cols">
+      <div><p class="label" data-t="about.eyebrow"></p><h2 class="display" data-t="about.title"></h2><p data-t="about.text"></p></div>
+      <div><p class="label" data-t="why.eyebrow"></p><h2 class="display" data-t="why.title"></h2><p data-t="why.text"></p></div>
+      <div><p class="label" data-t="consult.eyebrow"></p><h2 class="display" data-t="consult.title"></h2><p data-t="consult.text"></p><a class="btn ghost" id="consultBtn" data-t="consult.cta"></a></div>
+    </div>
+    <div class="outro-contact">
+      <div><p class="label" data-t="contact.eyebrow"></p><h2 class="display" data-t="contact.title"></h2><p data-t="contact.text"></p></div>
+      <a class="mail" id="mailLink"></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>LUMAS · <a href="https://www.lumas.de" rel="noopener">lumas.de</a></p>
+  <p data-t="foot.prices"></p>
+</footer>
+
+<div class="selbar" id="selbar" aria-live="polite">
+  <div class="thumbs" id="thumbs"></div>
+  <div class="sum" id="selSum"></div>
+  <button class="btn" type="button" id="openSel2" data-t="sel.view"></button>
+</div>
+
+<dialog class="detail" id="detail" aria-labelledby="dTitle" tabindex="-1">
+  <button class="x" type="button" data-close aria-label="Schließen"><svg viewBox="0 0 18 18"><path d="M2 2l14 14M16 2L2 16" stroke="#1C1A18" stroke-width="1.5"/></svg></button>
+  <div class="detail-in">
+    <div class="stage">
+      <div class="stage-img"><img id="dImg" alt=""></div>
+      <div class="views" id="dViews"></div>
+      <button class="nav prev" type="button" id="dPrev" aria-label="Vorheriges Werk"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></button>
+      <button class="nav next" type="button" id="dNext" aria-label="Nächstes Werk"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+    </div>
+    <div class="info">
+      <p class="tags" id="dTags"></p>
+      <p class="artist-l" id="dArtist"></p>
+      <h2 class="title-xl" id="dTitle"></h2>
+      <div class="opts" id="dOpts"></div>
+      <dl class="spec" id="dSpec"></dl>
+      <p class="price-l" id="dPrice"></p>
+      <div class="detail-cta">
+        <button class="btn" type="button" id="dPick"></button>
+        <a class="textlink" id="dLink" target="_blank" rel="noopener" data-t="detail.link"></a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sTitle" tabindex="-1">
+  <button class="x" type="button" data-close aria-label="Schließen"><svg viewBox="0 0 18 18"><path d="M2 2l14 14M16 2L2 16" stroke="#1C1A18" stroke-width="1.5"/></svg></button>
+  <div class="sheet-in">
+    <h2 class="display" id="sTitle" data-t="sel.title"></h2>
+    <ul class="sheet-list" id="sList"></ul>
+    <p class="none" id="sNone" data-t="sel.none"></p>
+    <div class="sheet-foot" id="sFoot">
+      <a class="btn" id="sMail" data-t="sel.mail"></a>
+      <button class="btn ghost" type="button" id="sLink" data-t="sel.link"></button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="fsheet" id="fsheet" aria-labelledby="fTitle" tabindex="-1">
+  <div class="fsheet-in">
+    <h2 class="display" id="fTitle" data-t="works.filter"></h2>
+    <div class="fgroups" id="fgroups"></div>
+    <div class="fsheet-foot"><button class="textlink" type="button" id="fReset" data-t="works.reset"></button><button class="btn" type="button" data-close id="fShow"></button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const WORKS = /*__WORKS__*/[];
+const PASSWORD = 'creators';
+const CONTACT = 'jennifer@heilborn-marketing.de';
+const SHOP = 'https://www.lumas.de/pictures/';
+const SOURCE = 'lp-creators';
+
+const T = {
+  de: {
+    'gate.title': 'Die LUMAS Auswahl für Creators',
+    'gate.text': 'Gib das erhaltene Passwort ein.',
+    'gate.ph': 'Passwort', 'gate.open': 'Öffnen', 'gate.err': 'Das Passwort stimmt nicht.',
+    'nav.label': 'Für Creators', 'nav.selection': 'Auswahl',
+    'hero.eyebrow': 'Kuratiert für Creators', 'hero.title': 'Neue Kunst.\nNeue Ideen für deinen Content.',
+    'hero.l1': '<b>{n} handverlesene Werke</b> aus dem aktuellen LUMAS Programm, mit unseren neuesten Editionen und Künstlern, die neu bei uns sind. Mit dabei: Carol Muthiga-Oyekunle, Claire Denarié-Soffietti, Daniel Kordan und Stephen Haley sowie neue Werke von Luc Dratwa, Marta Contreras Simó und Werner Pawlok.',
+    'hero.l2': 'Ausdrucksstarke Farben, überraschende Perspektiven und große Formate: Finde die Kunst, die zu dir passt und die du mit deiner Community teilen möchtest.',
+    'hero.l3': 'Markiere deine Favoriten und schick uns deine Auswahl. Um den Rest kümmern wir uns.',
+    'hero.cta': 'Zu den Werken', 'hero.how': 'So funktioniert es',
+    'steps.title': 'So nutzt du diese Seite',
+    'steps.1h': 'Favoriten markieren', 'steps.1': 'Tippe auf das Herz, um Werke zu deiner Auswahl hinzuzufügen. Deine Favoriten bleiben gespeichert.',
+    'steps.2h': 'Auswahl teilen', 'steps.2': 'Schick uns deine Liste per E-Mail oder teil sie als Link. Wir melden uns bei dir.',
+    'steps.3h': 'Wir machen den Rest', 'steps.3': 'Verfügbarkeit, Formate, Rahmen, Versand und bei Bedarf Leihgaben für Shootings: Das koordinieren wir für dich.',
+    'works.title': 'Die Auswahl', 'works.search': 'Künstler oder Titel', 'works.filter': 'Filter', 'works.reset': 'Filter zurücksetzen',
+    'works.count': '{n} Werke', 'works.count1': '1 Werk', 'works.empty': 'Für diese Filter gibt es keine Werke. Setz die Filter zurück oder such nach einem anderen Namen.', 'works.show': '{n} Werke zeigen',
+    'view.all': 'Alle', 'view.new': 'Neu', 'view.fav': 'Publikumslieblinge',
+    'f.format': 'Format', 'f.size': 'Größe', 'f.colour': 'Farbwelt', 'f.sort': 'Sortierung',
+    'fmt.portrait': 'Hochformat', 'fmt.landscape': 'Querformat', 'fmt.square': 'Quadratisch',
+    'size.m': 'bis 130 cm', 'size.l': 'ab 130 cm',
+    'col.bw': 'Schwarzweiß', 'col.colour': 'Bunt', 'col.blue': 'Blau', 'col.green': 'Grün', 'col.warm': 'Warme Töne', 'col.violet': 'Violett',
+    'sort.new': 'Neueste zuerst', 'sort.pop': 'Beliebt', 'sort.asc': 'Preis aufsteigend', 'sort.desc': 'Preis absteigend',
+    'tag.new': 'Neu', 'tag.fav': 'Publikumsliebling', 'tag.favShort': 'Beliebt', 'tag.large': 'Großformat verfügbar',
+    'card.sizes': '{n} Größen bis {max} cm', 'card.size': '{w} × {h} cm', 'price': 'ab € {p}',
+    'heart.add': 'Zur Auswahl hinzufügen', 'heart.rm': 'Aus der Auswahl entfernen',
+    'detail.sizes': 'Format', 'detail.finish': 'Rahmen / Finish', 'detail.edition': 'Edition', 'detail.year': 'Jahr',
+    'detail.ed': 'Limitiert auf {n} Exemplare je Größe', 'detail.edr': 'Limitiert auf {a} bis {b} Exemplare je Größe', 'detail.signed': 'handsigniert',
+    'detail.add': 'Zur Auswahl', 'detail.added': 'In deiner Auswahl', 'detail.link': 'Werk auf lumas.de ansehen',
+    'detail.work': 'Werk', 'detail.room': 'Im Raum',
+    'fin.A': 'Kaschierung unter Acrylglas', 'fin.L': 'Kaschierung auf Lumabond', 'fin.X': 'LUMAS Artbox', 'fin.S': 'Rahmen Basel mit Schattenfuge', 'fin.B': 'Rahmen Barcelona mit Schattenfuge',
+    'fin.H': 'Rahmen Hamburg mit Passepartout', 'fin.W': 'Rahmen Wien mit Passepartout', 'fin.F': 'Rahmen mit Schattenfuge', 'fin.P': 'Rahmen mit Passepartout',
+    'sel.change': 'Ändern', 'mail.choice': 'Format: {size}, {finish}',
+    'sel.view': 'Auswahl ansehen', 'sel.title': 'Deine Auswahl', 'sel.none': 'Du hast noch keine Werke markiert. Tippe bei einem Werk auf das Herz.',
+    'sel.sum': '{n} Werke in deiner Auswahl', 'sel.sum1': '1 Werk in deiner Auswahl', 'sel.hint': 'Schick sie uns, wenn du so weit bist.',
+    'sel.mail': 'Per E-Mail senden', 'sel.link': 'Link zum Teilen kopieren', 'sel.rm': 'Entfernen',
+    'sel.linked': 'Link kopiert. Wer ihn öffnet, sieht deine Auswahl.',
+    'mail.subject': 'Meine LUMAS Auswahl für Creators', 'mail.intro': 'Hallo LUMAS Team, das ist meine Auswahl:', 'mail.link': 'Link zur Auswahl:',
+    'shared.eyebrow': 'Geteilte Auswahl', 'shared.title': 'Eine Auswahl mit {n} Werken', 'shared.title1': 'Eine Auswahl mit einem Werk',
+    'shared.text': 'Zusammengestellt auf LUMAS für Creators. Tippe auf ein Werk für Größen, Preise und Details.',
+    'shared.adopt': 'In meine Auswahl übernehmen', 'shared.done': 'Übernommen', 'shared.all': 'Alle Werke ansehen',
+    'about.eyebrow': 'Über LUMAS', 'about.title': 'Kunst, die im Raum wirkt.',
+    'about.text': 'LUMAS ist eine internationale Galerie für zeitgenössische Fotografie und Editionskunst. Seit 2004 arbeiten wir mit über 500 etablierten und aufstrebenden Künstlern aus aller Welt und veröffentlichen ihre Werke als handsignierte, limitierte Editionen. Zugänglich, aber museal in Qualität und Anspruch.',
+    'why.eyebrow': 'Warum diese Auswahl', 'why.title': 'Großformate mit Bildkraft.',
+    'why.text': 'Werke, die in Reels, Fotos und Wohnsettings funktionieren: ausdrucksstarke Motive, neue Stimmen und Formate, die eine Wand tragen. Vom intimen Porträt bis zur großen Landschaft, kuratiert für deinen Stil.',
+    'consult.eyebrow': 'Persönliche Beratung', 'consult.title': 'Wir kuratieren mit dir.',
+    'consult.text': 'Du bist unsicher, was zu deinem Raum oder deiner Bildsprache passt? Wir beraten dich gern, von der Motivauswahl über Formate und Rahmen bis zu Hängung und Logistik.',
+    'consult.cta': 'Beratung anfragen', 'consult.subject': 'Beratungsanfrage LUMAS Creators',
+    'contact.eyebrow': 'Kontakt für Creators', 'contact.title': 'Bereit, deine Auswahl zu besprechen?',
+    'contact.text': 'Schreib uns mit deinem Konzept, deiner Plattform und deinen Lieblingswerken. Wir antworten innerhalb von zwei Werktagen.',
+    'foot.prices': 'Preise für Deutschland inkl. MwSt., zzgl. Versand.'
+  },
+  en: {
+    'gate.title': 'The LUMAS selection for creators',
+    'gate.text': 'Enter the password you received.',
+    'gate.ph': 'Password', 'gate.open': 'Open', 'gate.err': 'That password is not right.',
+    'nav.label': 'For creators', 'nav.selection': 'Selection',
+    'hero.eyebrow': 'Curated for creators', 'hero.title': 'New art.\nNew ideas for your content.',
+    'hero.l1': '<b>{n} hand-picked works</b> from the current LUMAS programme, with our latest editions and artists who are new to LUMAS. Featuring Carol Muthiga-Oyekunle, Claire Denarié-Soffietti, Daniel Kordan and Stephen Haley, plus new works by Luc Dratwa, Marta Contreras Simó and Werner Pawlok.',
+    'hero.l2': 'Bold colours, surprising perspectives and large formats: find the art that suits you and that you want to share with your community.',
+    'hero.l3': 'Mark your favourites and send us your selection. We take care of the rest.',
+    'hero.cta': 'View the works', 'hero.how': 'How it works',
+    'steps.title': 'How to use this page',
+    'steps.1h': 'Mark your favourites', 'steps.1': 'Tap the heart to add works to your selection. Your favourites stay saved.',
+    'steps.2h': 'Share your selection', 'steps.2': 'Send us your list by email or share it as a link. We get back to you.',
+    'steps.3h': 'We do the rest', 'steps.3': 'Availability, sizes, frames, shipping and, if needed, loans for shoots: we coordinate it all for you.',
+    'works.title': 'The selection', 'works.search': 'Artist or title', 'works.filter': 'Filters', 'works.reset': 'Clear filters',
+    'works.count': '{n} works', 'works.count1': '1 work', 'works.empty': 'No works match these filters. Clear the filters or search for another name.', 'works.show': 'Show {n} works',
+    'view.all': 'All', 'view.new': 'New', 'view.fav': 'Audience favourites',
+    'f.format': 'Format', 'f.size': 'Size', 'f.colour': 'Colour', 'f.sort': 'Sort',
+    'fmt.portrait': 'Portrait', 'fmt.landscape': 'Landscape', 'fmt.square': 'Square',
+    'size.m': 'up to 130 cm', 'size.l': '130 cm and up',
+    'col.bw': 'Black and white', 'col.colour': 'Colourful', 'col.blue': 'Blue', 'col.green': 'Green', 'col.warm': 'Warm tones', 'col.violet': 'Violet',
+    'sort.new': 'Newest first', 'sort.pop': 'Popular', 'sort.asc': 'Price: low to high', 'sort.desc': 'Price: high to low',
+    'tag.new': 'New', 'tag.fav': 'Audience favourite', 'tag.favShort': 'Favourite', 'tag.large': 'Large format available',
+    'card.sizes': '{n} sizes up to {max} cm', 'card.size': '{w} × {h} cm', 'price': 'from € {p}',
+    'heart.add': 'Add to selection', 'heart.rm': 'Remove from selection',
+    'detail.sizes': 'Size', 'detail.finish': 'Frame / finish', 'detail.edition': 'Edition', 'detail.year': 'Year',
+    'detail.ed': 'Limited to {n} editions per size', 'detail.edr': 'Limited to {a} to {b} editions per size', 'detail.signed': 'hand-signed',
+    'detail.add': 'Add to selection', 'detail.added': 'In your selection', 'detail.link': 'View the work on lumas.de',
+    'detail.work': 'Work', 'detail.room': 'In a room',
+    'fin.A': 'Face-mounted under acrylic glass', 'fin.L': 'Mounted on Lumabond', 'fin.X': 'LUMAS Artbox', 'fin.S': 'Basel frame with shadow gap', 'fin.B': 'Barcelona frame with shadow gap',
+    'fin.H': 'Hamburg frame with passe-partout', 'fin.W': 'Vienna frame with passe-partout', 'fin.F': 'Frame with shadow gap', 'fin.P': 'Frame with passe-partout',
+    'sel.change': 'Change', 'mail.choice': 'Size: {size}, {finish}',
+    'sel.view': 'View selection', 'sel.title': 'Your selection', 'sel.none': 'You have not marked any works yet. Tap the heart on a work.',
+    'sel.sum': '{n} works in your selection', 'sel.sum1': '1 work in your selection', 'sel.hint': 'Send it to us when you are ready.',
+    'sel.mail': 'Send by email', 'sel.link': 'Copy share link', 'sel.rm': 'Remove',
+    'sel.linked': 'Link copied. Anyone who opens it sees your selection.',
+    'mail.subject': 'My LUMAS selection for creators', 'mail.intro': 'Hello LUMAS team, this is my selection:', 'mail.link': 'Link to the selection:',
+    'shared.eyebrow': 'Shared selection', 'shared.title': 'A selection of {n} works', 'shared.title1': 'A selection of one work',
+    'shared.text': 'Put together on LUMAS for Creators. Tap a work for sizes, prices and details.',
+    'shared.adopt': 'Add to my selection', 'shared.done': 'Added', 'shared.all': 'See all works',
+    'about.eyebrow': 'About LUMAS', 'about.title': 'Art that works in a room.',
+    'about.text': 'LUMAS is an international gallery for contemporary photography and edition art. Since 2004 we have worked with more than 500 established and emerging artists from around the world and publish their works as hand-signed, limited editions. Accessible, yet museum-grade in quality and ambition.',
+    'why.eyebrow': 'Why this selection', 'why.title': 'Large formats with visual power.',
+    'why.text': 'Works that hold up in reels, photos and home settings: expressive motifs, new voices and sizes that carry a wall. From the intimate portrait to the wide landscape, curated for your style.',
+    'consult.eyebrow': 'Personal advice', 'consult.title': 'We curate with you.',
+    'consult.text': 'Not sure what fits your space or your visual language? We are happy to advise you, from choosing the motif to sizes and frames, hanging and logistics.',
+    'consult.cta': 'Request advice', 'consult.subject': 'Advice request LUMAS creators',
+    'contact.eyebrow': 'Contact for creators', 'contact.title': 'Ready to talk about your selection?',
+    'contact.text': 'Write to us with your concept, your platform and your favourite works. We reply within two working days.',
+    'foot.prices': 'Prices for Germany, including VAT, plus shipping.'
+  }
+};
+
+const store = {
+  get(k, f) { try { const v = localStorage.getItem(k); return v === null ? f : JSON.parse(v); } catch (e) { return f; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const BY_ID = new Map(WORKS.map(w => [w.id, w]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let lang = store.get('lc-lang', (navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en');
+let picks = store.get('lc-picks', []).filter(id => BY_ID.has(id));
+const choices = store.get('lc-choices', {});
+const sharedEntries = (location.hash.match(/sel=([\w.-]+)/) || [, ''])[1].split('.').map(e => e.split('-')).filter(([id]) => BY_ID.has(id));
+const sharedIds = sharedEntries.map(([id]) => id);
+const sharedChoices = Object.fromEntries(sharedEntries.map(([id, s, f]) => [id, { s: Number(s), f }]));
+const sharedMode = sharedIds.length > 0;
+const state = { view: sharedMode ? 'shared' : 'all', fmt: new Set(), size: new Set(), colour: new Set(), q: '', sort: 'new' };
+let visible = [];
+
+function t(key, vars = {}) {
+  const s = (T[lang][key] ?? T.de[key] ?? key);
+  return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+}
+const num = n => new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-GB').format(n);
+const img = (w, size = 'desktop') => `https://img.lumas.com/showimg_${w.img}_${size}.jpg`;
+const link = w => `${SHOP}${w.path}?source=${SOURCE}`;
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const maxSide = w => Math.max(...w.sizes.map(s => Math.max(s[0], s[1])));
+const ratio = w => w.ratio;
+const sizeText = s => `${s[0]} × ${s[1]} cm`;
+function choiceOf(w, source = choices) {
+  const c = source[w.id] || {};
+  return { s: w.sizes[c.s] ? c.s : w.sizes.length - 1, f: w.finishes.includes(c.f) ? c.f : w.finishes[0] };
+}
+const choiceText = (w, source) => { const c = choiceOf(w, source); return [sizeText(w.sizes[c.s]), c.f && t(`fin.${c.f}`)].filter(Boolean).join(', '); };
+function setChoice(id, patch) { choices[id] = { ...choiceOf(BY_ID.get(id)), ...patch }; store.set('lc-choices', choices); }
+const tagList = (...labels) => labels.filter(Boolean).map(l => `<span>${l}</span>`).join('');
+const tagsOf = w => tagList(w.fav ? t('tag.favShort') : w.new && t('tag.new'));
+const factsOf = w => {
+  const sz = sharedMode ? choiceText(w, sharedChoices) : w.sizes.length > 2 ? t('card.sizes', { n: w.sizes.length, max: maxSide(w) }) : w.sizes.map(sizeText).join(' · ');
+  return `<span>${sz}</span><b>${t('price', { p: num(w.from) })}</b>`;
+};
+
+/* ---------- gate ---------- */
+function unlock() { $('#gate').hidden = true; document.body.classList.remove('locked'); }
+function initGate() {
+  let open = false;
+  try { open = sessionStorage.getItem('lc-open') === '1'; } catch (e) {}
+  if (open || sharedMode) return unlock();
+  $('#gateForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if ($('#gatePw').value.trim().toLowerCase() === PASSWORD) {
+      try { sessionStorage.setItem('lc-open', '1'); } catch (e) {}
+      unlock();
+    } else { $('#gateErr').textContent = t('gate.err'); }
+  });
+  $('#gatePw').focus();
+}
+
+/* ---------- language ---------- */
+function applyLang() {
+  document.documentElement.lang = lang;
+  $$('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  $$('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
+  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  $('#heroLede').innerHTML = ['hero.l1', 'hero.l2', 'hero.l3'].map(k => `<p>${t(k, { n: WORKS.length })}</p>`).join('');
+  const consult = `mailto:${CONTACT}?subject=${encodeURIComponent(t('consult.subject'))}`;
+  $('#consultBtn').href = consult;
+  $('#mailLink').href = `mailto:${CONTACT}`; $('#mailLink').textContent = CONTACT;
+  if ($('#gateErr').textContent) $('#gateErr').textContent = t('gate.err');
+  buildControls();
+  $$('.card').forEach(fillCard);
+  renderHang();
+  update();
+  renderSel();
+}
+$$('[data-lang]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; store.set('lc-lang', lang); applyLang(); }));
+
+/* ---------- controls ---------- */
+const FACETS = [
+  ['fmt', 'f.format', ['portrait', 'landscape', 'square'], k => `fmt.${k}`],
+  ['size', 'f.size', ['m', 'l'], k => `size.${k}`],
+  ['colour', 'f.colour', ['bw', 'colour', 'blue', 'green', 'warm', 'violet'], k => `col.${k}`]
+];
+const SORTS = ['new', 'pop', 'asc', 'desc'];
+function chip(label, pressed, onClick, count) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', String(pressed));
+  b.innerHTML = label + (count != null ? `<span class="c">${count}</span>` : '');
+  b.addEventListener('click', onClick);
+  return b;
+}
+function buildControls() {
+  const views = $('#views'); views.innerHTML = '';
+  const viewDefs = [['all', WORKS.length], ['new', WORKS.filter(w => w.new).length], ['fav', WORKS.filter(w => w.fav).length]];
+  viewDefs.forEach(([v, n]) => views.append(chip(t(`view.${v}`), state.view === v, () => { state.view = v; buildControls(); update(true); }, v === 'all' ? null : n)));
+  const facets = $('#facets'); facets.innerHTML = '';
+  const groups = $('#fgroups'); groups.innerHTML = '';
+  FACETS.forEach(([key, label, opts, lk]) => {
+    const desk = document.createElement('div'); desk.className = 'facet';
+    desk.innerHTML = `<span class="label">${t(label)}</span>`;
+    const mob = document.createElement('div');
+    mob.innerHTML = `<span class="label">${t(label)}</span><div class="chips"></div>`;
+    opts.forEach(o => {
+      const toggle = () => { state[key].has(o) ? state[key].delete(o) : state[key].add(o); buildControls(); update(true); };
+      desk.append(chip(t(lk(o)), state[key].has(o), toggle));
+      $('.chips', mob).append(chip(t(lk(o)), state[key].has(o), toggle));
+    });
+    facets.append(desk); groups.append(mob);
+  });
+  const sortMob = document.createElement('div');
+  sortMob.innerHTML = `<span class="label">${t('f.sort')}</span><div class="chips"></div>`;
+  SORTS.forEach(s => $('.chips', sortMob).append(chip(t(`sort.${s}`), state.sort === s, () => { state.sort = s; buildControls(); update(true); })));
+  groups.append(sortMob);
+  const sel = $('#sortDesk');
+  sel.innerHTML = SORTS.map(s => `<option value="${s}" ${state.sort === s ? 'selected' : ''}>${t(`sort.${s}`)}</option>`).join('');
+  const active = state.fmt.size + state.size.size + state.colour.size;
+  $('#fCount').textContent = active ? `(${active})` : '';
+}
+$('#sortDesk').addEventListener('change', e => { state.sort = e.target.value; buildControls(); update(true); });
+$$('.q').forEach(inp => inp.addEventListener('input', e => {
+  state.q = e.target.value; $$('.q').forEach(o => { if (o !== e.target) o.value = e.target.value; });
+  clearTimeout(inp._t); inp._t = setTimeout(() => update(true), 160);
+}));
+function resetFilters() { state.fmt.clear(); state.size.clear(); state.colour.clear(); state.q = ''; $$('.q').forEach(i => i.value = ''); state.view = 'all'; buildControls(); update(true); }
+$('#reset').addEventListener('click', resetFilters);
+$('#fReset').addEventListener('click', resetFilters);
+$('#openFilters').addEventListener('click', () => openDlg('#fsheet'));
+function syncLayout() {
+  const wide = matchMedia('(min-width: 1000px)').matches;
+  $('#searchDesk').hidden = !wide; $('#sortDesk').hidden = !wide; $('#mobileRow').hidden = wide;
+}
+
+/* ---------- filtering ---------- */
+function matches(w) {
+  if (state.view === 'new' && !w.new) return false;
+  if (state.view === 'fav' && !w.fav) return false;
+  if (state.view === 'shared' && !sharedIds.includes(w.id)) return false;
+  if (state.fmt.size && !state.fmt.has(w.orientation)) return false;
+  if (state.size.size) {
+    const hasM = w.sizes.some(s => Math.max(...s) < 130), hasL = w.sizes.some(s => Math.max(...s) >= 130);
+    if (!((state.size.has('m') && hasM) || (state.size.has('l') && hasL))) return false;
+  }
+  if (state.colour.size && !w.colours.some(c => state.colour.has(c))) return false;
+  if (state.q.trim()) {
+    const hay = fold(`${w.artist} ${w.title} ${w.topics.join(' ')}`);
+    if (!fold(state.q).split(/\s+/).filter(Boolean).every(p => hay.includes(p))) return false;
+  }
+  return true;
+}
+const SORTERS = {
+  new: (a, b) => (b.new - a.new) || (a.pop - b.pop),
+  pop: (a, b) => a.pop - b.pop,
+  asc: (a, b) => a.from - b.from || a.pop - b.pop,
+  desc: (a, b) => b.from - a.from || a.pop - b.pop
+};
+
+/* ---------- cards + masonry ---------- */
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.3-9.4C1.6 7.6 3.7 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg>';
+const cards = new Map();
+function makeCard(w) {
+  const el = document.createElement('article');
+  el.className = 'card'; el.dataset.id = w.id;
+  const r = ratio(w);
+  el.innerHTML = `<button class="art" type="button"><img loading="lazy" decoding="async" width="720" height="${Math.round(720 * r)}" src="${img(w)}" alt=""></button>
+    <div class="meta"><p class="tags"></p><p class="artist"></p><h3 class="title"></h3><button class="heart" type="button">${HEART}</button><p class="facts"></p></div>`;
+  $('img', el).addEventListener('load', e => e.target.classList.add('loaded'), { once: true });
+  $('.art', el).addEventListener('click', () => openDetail(w.id));
+  $('.heart', el).addEventListener('click', e => togglePick(w.id, $('img', el), e.currentTarget));
+  fillCard(el);
+  return el;
+}
+function fillCard(el) {
+  const w = BY_ID.get(el.dataset.id);
+  $('img', el).alt = `${w.artist}: ${w.title}`;
+  $('.tags', el).innerHTML = tagsOf(w);
+  $('.artist', el).textContent = w.artist;
+  $('.title', el).textContent = w.title;
+  $('.facts', el).innerHTML = factsOf(w);
+  const on = picks.includes(w.id), h = $('.heart', el);
+  h.setAttribute('aria-pressed', String(on));
+  h.setAttribute('aria-label', `${t(on ? 'heart.rm' : 'heart.add')}: ${w.title}`);
+}
+function columns() { const w = innerWidth; return w < 600 ? 2 : w < 1000 ? 3 : w < 1500 ? 4 : 5; }
+let firstPaint = true;
+function layout(animate) {
+  const grid = $('#grid'); const n = sharedMode ? Math.min(columns(), Math.max(2, visible.length)) : columns();
+  const cols = Array.from({ length: n }, () => { const c = document.createElement('div'); c.className = 'col'; return c; });
+  const heights = new Array(n).fill(0);
+  visible.forEach((w, i) => {
+    const el = cards.get(w.id) || (cards.set(w.id, makeCard(w)), cards.get(w.id));
+    const k = heights.indexOf(Math.min(...heights));
+    cols[k].append(el); heights[k] += ratio(w) + 0.42;
+    el.classList.remove('enter');
+    if ((animate || firstPaint) && !reduced && !document.hidden && i < 24) { void el.offsetWidth; el.style.setProperty('--d', `${i * 35}ms`); el.classList.add('enter'); }
+  });
+  grid.replaceChildren(...cols);
+  firstPaint = false;
+}
+function update(animate) {
+  visible = WORKS.filter(matches).sort(SORTERS[state.sort]);
+  layout(animate);
+  $('#count').textContent = visible.length === 1 ? t('works.count1') : t('works.count', { n: num(visible.length) });
+  $('#empty').classList.toggle('on', visible.length === 0);
+  const filtered = state.view !== 'all' || state.fmt.size || state.size.size || state.colour.size || state.q.trim();
+  $('#reset').hidden = !filtered;
+  $('#fShow').textContent = t('works.show', { n: visible.length });
+  $('#sharedTitle').textContent = sharedIds.length === 1 ? t('shared.title1') : t('shared.title', { n: sharedIds.length });
+  if (animate && scrollY > $('#werke').offsetTop) $('#werke').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+}
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { syncLayout(); layout(false); }, 150); });
+
+/* ---------- hero + why art ---------- */
+function pickArt(n, filter) { return [...WORKS].filter(filter).sort((a, b) => a.pop - b.pop).slice(0, n); }
+function renderHang() {
+  const wide = innerWidth >= 1000;
+  const art = pickArt(wide ? 3 : 4, w => w.new && w.fav && w.orientation !== 'landscape' && w.colours.length && !w.colours.every(c => c === 'bw'));
+  const heights = wide ? [380, 480, 420] : [220, 280, 200, 250];
+  $('#hang').innerHTML = art.map((w, i) => `<figure><button type="button" data-id="${w.id}" aria-label="${w.artist}: ${w.title}"><img src="${img(w)}" alt="" style="--h:${heights[i]}px"></button><figcaption><b>${w.title}</b>${w.artist}</figcaption></figure>`).join('');
+  $$('#hang button').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.id)));
+}
+
+/* ---------- picks ---------- */
+function savePicks() { store.set('lc-picks', picks); }
+function togglePick(id, fromImg, heartBtn) {
+  const on = !picks.includes(id);
+  picks = on ? [...picks, id] : picks.filter(p => p !== id);
+  savePicks();
+  const el = cards.get(id); if (el) fillCard(el);
+  if (heartBtn) { heartBtn.classList.remove('pop'); void heartBtn.offsetWidth; heartBtn.classList.add('pop'); }
+  renderSel();
+  if (on && fromImg && !reduced) flyTo(fromImg);
+  if ($('#detail').open && current === id) fillDetailPick();
+}
+function flyTo(fromImg) {
+  const target = $('#selbar').classList.contains('on') && $('#thumbs img:last-child') || $('#navN');
+  const a = fromImg.getBoundingClientRect(); if (!a.width) return;
+  requestAnimationFrame(() => {
+    const b = target.getBoundingClientRect();
+    const clone = fromImg.cloneNode(); clone.className = 'fly';
+    Object.assign(clone.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` });
+    document.body.append(clone);
+    const s = Math.max(b.height / a.height, 0.06);
+    clone.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${s})`, opacity: .9 }
+    ], { duration: 700, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }).onfinish = () => {
+      clone.remove(); const n = $('#navN'); n.classList.add('bump'); setTimeout(() => n.classList.remove('bump'), 300);
+    };
+  });
+}
+function selText() {
+  const lines = picks.map((id, i) => { const w = BY_ID.get(id); const c = choiceOf(w); return `${i + 1}. ${w.artist}: ${w.title} (${w.year}), ${t('price', { p: num(w.from) })}\n   ${t('mail.choice', { size: sizeText(w.sizes[c.s]), finish: c.f ? t(`fin.${c.f}`) : '' })}\n   ${link(w)}`; });
+  return `${t('mail.intro')}\n\n${lines.join('\n')}\n\n${t('mail.link')}\n${shareUrl()}`;
+}
+function shareUrl() { return `${location.origin}${location.pathname}#sel=${picks.map(id => { const c = choiceOf(BY_ID.get(id)); return [id, c.s, c.f].filter(v => v !== undefined).join('-'); }).join('.')}`; }
+function renderSel() {
+  const n = picks.length;
+  $('#navN').textContent = n;
+  $('#selbar').classList.toggle('on', n > 0);
+  $('#thumbs').innerHTML = picks.slice(-4).map(id => `<img src="${img(BY_ID.get(id))}" alt="">`).join('');
+  $('#selSum').innerHTML = `<span class="long">${n === 1 ? t('sel.sum1') : t('sel.sum', { n })}<br><small>${t('sel.hint')}</small></span><span class="short">${n === 1 ? t('works.count1') : t('works.count', { n })}</span>`;
+  $('#sList').innerHTML = picks.map(id => {
+    const w = BY_ID.get(id);
+    return `<li><img src="${img(w)}" alt=""><div><div class="t">${w.title}</div><div class="a">${w.artist} · ${t('price', { p: num(w.from) })}</div><button class="c" type="button" data-edit="${id}" aria-label="${t('sel.change')}: ${w.title}">${choiceText(w)}</button></div><button class="rm" type="button" data-rm="${id}">${t('sel.rm')}</button></li>`;
+  }).join('');
+  $$('[data-rm]').forEach(b => b.addEventListener('click', () => togglePick(b.dataset.rm)));
+  $$('[data-edit]').forEach(b => b.addEventListener('click', () => { $('#sheet').close(); openDetail(b.dataset.edit); }));
+  $('#sNone').hidden = n > 0; $('#sFoot').hidden = n === 0;
+  $('#sMail').href = `mailto:${CONTACT}?subject=${encodeURIComponent(t('mail.subject'))}&body=${encodeURIComponent(selText())}`;
+}
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast(msg);
+}
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
+$('#sLink').addEventListener('click', () => copy(shareUrl(), t('sel.linked')));
+function openDlg(sel) { const d = $(sel); d.showModal(); d.focus(); }
+['#openSel', '#openSel2'].forEach(s => $(s).addEventListener('click', () => openDlg('#sheet')));
+$('#adopt').addEventListener('click', () => {
+  sharedIds.forEach(id => { if (!choices[id]) setChoice(id, choiceOf(BY_ID.get(id), sharedChoices)); });
+  picks = [...new Set([...picks, ...sharedIds])]; savePicks(); $$('.card').forEach(fillCard); renderSel(); toast(t('shared.done'));
+});
+
+/* ---------- detail ---------- */
+let current = null, roomView = false;
+function openDetail(id) {
+  current = id; roomView = false; fillDetail();
+  if (!$('#detail').open) { $('#detail').showModal(); $('#detail').focus(); }
+}
+function fillDetail() {
+  const w = BY_ID.get(current);
+  const im = $('#dImg');
+  im.classList.toggle('room', roomView && !!w.room);
+  im.src = roomView && w.room ? w.room.src : img(w, 'full');
+  im.alt = `${w.artist}: ${w.title}`;
+  $('#dTags').innerHTML = tagList(w.new && t('tag.new'), w.fav && t('tag.fav'), w.large && t('tag.large'));
+  $('#dArtist').textContent = w.artist;
+  $('#dTitle').textContent = w.title;
+  const ed = w.copies.length > 1 ? t('detail.edr', { a: w.copies[0], b: w.copies[w.copies.length - 1] }) : w.copies.length ? t('detail.ed', { n: w.copies[0] }) : '';
+  const rows = [
+    [t('detail.year'), w.year],
+    ed && [t('detail.edition'), `${ed}${w.signed ? `, ${t('detail.signed')}` : ''}`]
+  ].filter(Boolean);
+  $('#dSpec').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  const c = choiceOf(w);
+  const optRow = (key, items, isOn, attr) => `<div><span class="label">${t(key)}</span><div class="opt-row">${items.map((label, i) => `<button class="opt" type="button" ${attr}="${i}" aria-pressed="${isOn(i)}">${label}</button>`).join('')}</div></div>`;
+  $('#dOpts').innerHTML = optRow('detail.sizes', w.sizes.map(sizeText), i => i === c.s, 'data-size')
+    + (w.finishes.length ? optRow('detail.finish', w.finishes.map(f => t(`fin.${f}`)), i => w.finishes[i] === c.f, 'data-finish') : '');
+  $$('[data-size]', $('#dOpts')).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { s: Number(b.dataset.size) }); fillDetail(); renderSel(); }));
+  $$('[data-finish]', $('#dOpts')).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { f: w.finishes[b.dataset.finish] }); fillDetail(); renderSel(); }));
+  $('#dPrice').textContent = t('price', { p: num(w.from) });
+  $('#dLink').href = link(w);
+  const views = $('#dViews');
+  views.hidden = !w.room;
+  views.innerHTML = w.room ? [['work', false], ['room', true]].map(([k, r]) => `<button class="chip" type="button" aria-pressed="${roomView === r}" data-room="${r}">${t(`detail.${k}`)}</button>`).join('') : '';
+  $$('[data-room]', views).forEach(b => b.addEventListener('click', () => { roomView = b.dataset.room === 'true'; fillDetail(); }));
+  const i = visible.findIndex(v => v.id === current);
+  $('#dPrev').hidden = i <= 0; $('#dNext').hidden = i < 0 || i >= visible.length - 1;
+  fillDetailPick();
+}
+function fillDetailPick() {
+  const on = picks.includes(current);
+  $('#dPick').innerHTML = `${HEART.replace('<svg', `<svg width="18" height="18" style="fill:${on ? 'currentColor' : 'none'};stroke:currentColor;stroke-width:1.5"`)}${t(on ? 'detail.added' : 'detail.add')}`;
+}
+function step(d) { const i = visible.findIndex(v => v.id === current); const n = visible[i + d]; if (n) { current = n.id; roomView = false; fillDetail(); } }
+$('#dPrev').addEventListener('click', () => step(-1));
+$('#dNext').addEventListener('click', () => step(1));
+$('#dPick').addEventListener('click', () => togglePick(current, null));
+$('#detail').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+
+$$('dialog').forEach(d => {
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+});
+
+/* ---------- boot ---------- */
+document.body.classList.toggle('shared', sharedMode);
+$('#seeAll').href = location.pathname;
+addEventListener('hashchange', () => { if (/sel=/.test(location.hash)) location.reload(); });
+syncLayout();
+applyLang();
+initGate();
+</script>
+</body>
+</html>
