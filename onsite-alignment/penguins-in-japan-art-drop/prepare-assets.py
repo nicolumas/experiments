@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
 """Derive the image set for the Penguins in Japan art drop.
 
-Two kinds of asset:
+Three kinds of asset:
 
-1. The ARTWORK, which is real. It is pulled from the LUMAS image server at its
-   largest published rendition (`showimg_rja63_full.jpg`, 1600x1200) and written
-   out unchanged in geometry. It is never cropped, never sharpened, never
+1. The ARTWORK, which is pulled from the LUMAS image server at its largest
+   published rendition (`showimg_rja63_full.jpg`, 1600x1200) and written out
+   unchanged in geometry. It is never cropped, never sharpened, never
    letterboxed onto a ground.
 
-2. PLACEHOLDERS for everything the studio has not delivered yet: the hero room
-   (landscape + portrait), five room slides, three craft details and the artist
-   portrait (two crops). These are flat bone panels carrying the slot name and
-   the exact pixel size the real asset should arrive at. They exist so the page
-   measures correctly -- fold, overflow, contrast and carousel geometry are all
-   real numbers even before the photography lands.
+2. The DELIVERED renders and photographs, from the design folder named in
+   DESIGN below. Crops are stated as fractions of each master so they survive a
+   re-export at a different size, and every crop that contains the hung work is
+   asserted to keep that work FULLY in frame before it is written.
 
-   They are deliberately ugly-honest rather than a stock photo: nobody can
-   mistake one for a finished asset, and `audit.js` asserts exactly this set.
+   Boxes were measured by eye off a 5%-grid overlay of each master, not
+   detected. Automatic detection was tried and abandoned: a brightness or
+   warmth mask latches onto the windows, the lamp shades and the candles, all
+   of which are brighter or cooler than the wall the work hangs on.
+
+3. PLACEHOLDERS for what is still missing. Flat bone panels carrying the slot
+   name and the exact pixel size the real asset should arrive at. The markup
+   marks each one `data-standin` and `audit.js` asserts that exact set.
 
 Run:  python3 prepare-assets.py
 """
@@ -29,35 +33,63 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
+DESIGN = Path('/Users/nicolatracey/LUMAS ART Dropbox/Grafik/01_Gestaltung/02_Web/'
+              '1_LUMAS/07_Website/Landingpages/2026/12-2026/art drop rja')
 
 # ---------------------------------------------------------------- the artwork
 ARTWORK_URL = 'https://img.lumas.com/showimg_rja63_full.jpg'
 ARTWORK_OUT = 'work-penguins.jpg'
 
+# ------------------------------------------------------------- the three hangs
+# (file, measured artwork box as fractions of the master: x0, y0, x1, y1)
+HERO_MASTER = 'ChatGPT Image Dec 1, 2026, 10_26_07 PM.png'   # green library
+HERO_ART_BOX = (0.390, 0.210, 0.685, 0.480)
+
+ROOM_A = 'Cosy Winter Village Holiday Living Room-1.png'     # walnut sideboard
+ROOM_A_BOX = (0.405, 0.285, 0.645, 0.510)
+
+ROOM_B = 'Cosy Winter-Glow Holiday Lounge-2.png'             # green sofa, marble
+ROOM_B_BOX = (0.455, 0.205, 0.700, 0.465)
+
+UNWRAP = 'ChatGPT Image Dec 1, 2026, 10_30_09 PM.png'        # under the tree
+UNWRAP_BOX = (0.200, 0.120, 0.950, 0.720)
+
+PORTRAIT = 'RJA_Portrait 1.jpg'
+PORTRAIT_HEAD = (0.240, 0.030, 0.740, 0.780)
+
+# Why the green library is the hero and not one of the other two: the lockup
+# sits bottom-left and is ~365px wide at 1024, so it needs a dark, quiet lower
+# left corner. Both other renders put a bright cream throw there. This one has
+# a dark green wall and a bookcase, and its work also sits highest in frame
+# (y 0.21) which leaves the most room below it for the scrim.
+
+# (output, source, target w, h, crop mode, artwork box or None)
+# crop modes: 'whole' = the master as delivered; 'ratio' = a centred crop to the
+# target ratio; 'centre-on-art' = a crop to the target ratio centred on the work.
+DERIVED = [
+    ('hero-room.jpg',           HERO_MASTER, 1448, 1086, 'whole',         HERO_ART_BOX),
+    ('hero-room-portrait.jpg',  HERO_MASTER,  814, 1086, 'centre-on-art', HERO_ART_BOX),
+    ('room-01.jpg',             ROOM_A,      1448,  965, 'ratio',         ROOM_A_BOX),
+    ('room-02.jpg',             ROOM_B,      1448,  965, 'ratio',         ROOM_B_BOX),
+    # 'centre-on-art', not a centred crop: the work sits high in this square
+    # frame and a centred 3:2 crop cuts 59px off its top. The guard in derive()
+    # caught it.
+    ('detail-edge.jpg',         UNWRAP,      1254,  836, 'centre-on-art', UNWRAP_BOX),
+    ('artist-portrait.jpg',     PORTRAIT,    1600, 1200, 'top',           None),
+    ('artist-portrait-tall.jpg', PORTRAIT,   1100, 1650, 'centre-on-art', PORTRAIT_HEAD),
+]
+
 # ------------------------------------------------------------- placeholder set
 # (filename, width, height, label, dark)
-# Widths are what the published page wants at 2x for its largest rendered box;
-# publish.py caps to the same numbers.
 #
-# The two hero panels are DARK on purpose. The hero lockup is light type over a
-# measured scrim, so a bone panel there would render the review copy as white on
-# cream and read as a broken page rather than as a missing asset. A mid-charcoal
-# panel keeps the lockup legible while the real room is outstanding. It is NOT a
-# claim about how dark the real room will be -- the hero contrast and the scrim
-# are unverified until the photograph lands and check-hero-scrim.py runs on it.
+# Two left. `290x290.jpg` in the design folder is NOT used for the signature
+# card: its legible text reads "RJA59 / Limited Edition of 300 Pieces /
+# 60 x 88 cm / Piece No. 01/300", which is a different edition and contradicts
+# this page in four places at once. A certificate shot for RJA63 is an open
+# asset request.
 PLACEHOLDERS = [
-    ('hero-room.jpg',           1920, 1080, 'HERO · RAUM MIT WERK · 16:9', True),
-    ('hero-room-portrait.jpg',  1152, 1536, 'HERO MOBIL · RAUM MIT WERK · 3:4', True),
-    ('room-01.jpg',             1800, 1200, 'RAUM 1 · 3:2'),
-    ('room-02.jpg',             1800, 1200, 'RAUM 2 · 3:2'),
-    ('room-03.jpg',             1800, 1200, 'RAUM 3 · 3:2'),
-    ('room-04.jpg',             1800, 1200, 'RAUM 4 · 3:2'),
-    ('room-05.jpg',             1800, 1200, 'RAUM 5 · 3:2'),
-    ('detail-acrylic.jpg',      1200,  800, 'DETAIL · ACRYLGLASKANTE · 3:2'),
-    ('detail-signature.jpg',    1200,  800, 'DETAIL · SIGNATUR · 3:2'),
-    ('detail-edge.jpg',         1200,  800, 'DETAIL · RAHMENLOSE KANTE · 3:2'),
-    ('artist-portrait.jpg',     1600, 1200, 'PORTRÄT · ROBERT JAHNS · 4:3'),
-    ('artist-portrait-tall.jpg', 1100, 1650, 'PORTRÄT · ROBERT JAHNS · 2:3'),
+    ('detail-acrylic.jpg',   1200, 800, 'DETAIL · ACRYLGLASKANTE · 3:2'),
+    ('detail-signature.jpg', 1200, 800, 'DETAIL · ZERTIFIKAT UND SIGNATUR · 3:2'),
 ]
 
 BONE = (244, 237, 226)
@@ -92,8 +124,62 @@ def fetch_artwork():
     out = HERE / ARTWORK_OUT
     im.save(out, 'JPEG', quality=92, subsampling=0, optimize=True)
     print(f'  {ARTWORK_OUT:28s} {im.width}x{im.height}  ratio {im.width / im.height:.3f}  '
-          f'{out.stat().st_size // 1024} KB   (real artwork, uncropped)')
-    return im.size
+          f'{out.stat().st_size // 1024} KB   real artwork, uncropped')
+
+
+def crop_box(mode, mw, mh, ratio, art):
+    """Return the crop rectangle in master pixels."""
+    if mode == 'whole':
+        return (0, 0, mw, mh)
+
+    # the largest rectangle of the target ratio that fits inside the master
+    if mw / mh > ratio:
+        ch = mh
+        cw = round(mh * ratio)
+    else:
+        cw = mw
+        ch = round(mw / ratio)
+
+    if mode == 'top':
+        return (round((mw - cw) / 2), 0, round((mw - cw) / 2) + cw, ch)
+
+    if mode == 'centre-on-art':
+        cx = (art[0] + art[2]) / 2 * mw
+        cy = (art[1] + art[3]) / 2 * mh
+        x0 = min(max(0, round(cx - cw / 2)), mw - cw)
+        y0 = min(max(0, round(cy - ch / 2)), mh - ch)
+        return (x0, y0, x0 + cw, y0 + ch)
+
+    # 'ratio' — centred
+    return (round((mw - cw) / 2), round((mh - ch) / 2),
+            round((mw - cw) / 2) + cw, round((mh - ch) / 2) + ch)
+
+
+def derive(name, src, tw, th, mode, art):
+    path = DESIGN / src
+    if not path.exists():
+        sys.exit(f'master not found: {path}')
+    im = Image.open(path).convert('RGB')
+    mw, mh = im.size
+    box = crop_box(mode, mw, mh, tw / th, art)
+
+    if art is not None:
+        ax0, ay0, ax1, ay1 = (art[0] * mw, art[1] * mh, art[2] * mw, art[3] * mh)
+        if not (box[0] <= ax0 and box[1] <= ay0 and box[2] >= ax1 and box[3] >= ay1):
+            sys.exit(f'{name}: the crop {box} would cut the work '
+                     f'({ax0:.0f},{ay0:.0f})-({ax1:.0f},{ay1:.0f}) out of {mw}x{mh}. '
+                     f'Never crop the artwork.')
+
+    im = im.crop(box)
+    if im.size != (tw, th):
+        im = im.resize((tw, th), Image.LANCZOS)
+    out = HERE / name
+    im.save(out, 'JPEG', quality=86, subsampling=0, optimize=True)
+
+    note = {'whole': 'as delivered', 'ratio': 'centred crop',
+            'centre-on-art': 'crop centred on the work', 'top': 'top-aligned crop'}[mode]
+    print(f'  {name:28s} {tw}x{th}  ratio {tw / th:.3f}  '
+          f'{out.stat().st_size // 1024} KB   {note} of {src[:34]}')
 
 
 def draw_placeholder(name, w, h, label, dark=False):
@@ -109,8 +195,6 @@ def draw_placeholder(name, w, h, label, dark=False):
     inset = max(10, round(min(w, h) * 0.025))
     d.rectangle([inset, inset, w - inset - 1, h - inset - 1], outline=edge, width=2)
 
-    # A sparse diagonal rule, enough to read as "not a photograph" at a glance
-    # without turning the box into a pattern that fights the page.
     step = max(60, round(min(w, h) / 10))
     for x in range(-h, w, step):
         d.line([(x, h - inset), (x + h, inset)], fill=rule, width=1)
@@ -132,8 +216,10 @@ def draw_placeholder(name, w, h, label, dark=False):
 
     out = HERE / name
     im.save(out, 'JPEG', quality=80, optimize=True)
-    print(f'  {name:28s} {w}x{h}  ratio {w / h:.3f}  {out.stat().st_size // 1024} KB   '
-          f'PLACEHOLDER{" (dark, for the hero lockup)" if dark else ""}')
+    print(f'  {name:28s} {w}x{h}  ratio {w / h:.3f}  {out.stat().st_size // 1024} KB   PLACEHOLDER')
+
+
+RETIRED = ['room-03.jpg', 'room-04.jpg', 'room-05.jpg']
 
 
 def main():
@@ -143,13 +229,29 @@ def main():
     except Exception as exc:                                  # noqa: BLE001
         sys.exit(f'could not fetch {ARTWORK_URL}: {exc}')
 
-    print('\nPlaceholders (replace every one of these before launch)')
+    print('\nDelivered (design folder, 01.12.2026)')
+    for entry in DERIVED:
+        derive(*entry)
+
+    print('\nStill missing')
     for entry in PLACEHOLDERS:
         draw_placeholder(*entry)
 
-    produced = {ARTWORK_OUT} | {p[0] for p in PLACEHOLDERS}
-    print(f'\n{len(produced)} files written to {HERE}')
-    print('Placeholders: ' + ', '.join(sorted(p[0] for p in PLACEHOLDERS)))
+    produced = {ARTWORK_OUT} | {d[0] for d in DERIVED} | {p[0] for p in PLACEHOLDERS}
+    clash = sorted(produced & set(RETIRED))
+    if clash:
+        sys.exit(f'these names are produced AND retired: {clash}')
+    gone = []
+    for name in RETIRED:
+        p = HERE / name
+        if p.exists():
+            p.unlink()
+            gone.append(name)
+    if gone:
+        print('\nRetired (the rooms rail is two slides now): ' + ', '.join(gone))
+
+    print(f'\n{len(produced)} files in {HERE}')
+    print('Open asset requests: ' + ', '.join(p[0] for p in PLACEHOLDERS))
 
 
 if __name__ == '__main__':

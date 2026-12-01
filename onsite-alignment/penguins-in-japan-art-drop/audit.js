@@ -43,17 +43,11 @@ const LAUNCH = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PA
 const URL_BASE = process.argv[2] || 'http://localhost:8947/penguins-art-drop.html';
 const PHASES = ['ANNOUNCE', 'EARLY_ACCESS', 'PUBLIC', 'ENDED'];
 
-/* The rooms, the hero (both crops), the three craft details and both artist
- * portrait crops are not photographed yet. prepare-assets.py writes a labelled
- * panel for each and the markup carries data-standin="placeholder". The audit
- * asserts this EXACT set: a missing name means an asset was quietly dropped, an
- * extra one means a real photograph was replaced by a panel. */
-const EXPECTED_STANDINS = [
-  'artist-portrait-tall.jpg', 'artist-portrait.jpg', 'detail-acrylic.jpg',
-  'detail-edge.jpg', 'detail-signature.jpg', 'hero-room-portrait.jpg',
-  'hero-room.jpg', 'room-01.jpg', 'room-02.jpg', 'room-03.jpg',
-  'room-04.jpg', 'room-05.jpg'
-];
+/* What is still not photographed. prepare-assets.py writes a labelled panel
+ * for each and the markup carries data-standin="<filename>". The audit asserts
+ * this EXACT set: a missing name means an asset was quietly dropped, an extra
+ * one means a real photograph was replaced by a panel. */
+const EXPECTED_STANDINS = ['detail-acrylic.jpg', 'detail-signature.jpg'];
 const WIDTHS = [320, 390, 430, 768, 1024, 1440, 1920];
 // Short desktop windows matter too: at 92vh the hero bottom fell below the
 // fold and clipped the last lockup line on anything under ~1010px tall.

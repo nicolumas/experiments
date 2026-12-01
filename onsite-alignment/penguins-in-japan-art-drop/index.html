@@ -760,10 +760,32 @@ a:focus-visible,button:focus-visible,input:focus-visible{
          height:calc(100svh - var(--above-proof, 0px) - 40px);
          min-height:440px}
   .proof__wrap{padding-bottom:56px}
+  /* The mask stops are NOT round numbers, they are the measurement.
+     The inherited 40%/50% mask reached clear across the hung work and put 40%
+     darkening on it at 1920, which is the one thing this scrim may not do.
+     Two numbers decide it:
+       - where the lockup ENDS: 32.3% at 768, 29.9% at 1024, 28.6% at 1440,
+         and 33.9% at 1920, where .wrap hits its 1440 cap and the gutter grows;
+       - where the WORK STARTS: 39.0% at 1024 and up (the master fills the hero
+         width exactly there, so the position is constant), and 36.8% at 768,
+         where the hero is height-driven and crops the master horizontally.
+     So below 1800 the mask is full to 33% and gone by 36%, which clears the
+     lockup and stops short of the work at both 768 and 1024+. */
   .proof::after{height:56%;
                 background:linear-gradient(to top,rgba(20,19,17,.58) 0%,rgba(20,19,17,.52) 70%,rgba(20,19,17,0) 100%);
-                -webkit-mask-image:linear-gradient(to right,#000 0%,#000 40%,rgba(0,0,0,0) 50%);
-                mask-image:linear-gradient(to right,#000 0%,#000 40%,rgba(0,0,0,0) 50%)}
+                -webkit-mask-image:linear-gradient(to right,#000 0%,#000 33%,rgba(0,0,0,0) 36%);
+                mask-image:linear-gradient(to right,#000 0%,#000 33%,rgba(0,0,0,0) 36%)}
+}
+
+/* From 1800 the growing gutter pushes the lockup's right edge past 33% (33.9%
+   at 1920), so three of the four lines fell into the fade and dropped to
+   2.6-2.9:1. The work still starts at 39.0% here, so the mask can afford to
+   run to 36% and fade by 39% without touching it. Measured crossover: the
+   lockup reaches 33% of the viewport at 1818px. Above about 2500 even this
+   stop is reached by the lockup; the page is not verified beyond 1920. */
+@media (min-width:1800px){
+  .proof::after{-webkit-mask-image:linear-gradient(to right,#000 0%,#000 36%,rgba(0,0,0,0) 39%);
+                mask-image:linear-gradient(to right,#000 0%,#000 36%,rgba(0,0,0,0) 39%)}
 }
 
 /* ============================================================
@@ -927,20 +949,26 @@ a:focus-visible,button:focus-visible,input:focus-visible{
      Opens on the work already hanging in a room. No object-on-white, no specs:
      the first screen is evidence.
 
-     BOTH hero assets are PLACEHOLDERS (prepare-assets.py). The real rooms are
-     supplied separately. When they land: drop them in at these exact pixel
-     sizes, measure HERO_ART off the delivered landscape file, then re-run
-     `node audit.js && python3 check-hero-scrim.py` -- the scrim is tuned to
-     specific pixels and nothing about this hero is verified until it is. -->
+     The hero is the green-library render from the design folder (01.12.2026).
+     It was chosen over the other two hangs by geometry, not taste: the lockup
+     sits bottom-left and is ~365px wide at 1024, so it needs a dark, quiet
+     lower-left corner, and the other two renders both put a bright cream throw
+     there. This one also hangs the work highest in frame (top at 21%), which
+     leaves the most wall below it for the scrim.
+
+     The master is 4:3, not 16:9, so a wide desktop hero crops it hard
+     vertically. setHeroCrop() derives object-position from the measured work
+     box so the work can never be clipped; check-hero-scrim.py asserts it. -->
 <section class="proof" data-sec="proof">
-  <!-- A 16:9 room shot in a portrait viewport crops to a slice of wall, so the
-       phone gets its own 3:4 framing of the same room. -->
+  <!-- A landscape room shot in a portrait viewport crops to a slice of wall,
+       so the phone gets a 3:4 framing of the same room, cut around the work.
+       No separate portrait render was delivered. -->
   <picture>
-    <source media="(max-width:767px)" srcset="hero-room-portrait.jpg" width="1152" height="1536">
-    <img class="proof__img" src="hero-room.jpg" width="1920" height="1080"
-         fetchpriority="high" decoding="async" data-standin="hero-room.jpg hero-room-portrait.jpg"
-         alt="Penguins in Japan von Robert Jahns, rahmenlos unter Acrylglas, an der Wand eines Wohnraums."
-         data-fallback="HERO · RAUM MIT WERK · 16:9">
+    <source media="(max-width:767px)" srcset="hero-room-portrait.jpg" width="814" height="1086">
+    <img class="proof__img" src="hero-room.jpg" width="1448" height="1086"
+         fetchpriority="high" decoding="async"
+         alt="Penguins in Japan von Robert Jahns, rahmenlos an der Wand einer dunkelgrünen Bibliothek, davor ein Ledersessel mit Decke, rechts Zweige mit roten Beeren und Geschenke."
+         data-fallback="RAUM · BIBLIOTHEK · 4:3">
   </picture>
   <div class="wrap proof__wrap">
     <div class="proof__lockup">
@@ -1119,9 +1147,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 
       <article class="fcard">
         <div class="fcard__media media">
-          <img src="detail-edge.jpg" width="1200" height="800" loading="lazy" decoding="async" data-standin="detail-edge.jpg"
-               alt="Seitenansicht der rahmenlosen Edition an der Wand, die Kante steht frei."
-               data-fallback="DETAIL · RAHMENLOSE KANTE · 3:2">
+          <img src="detail-edge.jpg" width="1254" height="836" loading="lazy" decoding="async"
+               alt="Die rahmenlose Edition wird unter einem geschmückten Weihnachtsbaum aus dem Seidenpapier gehoben, die freie Kante liegt in beiden Händen."
+               data-fallback="EDITION · AUSGEPACKT · 3:2">
         </div>
         <div class="fcard__body">
           <h3 class="t-h4">Rahmenlos, handgefertigt</h3>
@@ -1132,12 +1160,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{
       <article class="fcard">
         <div class="fcard__media media">
           <img src="detail-signature.jpg" width="1200" height="800" loading="lazy" decoding="async" data-standin="detail-signature.jpg"
-               alt="Die Handsignatur von Robert Jahns auf der Edition."
-               data-fallback="DETAIL · SIGNATUR · 3:2">
+               alt="Das Echtheitszertifikat mit der Handsignatur von Robert Jahns und der Nummer des Exemplars."
+               data-fallback="DETAIL · ZERTIFIKAT UND SIGNATUR · 3:2">
         </div>
         <div class="fcard__body">
           <h3 class="t-h4">Handsigniert, mit Zertifikat</h3>
-          <p class="t-body-s fcard__desc">Jedes der 400 Exemplare ist vom Künstler handsigniert, und das Echtheitszertifikat liegt bei.</p>
+          <p class="t-body-s fcard__desc">Jedes der 400 Exemplare ist vom Künstler handsigniert. Das beiliegende Echtheitszertifikat nennt die Nummer deines Exemplars.</p>
           <div class="fcard__foot">
             <!-- EARLY_ACCESS and PUBLIC only. The article is published on
                  21.12. at 03:00 and deactivated on 23.12. at 00:00, so in
@@ -1155,8 +1183,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 
 <!-- ============================ 6 · VOICE ============================
      Condensed from lumas.de/artist/robert_jahns/, not newly written. The quote
-     is verbatim from the interview on that page. The portrait is a PLACEHOLDER
-     in both crops. The awards column is the Vita on that page; it carries no
+     is verbatim from the interview on that page. The portrait is the supplied
+     square master in two crops: 4:3 top-aligned for the stacked layout, 2:3
+     centred on the head from 1024 up. The awards column is the Vita; it carries no
      exhibitions and no collections, so the second column holds facts rather
      than an invented exhibition list. -->
 <section class="section on-bone" data-sec="voice">
@@ -1168,9 +1197,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{
            runs the full height of that column. -->
       <picture>
         <source media="(min-width:1024px)" srcset="artist-portrait-tall.jpg" width="1100" height="1650">
-        <img src="artist-portrait.jpg" width="1600" height="1200" loading="lazy" decoding="async" data-standin="artist-portrait.jpg artist-portrait-tall.jpg"
-             alt="Porträt von Robert Jahns."
-             data-fallback="PORTRÄT · ROBERT JAHNS · 4:3">
+        <img src="artist-portrait.jpg" width="1600" height="1200" loading="lazy" decoding="async"
+             alt="Robert Jahns im Schwarz-Weiß-Porträt, mit runder Brille und Kapuzenpullover, hinter ihm eine weite Landschaft."
+             data-fallback="PORTRÄT · ROBERT JAHNS">
       </picture>
     </div>
 
@@ -1212,7 +1241,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   <div class="wrap">
     <div class="sec-head reveal">
       <h2 class="t-h2">Rahmenlos an der Wand, 80 × 60 cm.</h2>
-      <p class="t-body-l sec-head__stand">Der zartrosa Abendhimmel bringt Wärme in kühle Räume, die Schneeflächen halten das Bild ruhig. Fünf Hängungen, damit du siehst, wie sich das Licht darin verändert.</p>
+      <p class="t-body-l sec-head__stand">Der zartrosa Abendhimmel bringt Wärme in kühle Räume, die Schneeflächen halten das Bild ruhig. Zwei Hängungen, damit du siehst, wie sich das Licht darin verändert.</p>
       <a class="btn btn--primary rooms__cta" href="#" target="_self"
          data-phases="EARLY_ACCESS PUBLIC" data-buy="rooms" data-ablyft-goal="drop_click_buy">WERK SICHERN</a>
     </div>
@@ -1226,41 +1255,17 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 
         <figure class="carousel__slide">
           <div class="room__media media framed">
-            <img src="room-01.jpg" width="1800" height="1200" loading="lazy" decoding="async" data-standin="room-01.jpg"
-                 alt="Penguins in Japan von Robert Jahns, rahmenlos an der Wand eines Wohnraums."
-                 data-fallback="RAUM 1 · 3:2">
+            <img src="room-01.jpg" width="1448" height="965" loading="lazy" decoding="async"
+                 alt="Penguins in Japan über einem Sideboard aus Nussbaum, links Zweige mit roten Beeren in einer Vase, rechts eine Messinglampe und ein geschmückter Weihnachtsbaum."
+                 data-fallback="RAUM · SIDEBOARD · 3:2">
           </div>
         </figure>
 
         <figure class="carousel__slide">
           <div class="room__media media framed">
-            <img src="room-02.jpg" width="1800" height="1200" loading="lazy" decoding="async" data-standin="room-02.jpg"
-                 alt="Penguins in Japan von Robert Jahns, rahmenlos an der Wand eines Wohnraums."
-                 data-fallback="RAUM 2 · 3:2">
-          </div>
-        </figure>
-
-        <figure class="carousel__slide">
-          <div class="room__media media framed">
-            <img src="room-03.jpg" width="1800" height="1200" loading="lazy" decoding="async" data-standin="room-03.jpg"
-                 alt="Penguins in Japan von Robert Jahns, rahmenlos an der Wand eines Wohnraums."
-                 data-fallback="RAUM 3 · 3:2">
-          </div>
-        </figure>
-
-        <figure class="carousel__slide">
-          <div class="room__media media framed">
-            <img src="room-04.jpg" width="1800" height="1200" loading="lazy" decoding="async" data-standin="room-04.jpg"
-                 alt="Penguins in Japan von Robert Jahns, rahmenlos an der Wand eines Wohnraums."
-                 data-fallback="RAUM 4 · 3:2">
-          </div>
-        </figure>
-
-        <figure class="carousel__slide">
-          <div class="room__media media framed">
-            <img src="room-05.jpg" width="1800" height="1200" loading="lazy" decoding="async" data-standin="room-05.jpg"
-                 alt="Penguins in Japan von Robert Jahns, rahmenlos an der Wand eines Wohnraums."
-                 data-fallback="RAUM 5 · 3:2">
+            <img src="room-02.jpg" width="1448" height="965" loading="lazy" decoding="async"
+                 alt="Penguins in Japan über einer Marmorkonsole, links ein grünes Samtsofa und eine Messinglampe, rechts Kerzen und ein geschmückter Weihnachtsbaum."
+                 data-fallback="RAUM · KONSOLE · 3:2">
           </div>
         </figure>
 
@@ -1911,13 +1916,13 @@ $$('[data-carousel]').forEach(root => {
    cropping the work. Both hero crops share these fractions because the portrait
    asset is a horizontal crop of the same master.
    ============================================================ */
-/* null until a real hero room arrives. The fractions below must be MEASURED off
-   the delivered photograph (top and bottom edge of the framed work as a
-   fraction of the image height); inventing them for a placeholder panel would
-   produce a crop number that reads as verified and is not. While this is null
-   the hero keeps the CSS default object-position and check-hero-scrim.py
-   refuses to run. */
-const HERO_ART = null;   // e.g. { top: 0.18, bottom: 0.62 }
+/* Measured off the delivered master (ChatGPT Image Dec 1, 10_26_07) on a
+   5%-grid overlay: the work spans x 0.390-0.685, y 0.210-0.480. Automatic
+   detection was tried and abandoned, as on the previous build: a brightness or
+   warmth mask latches onto the windows, the lamp shades and the candles.
+   Both hero crops share these fractions because the portrait asset is a crop
+   of the same master. */
+const HERO_ART = { top: 0.210, bottom: 0.480 };
 const HERO_INSET = 0.02;                          // a sliver of air kept around it
 
 (() => {

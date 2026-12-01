@@ -158,8 +158,8 @@ T = {
     'Die Edition kommt ohne Rahmen an die Wand. Nichts steht zwischen dem Bild und dem Raum, und das Format bleibt, wie der Künstler es angelegt hat: 80 × 60 cm.':
         'The edition goes on the wall without a frame. Nothing stands between the image and the room, and the format stays as the artist set it: 80 × 60 cm.',
     'Handsigniert, mit Zertifikat': 'Hand-signed, with a certificate',
-    'Jedes der 400 Exemplare ist vom Künstler handsigniert, und das Echtheitszertifikat liegt bei.':
-        'Each of the 400 pieces is hand-signed by the artist, and the certificate of authenticity is included.',
+    'Jedes der 400 Exemplare ist vom Künstler handsigniert. Das beiliegende Echtheitszertifikat nennt die Nummer deines Exemplars.':
+        'Each of the 400 pieces is hand-signed by the artist. The certificate of authenticity that comes with it carries the number of your piece.',
     'MEHR DETAILS': 'MORE DETAILS',
 
     # --- voice -----------------------------------------------------------
@@ -187,8 +187,8 @@ T = {
 
     # --- rooms -----------------------------------------------------------
     'Rahmenlos an der Wand, 80 × 60 cm.': 'Frameless on the wall, 80 × 60 cm.',
-    'Der zartrosa Abendhimmel bringt Wärme in kühle Räume, die Schneeflächen halten das Bild ruhig. Fünf Hängungen, damit du siehst, wie sich das Licht darin verändert.':
-        'The pale pink evening sky brings warmth into cool rooms, and the fields of snow keep the image quiet. Five hangings, so you can see how the light in it changes.',
+    'Der zartrosa Abendhimmel bringt Wärme in kühle Räume, die Schneeflächen halten das Bild ruhig. Zwei Hängungen, damit du siehst, wie sich das Licht darin verändert.':
+        'The pale pink evening sky brings warmth into cool rooms, and the fields of snow keep the image quiet. Two hangings, so you can see how the light in it changes.',
 
     # --- inspiration -----------------------------------------------------
     'Über das Werk': 'About the work',
@@ -245,33 +245,32 @@ T = {
         'aria-label="Penguins in Japan in the room, image gallery"',
 
     # --- alt text ---------------------------------------------------------
-    'Penguins in Japan von Robert Jahns, rahmenlos unter Acrylglas, an der Wand eines Wohnraums.':
-        'Penguins in Japan by Robert Jahns, frameless under acrylic glass, on the wall of a living room.',
-    'Penguins in Japan von Robert Jahns, rahmenlos an der Wand eines Wohnraums.':
-        'Penguins in Japan by Robert Jahns, frameless on the wall of a living room.',
+    'Penguins in Japan von Robert Jahns, rahmenlos an der Wand einer dunkelgrünen Bibliothek, davor ein Ledersessel mit Decke, rechts Zweige mit roten Beeren und Geschenke.':
+        'Penguins in Japan by Robert Jahns, frameless on the wall of a dark green library, a leather armchair and a throw in front of it, branches of red berries and wrapped gifts to the right.',
+    'Penguins in Japan über einem Sideboard aus Nussbaum, links Zweige mit roten Beeren in einer Vase, rechts eine Messinglampe und ein geschmückter Weihnachtsbaum.':
+        'Penguins in Japan above a walnut sideboard, branches of red berries in a vase to the left, a brass lamp and a decorated Christmas tree to the right.',
+    'Penguins in Japan über einer Marmorkonsole, links ein grünes Samtsofa und eine Messinglampe, rechts Kerzen und ein geschmückter Weihnachtsbaum.':
+        'Penguins in Japan above a marble console, a green velvet sofa and a brass lamp to the left, candles and a decorated Christmas tree to the right.',
     'Penguins in Japan von Robert Jahns: eine Pinguinfamilie zieht durch ein verschneites japanisches Dorf, dahinter der Fuji vor zartrosa Abendhimmel, warmes Licht in den Fenstern.':
         'Penguins in Japan by Robert Jahns: a family of penguins walks through a snow-covered Japanese village, Mount Fuji behind it against a pale pink evening sky, warm light in the windows.',
     'Nahaufnahme der Kante des glänzenden Acrylglases, unter das der fotografische Abzug kaschiert ist.':
         'Close-up of the edge of the glossy acrylic glass the photographic print is laminated under.',
-    'Seitenansicht der rahmenlosen Edition an der Wand, die Kante steht frei.':
-        'Side view of the frameless edition on the wall, the edge standing clear.',
-    'Die Handsignatur von Robert Jahns auf der Edition.':
-        'The hand signature of Robert Jahns on the edition.',
-    'Porträt von Robert Jahns.': 'Portrait of Robert Jahns.',
+    'Die rahmenlose Edition wird unter einem geschmückten Weihnachtsbaum aus dem Seidenpapier gehoben, die freie Kante liegt in beiden Händen.':
+        'The frameless edition is lifted out of its tissue paper under a decorated Christmas tree, its bare edge held in both hands.',
+    'Das Echtheitszertifikat mit der Handsignatur von Robert Jahns und der Nummer des Exemplars.':
+        'The certificate of authenticity with the hand signature of Robert Jahns and the number of the piece.',
+    'Robert Jahns im Schwarz-Weiß-Porträt, mit runder Brille und Kapuzenpullover, hinter ihm eine weite Landschaft.':
+        'Robert Jahns in a black-and-white portrait, round glasses and a hooded sweatshirt, a wide landscape behind him.',
 
     # --- fallback labels (and the placeholder panels they name) -----------
     'WERK · PENGUINS IN JAPAN': 'WORK · PENGUINS IN JAPAN',
-    'HERO · RAUM MIT WERK · 16:9': 'HERO · ROOM WITH WORK · 16:9',
-    'HERO MOBIL · RAUM MIT WERK · 3:4': 'HERO MOBILE · ROOM WITH WORK · 3:4',
-    'RAUM 1 · 3:2': 'ROOM 1 · 3:2',
-    'RAUM 2 · 3:2': 'ROOM 2 · 3:2',
-    'RAUM 3 · 3:2': 'ROOM 3 · 3:2',
-    'RAUM 4 · 3:2': 'ROOM 4 · 3:2',
-    'RAUM 5 · 3:2': 'ROOM 5 · 3:2',
+    'RAUM · BIBLIOTHEK · 4:3': 'ROOM · LIBRARY · 4:3',
+    'RAUM · SIDEBOARD · 3:2': 'ROOM · SIDEBOARD · 3:2',
+    'RAUM · KONSOLE · 3:2': 'ROOM · CONSOLE · 3:2',
     'DETAIL · ACRYLGLASKANTE · 3:2': 'DETAIL · ACRYLIC EDGE · 3:2',
-    'DETAIL · RAHMENLOSE KANTE · 3:2': 'DETAIL · FRAMELESS EDGE · 3:2',
-    'DETAIL · SIGNATUR · 3:2': 'DETAIL · SIGNATURE · 3:2',
-    'PORTRÄT · ROBERT JAHNS · 4:3': 'PORTRAIT · ROBERT JAHNS · 4:3',
+    'EDITION · AUSGEPACKT · 3:2': 'EDITION · UNWRAPPED · 3:2',
+    'DETAIL · ZERTIFIKAT UND SIGNATUR · 3:2': 'DETAIL · CERTIFICATE AND SIGNATURE · 3:2',
+    'PORTRÄT · ROBERT JAHNS': 'PORTRAIT · ROBERT JAHNS',
 
     # --- script strings --------------------------------------------------
     "const PRICE = '€ 299';": "const PRICE = '€ 299';",

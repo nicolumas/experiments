@@ -27,11 +27,16 @@ const ok=(c,m)=>console.log((c?'  PASS  ':'  FAIL  ')+m);
    await p.waitForTimeout(800);
    const after=await p.$eval(sel+' .carousel__track',t=>t.scrollLeft);
    ok(after>before, `${name} carousel scrolls on click (${before} -> ${Math.round(after)})`);
-   // keyboard
+   // Keyboard. Rewind to the start first: the rooms rail is two slides, so one
+   // click already parks it at the end and ArrowRight would correctly have
+   // nowhere left to go. Testing from 0 checks the key handler, not the slide
+   // count.
+   await p.$eval(sel+' .carousel__track',t=>{const b=t.style.scrollBehavior;t.style.scrollBehavior='auto';t.scrollLeft=0;t.style.scrollBehavior=b;});
+   await p.waitForTimeout(300);
    await p.focus(sel+' .carousel__track');
    await p.keyboard.press('ArrowRight'); await p.waitForTimeout(800);
    const kb=await p.$eval(sel+' .carousel__track',t=>t.scrollLeft);
-   ok(kb>after, `${name} carousel responds to ArrowRight (${Math.round(after)} -> ${Math.round(kb)})`);
+   ok(kb>0, `${name} carousel responds to ArrowRight (0 -> ${Math.round(kb)})`);
    const dis=await p.$eval(sel+' .carousel__btn[data-dir="-1"]',b=>b.disabled);
    ok(dis===false, `${name} prev button enabled once scrolled`);
  }
@@ -73,7 +78,7 @@ const ok=(c,m)=>console.log((c?'  PASS  ':'  FAIL  ')+m);
  // sheet. It counted 1 while the artist portrait was still a placeholder block;
  // asserting 0 is what keeps a future missing asset from shipping quietly.
  ok(/0 fehlende Bilder/.test(meta),'readiness meter reports no FAILED images: '+meta);
- ok(/· 12 Platzhalter/.test(meta),'readiness meter counts all 12 stand-ins: '+meta);
+ ok(/· 2 Platzhalter/.test(meta),'readiness meter counts both remaining stand-ins: '+meta);
 
  // --- one h1, source order = tab order --------------------------------
  const h1s=await p.$$eval('h1',e=>e.length);

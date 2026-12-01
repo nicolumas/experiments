@@ -49,7 +49,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 REPORT = HERE / 'audit-report.json'
 
-LANDSCAPE = 'hero-room-paris.jpg'
+LANDSCAPE = 'hero-room.jpg'
 PORTRAIT = 'hero-room-portrait.jpg'
 
 # Fractions of the hero master (room2 (1).png), (x0, y0, x1, y1). Measured by
@@ -63,16 +63,19 @@ PORTRAIT = 'hero-room-portrait.jpg'
 # Read off a 5%-grid overlay of the master and confirmed by drawing them back
 # on the image. Automatic detection does not work here: a gold/saturation mask
 # cannot tell brass from parquet, walnut or a sisal rug.
+# One artwork only: the green-library render hangs Penguins in Japan and
+# carries no incidental wall art. Read off a 5%-grid overlay of the master and
+# confirmed by drawing it back on the image.
 MASTER_ARTWORKS = {
-    'Pillow No. 1, sculpture and base': (0.555, 0.050, 0.795, 0.685),
-    'framed work, right wall':          (0.895, 0.015, 1.000, 0.420),
-    'framed work, over the desk':       (0.455, 0.125, 0.575, 0.355),
+    'Penguins in Japan, on the wall': (0.390, 0.210, 0.685, 0.480),
 }
-PRIMARY = 'Pillow No. 1, sculpture and base'
-# must match the hero entry in TALL_CROPS in prepare-assets.py
-CROP_LEFT_FRAC = 0.466
-MASTER_W, MASTER_H = 2752, 1536
+PRIMARY = 'Penguins in Japan, on the wall'
+# The portrait hero is a 3:4 crop of the same master CENTRED ON THE WORK, so
+# this is derived the same way prepare-assets.py derives it rather than typed.
+MASTER_W, MASTER_H = 1448, 1086
 CROP_W_FRAC = (MASTER_H * 3 / 4) / MASTER_W
+_art_cx = (MASTER_ARTWORKS[PRIMARY][0] + MASTER_ARTWORKS[PRIMARY][2]) / 2
+CROP_LEFT_FRAC = min(max(0.0, _art_cx - CROP_W_FRAC / 2), 1.0 - CROP_W_FRAC)
 
 BRIGHT_PERCENTILE = 95
 
