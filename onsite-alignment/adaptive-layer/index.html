@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<script src="../assets/gate.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive lumas.de</title>
+<link rel="stylesheet" href="cdn_lumas_de/assets/white/inline.e04527ea4ec0e063e3f4d5cdacb013525c820500.css">
+<style>
+  :root { --ink: #1c1a18; --muted: #5a5752; --ivory: #f7f1e9; --bone: #e4dccf; --hair: #eae2d8; --mark: #c2410c; --display: lumas-utile-display, utile-display-fallback, arial, sans-serif; --body: archivo, arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.55 var(--body); }
+  .wrap { padding: 48px clamp(16px, 5vw, 96px) 80px; display: grid; gap: 72px; max-width: 1440px; margin: 0 auto; }
+  header { display: grid; gap: 12px; max-width: 72ch; }
+  .eyebrow { font: 600 12px/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  h1 { font: 400 48px/1.05 var(--display); margin: 0; text-align: left; }
+  h2 { font: 400 32px/1.1 var(--display); margin: 0; text-align: left; }
+  h3 { font: 600 12px/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; margin: 0 0 10px; text-align: left; }
+  p { margin: 0; max-width: 64ch; }
+  .lede { font-size: 18px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  code { font-size: 12px; background: #f3f1ee; padding: 1px 5px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; }
+  .tools a { color: var(--muted); }
+  .key { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .key i { width: 22px; height: 14px; border: 2px dashed var(--mark); display: inline-block; }
+
+  .modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .mode { display: grid; gap: 6px; padding: 16px; background: var(--ivory); color: var(--ink); text-decoration: none; border-radius: 4px; transition: background .22s; }
+  .mode:hover { background: var(--bone); }
+  .mode b { font: 400 22px/1.2 var(--display); }
+  .mode span { font-size: 13px; color: var(--muted); }
+
+  .idea { display: grid; gap: 28px; padding-top: 40px; border-top: 1px solid var(--bone); }
+  .idea-head { display: grid; gap: 12px; }
+  .verdict { justify-self: start; font: 600 11px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; padding: 7px 10px; border: 1px solid currentColor; }
+  .verdict.go { color: #2f6b3a; } .verdict.wait { color: #8a5a00; } .verdict.kill { color: #9b2c2c; }
+
+  .phones { display: flex; gap: 28px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+  .shot { display: grid; gap: 10px; flex: none; width: 268px; scroll-snap-align: start; }
+  .shot-label { display: flex; align-items: baseline; gap: 10px; font: 600 12px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; }
+  .shot-label .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; letter-spacing: 0; flex: none; }
+  .shot.today .shot-label .n { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+  .phone { width: 268px; height: 580px; border: 8px solid var(--ink); border-radius: 32px; overflow: hidden; position: relative; background: #fff; }
+  .phone iframe { width: 390px; height: 844px; border: 0; transform: scale(.6462); transform-origin: 0 0; }
+  .shot-cap { font-size: 13px; line-height: 1.45; color: var(--muted); min-height: 3.2em; }
+  .shot-cap a { color: var(--ink); }
+
+  .detail { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; }
+  .changes { margin: 0; padding: 0; list-style: none; counter-reset: c; display: grid; gap: 12px; }
+  .changes li { counter-increment: c; display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-size: 15px; }
+  .changes li::before { content: counter(c); display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--ivory); font: 600 11px/1 var(--body); }
+  .changes b { font-weight: 600; }
+  .side { display: grid; gap: 14px; align-content: start; }
+  .evidence { background: var(--ivory); padding: 14px 16px; font-size: 14px; }
+  .evidence b, .redteam b { font-weight: 600; }
+  .redteam { font-size: 14px; border-left: 2px solid var(--bone); padding-left: 14px; }
+  .measure { font-size: 13px; color: var(--muted); }
+  @media (max-width: 900px) { .detail { grid-template-columns: 1fr; } h1 { font-size: 36px; } .modes { grid-template-columns: 1fr 1fr; } }
+
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); counter-reset: f; }
+  .flow > div { padding: 18px 20px 20px; background: var(--ivory); display: grid; gap: 6px; align-content: start; }
+  .flow > div + div { border-left: 1px solid #fff; }
+  .flow > div::before { counter-increment: f; content: counter(f); font: 600 11px/1 var(--body); color: var(--muted); letter-spacing: .08em; }
+  .flow b { font: 400 22px/1.15 var(--display); }
+  .flow span { font-size: 14px; color: var(--muted); }
+  .flow ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .stat b { display: block; font: 400 44px/1 var(--display); margin-bottom: 6px; }
+  .stat span { font-size: 14px; color: var(--muted); }
+  .rules { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
+  @media (max-width: 900px) { .flow, .stats { grid-template-columns: 1fr; } .flow > div + div { border-left: 0; border-top: 1px solid #fff; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Proof of concept · lumas.de · 1 December 2026</p>
+    <h1>An adaptive lumas.de</h1>
+    <p class="lede">The site learns where a visitor is in their decision and what they are drawn to, and three places on the page change with them. Everything below runs on today’s lumas.de pages with production’s fonts, buttons, prices and product cards; nothing reaches the real shop.</p>
+  </header>
+  <section class="stats">
+    <div class="stat"><b>47%</b><span>of online revenue came from buyers who returned for a work they had already seen (DE, 15 Oct to 30 Nov, in every period)</span></div>
+    <div class="stat"><b>57%</b><span>of returning visits never reopen a work they looked at before; 76 to 83% when they land on the homepage</span></div>
+    <div class="stat"><b>64%</b><span>of revenue comes from returning visitors, every month for 14 months: €3.54 per session vs €1.20 for new ones</span></div>
+  </section>
+  <section class="flow" aria-label="How it works">
+    <div><b>Signals</b><span>Works viewed, how often, size and frame changes, filters, wish list, cart.</span></div>
+    <div><b>Profile</b><span>A small cookie on the visitor’s device, read by the server. Only with preferences consent.</span></div>
+    <div><b>Mode</b><span>Rules, not a black box:</span><ul><li>Entschieden: something in the cart</li><li>Vergleicht: back on the same work, or changed size or frame</li><li>Stöbert: two or more works</li><li>Neu: nothing yet</li></ul></div>
+    <div><b>Three places adapt</b><span>Coming back, listings, artwork page. Everything else stays as today.</span></div>
+  </section>
+  <section class="idea">
+    <div class="idea-head"><p class="eyebrow">Try it yourself</p><h2>Step in as a visitor</h2><p>Each link opens the full shop as that visitor. The panel at the bottom left shows what the site knows, switches between today and adaptive, and withdraws consent.</p></div>
+    <div class="modes">
+      <a class="mode" href="home.html?al-preset=returning"><b>Kommt zurück</b><span>Looked at five works earlier this week</span></a>
+      <a class="mode" href="highlights-bestseller.html?al-preset=exploring"><b>Stöbert</b><span>Three works by different artists, this visit</span></a>
+      <a class="mode" href="pictures-luc-dratwa-legendary.html?al-preset=evaluating"><b>Vergleicht</b><span>Back on Legendary for the third time, size changed</span></a>
+      <a class="mode" href="home.html?al-preset=new"><b>Neu</b><span>First visit: today’s site</span></a>
+    </div>
+  </section>
+
+  <section class="idea"><div class="idea-head"><p class="eyebrow">1 · Coming back</p><h2>Their works, wherever they land</h2><p>A visitor who looked at works on an earlier visit finds them again on the homepage, in the header and on the artwork page, in the size and frame they chose.</p></div><div class="phones"><div class="shot today"><div class="shot-label"><span class="n">1</span>Today · homepage</div><div class="phone"><iframe loading="lazy" title="Homepage today" src="home.html?al-preset=returning&al-arm=A&mm-ns=a1"></iframe></div><p class="shot-cap">The same campaign stage for everyone, also for someone who configured a work yesterday.</p></div><div class="shot"><div class="shot-label"><span class="n">2</span>Adaptive · homepage</div><div class="phone"><iframe loading="lazy" title="Homepage adaptive" src="home.html?al-preset=returning&mm-focus=.mm-return&mm-mark&mm-ns=a2"></iframe></div><p class="shot-cap">Opens on the work they left: their size, frame, today’s price, one tap to the cart.</p></div><div class="shot"><div class="shot-label"><span class="n">3</span>Adaptive · artwork page</div><div class="phone"><iframe loading="lazy" title="Artwork page with Deine Werke" src="pictures-axel-crieger-rive-gauche.html?al-preset=returning&mm-focus=.al-pdp-works&mm-mark&mm-ns=a3"></iframe></div><p class="shot-cap">Under the buy box, a way back to “Deine Werke”. 54% of returning phone visits land on an artwork page.</p></div></div><p class="measure">47% of online revenue (15 Oct to 30 Nov) came from buyers returning for a work they had already looked at. 57% of returning visits never reopen one; on the homepage it is 76 to 83%.</p></section>
+  <section class="idea"><div class="idea-head"><p class="eyebrow">2 · Exploring</p><h2>Listings lean towards what they like</h2><p>Category and search listings move works that match the artists, topics and colours a visitor keeps choosing up the grid. The first four stay as today, nothing moves more than twelve places, and an explicit sort wins.</p></div><div class="phones"><div class="shot today"><div class="shot-label"><span class="n">1</span>Today · bestseller</div><div class="phone"><iframe loading="lazy" title="Listing today" src="highlights-bestseller.html?al-preset=exploring&al-arm=A&mm-ns=b1"></iframe></div><p class="shot-cap">Everyone sees the same order.</p></div><div class="shot"><div class="shot-label"><span class="n">2</span>Adaptive · bestseller</div><div class="phone"><iframe loading="lazy" title="Listing adaptive" src="highlights-bestseller.html?al-preset=exploring&al-mark&mm-ns=b2"></iframe></div><p class="shot-cap">Someone who looked at Menin, Contreras Simó and Puccinelli sees more of that further up. Outlined: the works that moved.</p></div></div><p class="measure">Curated pages (Art Week hub, homepage grids, Quartet) never lean: they stay editorial.</p></section>
+  <section class="idea"><div class="idea-head"><p class="eyebrow">3 · Exploring or comparing</p><h2>The artwork page answers the mode</h2><p>Below the buy box, never inside it. Someone still exploring sees works in the same direction. Someone comparing sees the works they keep coming back to, side by side at true relative size. Someone decided sees nothing extra.</p></div><div class="phones"><div class="shot today"><div class="shot-label"><span class="n">1</span>Today · artwork page</div><div class="phone"><iframe loading="lazy" title="Artwork page today" src="pictures-axel-crieger-rive-gauche.html?al-preset=exploring&al-arm=A&mm-ns=c1"></iframe></div><p class="shot-cap">The same page for everyone.</p></div><div class="shot"><div class="shot-label"><span class="n">2</span>Adaptive · exploring</div><div class="phone"><iframe loading="lazy" title="Artwork page exploring" src="pictures-axel-crieger-rive-gauche.html?al-preset=exploring&mm-focus=.al-pdp&mm-mark&mm-ns=c2"></iframe></div><p class="shot-cap">“In diese Richtung”: six works close to this one and to their taste.</p></div><div class="shot"><div class="shot-label"><span class="n">3</span>Adaptive · comparing</div><div class="phone"><iframe loading="lazy" title="Artwork page comparing" src="pictures-luc-dratwa-legendary.html?al-preset=evaluating&mm-focus=.al-pdp&mm-mark&mm-ns=c3"></iframe></div><p class="shot-cap">“Deine Auswahl im Vergleich”: the works they keep returning to, in their chosen sizes.</p></div></div><p class="measure">The buy box never moves; the PDP Trust test lost desktop revenue when content pushed key elements down.</p></section>
+  <section class="idea">
+    <div class="idea-head"><p class="eyebrow">Guardrails and measurement</p><h2>How it stays safe and provable</h2></div>
+    <div class="detail">
+      <ul class="rules">
+        <li>No profile and no change without preferences consent.</li>
+        <li>Price, size and add to cart never move and are never gated.</li>
+        <li>No counting copy (“you looked at this 14 times”); part of every list stays open for discovery.</li>
+        <li>Changes happen when a page loads, never under the cursor.</li>
+        <li>Each place has its own switch, so a weak one can be turned off without stopping the rest.</li>
+      </ul>
+      <div class="side">
+        <p class="evidence"><b>One server-side test, <code>ab_adaptive_v1</code>.</b> Today’s site against the adaptive one, 50/50 in DE, then a permanent 10% holdout. Revenue per visitor from DWH orders; the mode and the places a visitor qualified for are saved on every order in both arms.</p>
+        <p class="measure">Early signals within weeks: how often returning visitors reopen an earlier work, artwork page reach, add to cart. A revenue result needs months on DE alone.</p>
+      </div>
+    </div>
+  </section>
+</div>
+</body></html>
