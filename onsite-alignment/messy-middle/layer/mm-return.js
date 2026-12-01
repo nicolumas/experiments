@@ -14,9 +14,6 @@
   const B = window.MM;
   if (!B || !B.on('return') || B.path() !== '/') return;
 
-  const priceHtml = c => c.old
-    ? `<strong>${B.euro(c.price)}</strong> <s>${B.euro(c.old)}</s>`
-    : `<strong>${B.euro(c.price)}</strong>`;
 
   // One slim row above the campaign stage: the last work in their size and frame, one click to the cart, and
   // the other works they viewed as small thumbnails. The homepage itself stays as it is.
@@ -29,17 +26,19 @@
     const days = Math.max(0, Math.round((Date.now() - (c.ts || Date.now())) / 86400000));
     const when = days === 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${days} Tagen`;
     const rest = recent.slice(1, 6);
+    // Production's product-card type: 10px capitals for label and artist, Utile title, bold price; the shop's own buttons.
     const section = B.el(`
       <section class="mm-return" aria-label="Willkommen zurück">
         <a class="mm-return-art" href="${B.esc(B.restoreUrl(c))}" data-mm="work"><img src="${B.esc(B.asset(c.thumb || c.image))}" alt="${B.esc(c.title)} von ${B.esc(c.artist)}"></a>
-        <div class="mm-return-copy">
-          <p class="mm-return-label">Willkommen zurück<span class="mm-return-when"> · zuletzt angesehen ${when}</span></p>
-          <a class="mm-return-work" href="${B.esc(B.restoreUrl(c))}" data-mm="work"><span class="mm-return-title">${B.esc(c.title)}</span> <span class="mm-return-artist">${B.esc(c.artist)}</span></a>
-          <p class="mm-return-config"><span class="mm-return-size">${B.esc(B.sizeText(c))} · </span><span class="mm-return-price">${priceHtml(c)}</span></p>
-        </div>
-        <button type="button" class="mm-return-atc">In den Warenkorb</button>
-        ${rest.length ? `<div class="mm-return-more"><p class="mm-return-label">Ebenfalls angesehen</p>
-          <div class="mm-return-thumbs">${rest.map((w, i) => `<a href="${B.esc(B.restoreUrl(w))}" data-mm="recent" title="${B.esc(w.title)}, ${B.esc(w.artist)}"><img src="${B.esc(B.asset(w.thumb || w.image))}" alt="${B.esc(w.title)}" loading="lazy"></a>`).join('')}</div></div>` : ''}
+        <a class="mm-return-copy" href="${B.esc(B.restoreUrl(c))}" data-mm="work">
+          <span class="mm-t-meta">Willkommen zurück<span class="mm-return-when"> · ${when} angesehen</span></span>
+          <span class="mm-t-title">${B.esc(c.title)}</span>
+          <span class="mm-t-meta mm-return-artist">${B.esc(c.artist)}</span>
+          <span class="mm-t-price mm-return-price">${B.euro(c.price)}</span>
+        </a>
+        <button type="button" class="btn btn-primary mm-return-atc">In den Warenkorb</button>
+        ${rest.length ? `<div class="mm-return-more"><span class="mm-t-meta">Ebenfalls angesehen</span>
+          <div class="mm-return-thumbs">${rest.map(w => `<a href="${B.esc(B.restoreUrl(w))}" data-mm="recent" title="${B.esc(w.title)}, ${B.esc(w.artist)}"><img src="${B.esc(B.asset(w.thumb || w.image))}" alt="${B.esc(w.title)}" loading="lazy"></a>`).join('')}</div></div>` : ''}
         <button type="button" class="mm-close" aria-label="Ausblenden">×</button>
       </section>`);
     host.insertBefore(section, host.firstElementChild);

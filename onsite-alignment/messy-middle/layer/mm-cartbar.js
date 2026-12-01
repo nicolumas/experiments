@@ -36,17 +36,21 @@
     const n = cart.length;
     const total = cart.reduce((sum, c) => sum + c.price, 0);
     const here = otherWorkHere(cart);
-    const names = n === 1 ? B.esc(cart[0].title) : `${B.esc(cart[0].title)} <span class="mm-cartbar-more">+ ${n - 1} ${n === 2 ? 'weiteres Werk' : 'weitere Werke'}</span>`;
+    const label = n === 1 ? 'Im Warenkorb' : `${n} Werke im Warenkorb`;
+    const titles = cart.slice(0, 3).map(c => B.esc(c.title)).join(', ') + (n > 3 ? ' …' : '');
+    // Product-card type (capitals label, Utile title, bold price) and the shop's own buttons. Phones drop the title:
+    // the thumbnails carry the works, and the row stays one line at 390px.
     const html = `<aside class="mm-cartbar${here ? ' has-compare' : ''}" aria-label="Warenkorb">
-      ${here ? `<button type="button" class="mm-cartbar-compare mm-cartbar-compare-row"><span class="mm-cartbar-compare-icon" aria-hidden="true"></span>Neben ${n === 1 ? 'dein Werk' : 'deine Werke'} im Warenkorb stellen<span class="mm-cartbar-chev" aria-hidden="true">→</span></button>` : ''}
+      ${here ? `<button type="button" class="mm-cartbar-compare mm-cartbar-compare-row mm-t-meta"><span class="mm-cartbar-compare-icon" aria-hidden="true"></span>Neben ${n === 1 ? 'dein Werk' : 'deine Werke'} im Warenkorb stellen<span class="mm-cartbar-chev" aria-hidden="true">→</span></button>` : ''}
       <div class="mm-cartbar-main">
         <a class="mm-cartbar-work" href="${B.esc(B.restoreUrl(cart[0]))}">
           <span class="mm-cartbar-stack">${cart.slice(0, 3).map(c => `<img src="${B.esc(B.asset(c.thumb || c.image))}" alt="">`).join('')}</span>
-          <span class="mm-cartbar-text"><span class="mm-cartbar-label">${n === 1 ? 'Im Warenkorb' : `${n} Werke im Warenkorb`}</span>
-          <span class="mm-cartbar-line"><span class="mm-cartbar-title">${names}</span><span class="mm-cartbar-price">${B.euro(total)}</span></span></span></a>
+          <span class="mm-cartbar-text"><span class="mm-t-meta"><span class="mm-cartbar-label-m">${n === 1 ? 'Im Warenkorb' : `${n} Werke`}</span><span class="mm-cartbar-label">${label}</span></span><span class="mm-t-title mm-cartbar-title">${titles}</span><span class="mm-t-price mm-cartbar-price-m">${B.euro(total)}</span></span>
+        </a>
+        <span class="mm-t-price mm-cartbar-price">${B.euro(total)}</span>
         <span class="mm-cartbar-actions">
-          ${here ? `<button type="button" class="mm-cartbar-compare mm-cartbar-compare-link">Nebeneinander vergleichen</button>` : ''}
-          <a class="mm-cartbar-go" href="#checkout">Zur Kasse</a>
+          ${here ? `<button type="button" class="btn btn-secondary mm-cartbar-compare mm-cartbar-compare-btn">Vergleichen</button>` : ''}
+          <a class="btn btn-primary mm-cartbar-go" href="#checkout">Zur Kasse</a>
         </span>
       </div>
     </aside>`;
@@ -77,7 +81,7 @@
     const scale = maxH / Math.max(here.h, ...works.map(c => c.h));
     const fig = (c, label) => `<figure class="mm-compare-fig">
       <div class="mm-compare-frame" style="height:${maxH + 24}px"><img src="${B.esc(B.asset(c.framed || c.image))}" alt="${B.esc(c.title)}" style="width:${Math.round(c.w * scale)}px;height:${Math.round(c.h * scale)}px" onerror="this.src='${B.esc(B.asset(c.image))}'"></div>
-      <figcaption><span class="mm-compare-label">${label}</span><strong>${B.esc(c.title)}</strong><span>${B.esc(B.sizeText(c))} · ${B.euro(c.price)}</span></figcaption></figure>`;
+      <figcaption><span class="mm-t-meta">${label}</span><span class="mm-t-title">${B.esc(c.title)}</span><span class="mm-t-meta">${B.esc(B.sizeText(c))}</span><span class="mm-t-price">${B.euro(c.price)}</span></figcaption></figure>`;
     sheet = B.el(`<div class="mm-compare-layer" role="dialog" aria-label="Nebeneinander vergleichen"><div class="mm-compare${works.length > 1 ? ' is-multi' : ''}">
       <div class="mm-compare-head"><p class="mm-compare-heading">Nebeneinander, im Größenverhältnis</p><button type="button" class="mm-works-close" aria-label="Schließen">×</button></div>
       <div class="mm-compare-row" style="--n:${works.length + 1}">${works.map(c => fig(c, 'Im Warenkorb')).join('')}${fig(here, 'Dieses Werk')}</div>
@@ -86,6 +90,7 @@
         <a class="btn btn-primary mm-compare-go" href="#checkout">Zur Kasse</a>
       </div></div></div>`);
     document.body.appendChild(sheet);
+    if (!B.mobile() && bar) sheet.querySelector('.mm-compare').style.bottom = Math.round(innerHeight - bar.getBoundingClientRect().top + 12) + 'px';   // sits on the bar
     requestAnimationFrame(() => sheet && sheet.classList.add('is-on'));
     B.track('compare_open', { mm_cart_items: cart.length, mm_sku: here.sku });
     sheet.addEventListener('click', e => { if (e.target === sheet) closeCompare(); });

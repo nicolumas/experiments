@@ -23,11 +23,11 @@
   const variant = qs.get('mm-scar') || 'c';   // from the link only, so arms can sit side by side
   if (variant === 'a') return;
 
-  // DE feed, 1 Dec 2026: [copies available, sold in the last 365 days]
+  // DE feed, 1 Dec 2026: [copies available, sold in the last 365 days, edition size]
   const PACE = {
-    LDR12: [60, 3], LDR11: [66, 4], LDR19: [52, 0],
-    IME112: [74, 22], IME111: [36, 40], IME110: [27, 30], IME109: [70, 3],
-    MCS54: [96, 4], MCS53: [90, 10], MCS52: [97, 3], ACR30: [97, 3], APU03: [114, 1],
+    LDR12: [60, 3, 150], LDR11: [66, 4, 150], LDR19: [52, 0, 75],
+    IME112: [74, 22, 150], IME111: [36, 40, 150], IME110: [27, 30, 150], IME109: [70, 3, 75],
+    MCS54: [96, 4, 100], MCS53: [90, 10, 100], MCS52: [97, 3, 100], ACR30: [97, 3, 100], APU03: [114, 1, 150],
   };
   const HORIZON = 12;   // months within which the claim has to come true
 
@@ -41,6 +41,24 @@
     return (left / pace[1]) * 12;
   }
 
+  // The compact line opens into production's full ladder plus the facts behind it, all from the indicator's own data.
+  function expandable(di) {
+    if (di.dataset.mmExpand) return;
+    di.dataset.mmExpand = '1';
+    // the edition's share sold, from the feed (data-percentage-sold is progress within the price stage, not the
+    // edition); no copy counts, per the Edition Register decision
+    const pace = PACE[di.dataset.sku];
+    const sold = pace ? `${Math.round((1 - pace[0] / pace[2]) * 100)} % der Auflage sind verkauft. ` : '';
+    di.appendChild(B.el(`<div class="mm-di-more"><p>${sold}Der Preis einer LUMAS Edition steigt in vier Stufen, je mehr Exemplare verkauft sind. Ist die Auflage ausverkauft, wird sie nicht nachgedruckt.</p></div>`));
+    di.setAttribute('role', 'button');
+    di.setAttribute('tabindex', '0');
+    di.setAttribute('aria-expanded', 'false');
+  }
+  // On the document: production re-renders the indicators and drops element listeners.
+  const toggle = di => { const open = di.classList.toggle('is-open'); di.setAttribute('aria-expanded', String(open)); B.track('demand_expand', { mm_sku: di.dataset.sku, mm_open: open }); };
+  document.addEventListener('click', e => { const di = e.target.closest('html.mm-di-compact demand-indicator'); if (di) toggle(di); });
+  document.addEventListener('keydown', e => { const di = e.target.closest?.('html.mm-di-compact demand-indicator'); if (di && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(di); } });
+
   function apply() {
     const root = document.documentElement;
     root.classList.toggle('mm-scar-hidden', variant === 'd');
@@ -48,6 +66,7 @@
     document.querySelectorAll('demand-indicator').forEach(di => {
       const p = di.querySelector('p');
       if (p && !p.dataset.mmText) { p.dataset.mmText = '1'; p.textContent = p.textContent.replace(/\s*!+\s*$/, ''); }
+      expandable(di);
       di.classList.toggle('mm-di-off', variant === 'c' && monthsToClaim(di) > HORIZON);
     });
   }

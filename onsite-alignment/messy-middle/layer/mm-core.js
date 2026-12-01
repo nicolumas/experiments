@@ -128,7 +128,12 @@
     const sizes = [...document.querySelectorAll('.pdp-products .size')];
     const btn = sizes.find(b => +b.dataset.widthMm === +card.widthMm && +b.dataset.heightMm === +card.heightMm) || sizes.find(b => +b.dataset.innerWidthMm === +card.innerWidthMm);
     if (btn && !btn.classList.contains('active')) btn.click();
-    setTimeout(() => { if (window.vueInstance?.updateProduct) window.vueInstance.updateProduct(card); }, 450);
+    // already showing this size and frame: re-applying it would reload the image for nothing (and blank it in the static copy)
+    setTimeout(() => {
+      const a = window.activeProduct;
+      if (a && a.sku === card.sku && String(a.colorId || '') === String(card.colorId || '')) return;
+      if (window.vueInstance?.updateProduct) window.vueInstance.updateProduct(card);
+    }, 450);
     return true;
   }
 
@@ -225,6 +230,7 @@
     }
     if (focus) {
       if (qs.has('mm-mark')) {
+        document.documentElement.classList.add('mm-marking');   // lets a layer show what it removed, overview only
         const st = document.createElement('style');
         st.textContent = '[data-mm-mark]{outline:2px dashed #c2410c!important;outline-offset:6px!important}';
         document.head.appendChild(st);

@@ -22,22 +22,16 @@
 
   const list = () => B.recent().filter(x => x.url !== B.path()).slice(0, 8);
 
-  function priceHtml(c) {
-    return c.old
-      ? `<span class="mm-works-price is-campaign"><strong>${B.euro(c.price)}</strong> <s>${B.euro(c.old)}</s></span>`
-      : `<span class="mm-works-price"><strong>${B.euro(c.price)}</strong></span>`;
-  }
-
   function itemHtml(c, i) {
     return `<li class="mm-works-item">
       <a class="mm-works-img" href="${B.esc(B.restoreUrl(c))}" data-mm-pos="${i}"><img src="${B.esc(B.asset(c.thumb || c.image))}" alt="" loading="lazy"></a>
-      <div class="mm-works-text">
-        <a class="mm-works-title" href="${B.esc(B.restoreUrl(c))}" data-mm-pos="${i}">${B.esc(c.title)}</a>
-        <span class="mm-works-artist">${B.esc(c.artist)}</span>
-        <span class="mm-works-config">${B.esc(B.sizeText(c))}${c.header ? ' · ' + B.esc(c.header) : ''}</span>
-        ${priceHtml(c)}
-      </div>
-      <button type="button" class="mm-works-atc" data-mm-pos="${i}" aria-label="${B.esc(c.title)} in den Warenkorb">In den Warenkorb</button>
+      <a class="mm-works-text" href="${B.esc(B.restoreUrl(c))}" data-mm-pos="${i}">
+        <span class="mm-t-meta">${B.esc(c.artist)}</span>
+        <span class="mm-t-title">${B.esc(c.title)}</span>
+        <span class="mm-t-meta">${B.esc(B.sizeText(c))}</span>
+        <span class="mm-t-price">${B.euro(c.price)}</span>
+      </a>
+      <button type="button" class="mm-textlink mm-works-atc" data-mm-pos="${i}" aria-label="${B.esc(c.title)} in den Warenkorb">In den Warenkorb</button>
     </li>`;
   }
 
@@ -48,7 +42,7 @@
     panel = B.el(`<div class="mm-works-layer" role="dialog" aria-modal="false" aria-label="Zuletzt angesehen">
       <div class="mm-works-panel">
         <div class="mm-works-head"><p class="mm-works-heading">Zuletzt angesehen</p><button type="button" class="mm-works-close" aria-label="Schließen">×</button></div>
-        <p class="mm-works-sub">In der Größe und Rahmung, die du zuletzt gewählt hast.</p>
+        <p class="mm-t-meta mm-works-sub">In deiner Größe und Rahmung</p>
         <ul class="mm-works-list">${works.map(itemHtml).join('')}</ul>
       </div></div>`);
     document.body.appendChild(panel);
@@ -109,7 +103,7 @@
     if (!works.length) return;
     const s = B.el(`<button type="button" class="mm-works-strip">
       <span class="mm-works-thumbs">${works.slice(0, 3).map(c => `<img src="${B.esc(B.asset(c.thumb || c.image))}" alt="">`).join('')}</span>
-      <span class="mm-works-strip-text"><strong>Deine zuletzt angesehenen Werke</strong><span>${works.length} ${works.length === 1 ? 'Werk' : 'Werke'}, in deiner Größe und Rahmung</span></span>
+      <span class="mm-works-strip-text"><span class="mm-t-title">Deine zuletzt angesehenen Werke</span><span class="mm-t-meta">${works.length} ${works.length === 1 ? 'Werk' : 'Werke'} · in deiner Größe und Rahmung</span></span>
       <span class="mm-works-strip-go" aria-hidden="true">→</span></button>`);
     s.addEventListener('click', () => openPanel('listing'));
     const host = grid.closest('.row') || grid;

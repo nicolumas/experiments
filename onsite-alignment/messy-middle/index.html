@@ -83,6 +83,11 @@
   .lb-bar button, .lb-bar a { color: #fff; }
 
   .detail { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; }
+  .rule { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .rule th { text-align: left; font-weight: 400; font-size: 12px; color: var(--muted); padding: 0 10px 8px 0; border-bottom: 1px solid var(--bone); }
+  .rule td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  .rule td:last-child { font-weight: 600; }
+  .detail > div { overflow-x: auto; }
   .changes { margin: 0; padding: 0; list-style: none; counter-reset: c; display: grid; gap: 12px; }
   .changes li { counter-increment: c; display: grid; grid-template-columns: 30px 1fr; gap: 10px; font-size: 15px; }
   .changes li::before { content: counter(c); display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--ivory); font: 600 11px/1 var(--body); }
@@ -162,32 +167,41 @@
       <p class="eyebrow">Idea 6 · Evaluating · product pages</p>
       <h2>Urgency only where it holds</h2>
       <span class="verdict go">Red-team: build with changes</span>
-      <p>The demand indicator keeps production's real data and its price ladder, takes one compact line, and appears only on sizes where its claim comes true within 12 months at the current sales pace.</p>
+      <p>The demand indicator stays, with production's real data, in one compact line. New is a rule per size: it only appears where its claim comes true within 12 months at the current sales pace.</p>
     </div>
     <div class="dev" data-device="desktop">
-      <template data-label="Today · arm A" data-today data-cap="Legendary 46 × 70: &quot;Hohe Nachfrage – Bestseller bald ausverkauft!&quot; in a two-line box."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=a&mm-mode=returning&mm-focus=demand-indicator&mm-mark&mm-ns=d6a" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
-      <template data-label="Compact · arm B" data-cap="Same message and ladder in one line, without the &quot;!&quot;, on every size."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=b&mm-mode=returning&mm-focus=demand-indicator&mm-mark&mm-ns=d6b" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
-      <template data-label="Where it holds · arm C" data-cap="Legendary 46 × 70 sold 3 copies in 12 months and has 60 left: about 20 years to sell out, so no indicator."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=c&mm-mode=returning&mm-focus=.pdp-price-container&mm-mark&mm-ns=d6c" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
-      <template data-label="Arm C · a size where it holds" data-cap="From a Dream 04 in 100 × 100 sold 30 in 12 months with 27 left: sold out in about 11 months, so the compact indicator shows."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=100 x 100&mm-focus=demand-indicator&mm-mark&mm-ns=d6d" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
-      <template data-label="Arm D · holdback" data-cap="No indicator for anyone: what the indicator itself is worth."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=d&mm-mode=returning&mm-ns=d6e" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
+      <template data-label="Today · Legendary" data-today data-cap="Legendary 70 × 46 says &quot;Hohe Nachfrage – Bestseller bald ausverkauft!&quot;. It sold 3 copies in 12 months and has 60 left."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=a&mm-mode=returning&mm-focus=demand-indicator&mm-mark&mm-ns=d6a" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
+      <template data-label="With the idea · Legendary" data-cap="At that pace it needs about 20 years to sell out, so the claim is removed (shown crossed out here; visitors see nothing)."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=c&mm-mode=returning&mm-focus=demand-indicator:not([hidden])&mm-mark&mm-ns=d6b" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
+      <template data-label="With the idea · From a Dream 04" data-cap="From a Dream 04 in 100 × 100 sold 30 in 12 months with 27 left: sold out in about 11 months, so the claim is true and shows, in one compact line."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=100 x 100&mm-focus=demand-indicator&mm-mark&mm-ns=d6c" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
+      <template data-label="No indicator (holdback)" data-cap="For the test only: a group that sees no indicator at all, to measure what the indicator itself is worth."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=d&mm-mode=returning&mm-ns=d6d" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
     </div>
     <div class="dev" data-device="mobile" hidden>
-      <template data-label="Today · arm A" data-today data-cap="&quot;Bald ausverkauft!&quot; on Legendary 46 × 70."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=a&mm-mode=returning&mm-focus=demand-indicator&mm-mark&mm-ns=p6a" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
-      <template data-label="Compact · arm B" data-cap="One line, same data."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=b&mm-mode=returning&mm-focus=demand-indicator&mm-mark&mm-ns=p6b" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
-      <template data-label="Arm C · Legendary" data-cap="20 years at the current pace: no indicator."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=c&mm-mode=returning&mm-focus=.pdp-price-container&mm-mark&mm-ns=p6c" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
-      <template data-label="Arm C · From a Dream 04" data-cap="100 × 100, about 11 months: the indicator shows."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=100 x 100&mm-focus=demand-indicator&mm-mark&mm-ns=p6d" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
+      <template data-label="Today · Legendary" data-today data-cap="&quot;Bald ausverkauft!&quot; at 3 sales a year."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=a&mm-mode=returning&mm-focus=demand-indicator&mm-mark&mm-ns=p6a" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
+      <template data-label="With the idea · Legendary" data-cap="About 20 years to sell out: removed (crossed out here)."><iframe src="pictures-luc-dratwa-legendary.html?mm-scar=c&mm-mode=returning&mm-focus=demand-indicator:not([hidden])&mm-mark&mm-ns=p6b" data-shop="/pictures/luc_dratwa/legendary/"></iframe></template>
+      <template data-label="With the idea · From a Dream 04" data-cap="100 × 100, about 11 months: shows, compact."><iframe src="pictures-isabelle-menin-from-a-dream-04.html?mm-scar=c&mm-mode=returning&mm-size=100 x 100&mm-focus=demand-indicator&mm-mark&mm-ns=p6c" data-shop="/pictures/isabelle_menin/from_a_dream_04/"></iframe></template>
     </div>
     <div class="detail">
-      <div><h3>What changes</h3><ol class="changes">
-        <li><span><b>Compact.</b> Production's message and four-stage ladder in one line, about half the height, without the "!".</span></li>
-        <li><span><b>Only where it holds.</b> Each size shows the indicator only if, at the last 12 months' pace, its claim comes true within 12 months: the sell-out for "Hohe Nachfrage" and "Letzte Exemplare", the next price step for "Beliebt" and "Geheimtipp".</span></li>
-        <li><span><b>Per size, not per work.</b> From a Dream 04 qualifies in every size it claims something for: 100 × 100 and 70 × 70 sell out in about 11 months; 50 × 50 has 1 copy left before its price rises and sells 22 a year. Legendary qualifies in none.</span></li>
-        <li><span><b>Built from the feed.</b> Two fields the feed already carries, copies available and copies sold in 365 days, become one flag next to the indicator.</span></li>
-      </ol></div>
+      <div><h3>The rule, size by size</h3>
+        <table class="rule">
+          <thead><tr><th>Size</th><th>Indicator says</th><th>Sold in 12 months</th><th>Comes true in</th><th>Shown</th></tr></thead>
+          <tbody>
+            <tr><td>Legendary 70 × 46</td><td>bald ausverkauft (60 left)</td><td>3</td><td>about 20 years</td><td>No</td></tr>
+            <tr><td>Legendary 120 × 80</td><td>Preis steigt (29 left at this price)</td><td>4</td><td>about 7 years</td><td>No</td></tr>
+            <tr><td>From a Dream 04, 100 × 100</td><td>bald ausverkauft (27 left)</td><td>30</td><td>about 11 months</td><td>Yes</td></tr>
+            <tr><td>From a Dream 04, 70 × 70</td><td>bald ausverkauft (36 left)</td><td>40</td><td>about 11 months</td><td>Yes</td></tr>
+            <tr><td>From a Dream 04, 50 × 50</td><td>Preis steigt (1 left at this price)</td><td>22</td><td>within weeks</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+        <p class="measure" style="margin-top:10px">DE shop feed, 1 Dec 2026: copies available and copies sold in the last 365 days, two fields it already carries.</p>
+      </div>
       <div class="side">
-        <p class="evidence"><b>Why:</b> the indicator runs on real data but its claims don't hold at today's pace: 501 sizes say "bald ausverkauft" with a median of 15 years to sell out, 105 of them sold nothing in 12 months, 18 really sell out within a year. It has never been tested.</p>
-        <p class="redteam"><b>Red-team:</b> run arm C against today with arm D as holdback; about 7 weeks for ±20% revenue per product-page visitor. Data: DE feed, 1 Dec 2026.</p>
-        <p class="measure">Events: <code>mm_demand_view</code> with arm, size and whether it showed.</p>
+        <h3>What changes</h3>
+        <ol class="changes">
+          <li><span><b>Compact.</b> Same message and price ladder in one line, about half the height, without the "!".</span></li>
+          <li><span><b>Only where it holds.</b> Shown per size only if its claim comes true within 12 months at the last 12 months' pace.</span></li>
+        </ol>
+        <p class="evidence"><b>Why:</b> 501 sizes say "bald ausverkauft" with a median of 15 years to sell out; only 18 really sell out within a year. It has never been tested.</p>
+        <p class="redteam"><b>Red-team:</b> test the rule against today, with a no-indicator group as holdback; about 7 weeks for ±20% revenue per product-page visitor.</p>
       </div>
     </div>
   </section>
@@ -294,12 +308,12 @@
       <p>During Art Week, arm B gives the frame instead of 20%: the unframed price for a framed work. Axel Crieger, Rive Gauche, 75 × 100 cm.</p>
     </div>
     <div class="dev" data-device="desktop">
-      <template data-label="Today · 20% off" data-today data-cap="Struck-through price and the campaign percentage."><iframe src="pictures-axel-crieger-rive-gauche.html?mm-free=a&mm-focus=.pdp-price-container&mm-mark&mm-ns=d7a" data-shop="/pictures/axel_crieger/rive_gauche/"></iframe></template>
+      <template data-label="Today · 20% off" data-today data-cap="Struck-through price and the campaign percentage."><iframe src="pictures-axel-crieger-rive-gauche.html?mm=none&mm-focus=.pdp-price-container&mm-mark&mm-ns=d7a" data-shop="/pictures/axel_crieger/rive_gauche/"></iframe></template>
       <template data-label="With the idea · frame included" data-cap="€ 999 for the framed work (€ 1,299 normally); the banner says &quot;Rahmen inklusive&quot;."><iframe src="pictures-axel-crieger-rive-gauche.html?mm-free=b&mm-mode=exploring&mm-focus=.pdp-price-container&mm-mark&mm-ns=d7b" data-shop="/pictures/axel_crieger/rive_gauche/"></iframe></template>
       <template data-label="Add to cart, unframed" data-cap="The frames are offered first, each with its value and what the visitor pays."><iframe src="pictures-axel-crieger-rive-gauche.html?mm-free=b&mm-mode=exploring&mm-open=frames&mm-ns=d7c" data-shop="/pictures/axel_crieger/rive_gauche/"></iframe></template>
     </div>
     <div class="dev" data-device="mobile" hidden>
-      <template data-label="Today · 20% off" data-today data-cap="Struck-through price."><iframe src="pictures-axel-crieger-rive-gauche.html?mm-free=a&mm-focus=.pdp-price-container&mm-mark&mm-ns=p7a" data-shop="/pictures/axel_crieger/rive_gauche/"></iframe></template>
+      <template data-label="Today · 20% off" data-today data-cap="Struck-through price."><iframe src="pictures-axel-crieger-rive-gauche.html?mm=none&mm-focus=.pdp-price-container&mm-mark&mm-ns=p7a" data-shop="/pictures/axel_crieger/rive_gauche/"></iframe></template>
       <template data-label="With the idea" data-cap="€ 999 for the framed work."><iframe src="pictures-axel-crieger-rive-gauche.html?mm-free=b&mm-mode=exploring&mm-focus=.pdp-price-container&mm-mark&mm-ns=p7b" data-shop="/pictures/axel_crieger/rive_gauche/"></iframe></template>
       <template data-label="Add to cart, unframed" data-cap="The frame offer as a sheet."><iframe src="pictures-axel-crieger-rive-gauche.html?mm-free=b&mm-mode=exploring&mm-open=frames&mm-ns=p7c" data-shop="/pictures/axel_crieger/rive_gauche/"></iframe></template>
     </div>

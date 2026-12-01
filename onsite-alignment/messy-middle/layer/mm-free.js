@@ -88,9 +88,9 @@
       const col = (f.colors || []).find(c => String(c.idColor) === String(f.colorId)) || (f.colors || [])[0] || {};
       return `<div class="mm-free-item">
         <img src="${B.esc(B.asset(col.cornerImage || ''))}" alt="" class="mm-free-corner">
-        <div class="mm-free-details"><div class="mm-free-title">${B.esc(f.header)}</div><div class="mm-free-sub">${B.esc(f.colorLabel || col.label || '')}</div>
+        <div class="mm-free-details"><span class="mm-t-meta">${B.esc(f.colorLabel || col.label || '')}</span><span class="mm-t-title">${B.esc(f.header)}</span>
         <div class="mm-free-desc">Im Wert von ${B.euro(f.priceRaw - s.base.priceRaw)}. Du zahlst ${B.euro(s.base.priceRaw)}.</div></div>
-        <button type="button" class="mm-works-atc" data-mm-frame="${i}">Mit diesem Rahmen</button></div>`;
+        <button type="button" class="btn btn-secondary mm-free-pick" data-mm-frame="${i}">Mit diesem Rahmen</button></div>`;
     }).join('');
     dialog = B.el(`<dialog class="mm-free-dialog" aria-label="Dein Rahmen zur Art Week">
       <div class="mm-free-head"><form method="dialog"><button class="mm-free-x" aria-label="Schließen"></button></form>
@@ -130,9 +130,10 @@
       B.store.set('mm-cart', list);
     });   // window capture runs before the core's document capture
     B.track('free_view', { mm_variant: 'b' });
-    if (qs.get('mm-open') === 'frames') setTimeout(() => {
+    // preview: wait until the size cards and the buy button are there (slow when the overview loads many pages)
+    if (qs.get('mm-open') === 'frames') { let n = 0; const t = setInterval(() => {
       const s = cardsForSize(); const btn = document.querySelector('.pdp-container .add-to-cart button');
-      if (s && s.base && s.framed.length && btn) openDialog(s, btn);
-    }, 1500);
+      if (s && s.base && s.framed.length && btn) { clearInterval(t); openDialog(s, btn); } else if (++n > 20) clearInterval(t);
+    }, 500); }
   });
 })();
