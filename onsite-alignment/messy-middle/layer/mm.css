@@ -159,28 +159,35 @@ social-proof-bar.mm-hide-count { visibility: hidden; }
 .mm-free-now { font: 400 30px/1.1 var(--mm-display); color: var(--mm-ink); }
 .mm-free-was { font-size: 14px; color: var(--mm-muted); }
 .mm-free-msg { flex-basis: 100%; font-size: 14px; color: var(--mm-ink); }
-.mm-free-dialog { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--mm-line); border-radius: 4px; background: #fff; color: var(--mm-ink); }
+.mm-free-dialog { width: min(640px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--mm-line); border-radius: 4px; background: #fff; color: var(--mm-ink); }
 .mm-free-dialog::backdrop { background: rgba(28, 26, 24, .35); }
 .mm-free-head { position: relative; padding: 24px 56px 8px 24px; }
 .mm-free-head h4 { margin: 0 0 4px; font: 400 26px/1.2 var(--mm-display); }
 .mm-free-head p { margin: 0; color: var(--mm-muted); font-size: 14px; }
 .mm-free-x { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
 .mm-free-x::before { content: "×"; font-size: 28px; line-height: 1; color: var(--mm-muted); }
-.mm-free-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 16px 24px; }
-.mm-free-item { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px; background: var(--mm-ivory); border-radius: 4px; }
+.mm-free-options { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 16px 24px; }
+.mm-free-item { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 16px 12px 12px; background: var(--mm-ivory); border-radius: 4px; }
 .mm-free-corner { width: 88px; height: 88px; object-fit: cover; background: #fff; }
-.mm-free-details { display: grid; gap: 4px; font-size: 13px; line-height: 1.4; }
+.mm-free-details { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 13px; line-height: 1.4; }
 .mm-free-title { font: 400 17px/1.25 var(--mm-display); }
 .mm-free-sub { font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mm-muted); }
-.mm-free-item .mm-works-atc { margin-top: 6px; }
+.mm-free-item .mm-works-atc { grid-area: auto; white-space: nowrap; }
 .mm-free-foot { display: flex; justify-content: center; padding: 4px 24px 20px; }
 .mm-free-skip { min-height: 44px; border: 0; background: none; font: 600 13px/1.2 var(--mm-body); letter-spacing: .06em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; color: var(--mm-ink); cursor: pointer; }
 @media (max-width: 767px) {
   .mm-free-dialog { margin: auto 0 0; width: 100vw; max-width: 100vw; border-radius: 12px 12px 0 0; }
-  .mm-free-options { grid-template-columns: 1fr; padding: 12px 16px; }
+  .mm-free-options { padding: 12px 16px; }
+  .mm-free-item { grid-template-columns: 72px minmax(0, 1fr); align-items: start; }
+  .mm-free-corner { width: 72px; height: 72px; }
+  .mm-free-item .mm-works-atc { grid-column: 2; justify-self: start; }
 }
 /* phones: the header has no room for a fourth icon next to the logo; the way back sits on the homepage and listings */
 site-header.mobile .mm-works-entry { display: none !important; }
+.search-terms > .mm-thumb { margin: 0 0 8px; padding: 0 0 8px; border-bottom: 1px solid #eae2d8; }
+.search-terms > .mm-thumb dt { margin: 0 0 6px; font: 400 10px/1.2 var(--mm-body); letter-spacing: 1px; text-transform: uppercase; color: var(--mm-muted); }
+.search-terms > .mm-thumb dd { margin: 0; }
+.search-terms .mm-thumb-link { min-width: 0; padding: 8px 10px; }
 .search-suggestions > .mm-thumb { margin: 0 0 14px; }
 .search-suggestions > .mm-thumb dt { margin: 0 0 6px; font: 600 12px/1.2 var(--mm-body); letter-spacing: .1em; text-transform: uppercase; color: var(--mm-muted); }
 .search-suggestions > .mm-thumb dd { margin: 0; }
@@ -189,7 +196,7 @@ site-header.mobile .mm-works-entry { display: none !important; }
 /* ---- Idea 2: cart bar, v2 (26 Nov): part of the page, not a floating card ----
    Production's own vocabulary: the sunken bone of the PDP info banner (#f4ede2), 10px uppercase Archivo labels,
    Utile titles, archivo-bold prices, hairlines in #eae2d8, square corners. Phones: docked flush on top of the
-   bottom navigation; desktop: a quiet card bottom right. */
+   bottom navigation; desktop: the same strip along the bottom edge. */
 .mm-cartbar { position: fixed; z-index: 29; left: 0; right: 0; bottom: var(--mm-bottom, 0px); display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px; background: #f4ede2; border-top: 1px solid #eae2d8; color: #1c1a18; transform: translateY(100%); transition: transform .45s var(--mm-ease); }
 .mm-cartbar.is-on { transform: none; }
 .mm-cartbar.is-on.is-away { transform: translateY(100%); }
@@ -210,12 +217,18 @@ site-header.mobile .mm-works-entry { display: none !important; }
 .mm-cartbar-go:hover::after { transform: translateX(3px); }
 .mm-cartbar-compare:hover, .mm-cartbar-go:hover { color: #1c1a18; text-decoration-thickness: 2px; }
 @media (min-width: 768px) {
-  .mm-cartbar { left: auto; right: 24px; bottom: 24px; width: 440px; padding: 12px 16px; border: 1px solid #eae2d8; box-shadow: 0 18px 40px -22px rgba(28, 26, 24, .35); transform: translateY(calc(100% + 40px)); opacity: 0; transition: transform .45s var(--mm-ease), opacity .3s; }
-  .mm-cartbar.is-on { opacity: 1; }
-  .mm-cartbar.is-on.is-away { transform: translateY(calc(100% + 40px)); opacity: 0; }
-  .mm-cartbar-work img { width: 48px; height: 48px; }
-  .mm-cartbar-go { min-height: 40px; padding: 0 18px; background: #1c1a18; color: #fff; text-decoration: none; letter-spacing: 2px; }
+  /* desktop: the same docked strip, full width, content on the page's own column; "Zur Kasse" as production's
+     primary button, "Vergleichen" as its text link */
+  .mm-cartbar { gap: 24px; min-height: 72px; padding: 10px max(40px, calc(50vw - 680px)); }
+  .mm-cartbar-work { flex: 0 1 auto; }
+  .mm-cartbar-work img { width: 52px; height: 52px; }
+  .mm-cartbar-text { gap: 4px; }
+  .mm-cartbar-title { font-size: 18px; }
+  .mm-cartbar-price { font-size: 15px; }
+  .mm-cartbar-actions { margin-left: auto; gap: 28px; }
+  .mm-cartbar-go { min-height: 48px; padding: 0 28px; background: #1c1a18; color: #fff; text-decoration: none; letter-spacing: 2.1px; }
   .mm-cartbar-go:hover { color: #fff; background: #3a3734; }
+  .mm-compare { right: max(40px, calc(50vw - 680px)); bottom: 88px; }
 }
 @media (max-width: 767px) {
   /* "Vergleichen" moves into the label line so the work keeps its name */

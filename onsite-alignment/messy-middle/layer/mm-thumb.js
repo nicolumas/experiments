@@ -67,18 +67,21 @@
     return '<span class="mm-thumb-swatch is-size" aria-hidden="true">↔</span>';
   }
 
-  // Desktop: the header dropdown (.suggestion-container .suggestions, a grid of <dl> columns).
+  // Desktop: the header search shows either the product dropdown (.suggestion-container .suggestions, a grid of
+  // <dl> columns) or, while only terms are known, the term list (.autocomplete-container .search-terms).
   // Phones: the bottom navigation's search panel (nav-search .search-suggestions, a list of text links).
-  function boxFor(input) {
+  function boxesFor(input) {
     const nav = input.closest('nav-search');
-    if (nav) return nav.querySelector('.search-suggestions');
-    return input.closest('form')?.parentElement?.querySelector('.suggestion-container .suggestions') || document.querySelector('.suggestion-container .suggestions');
+    if (nav) return [nav.querySelector('.search-suggestions')].filter(Boolean);
+    const scope = input.closest('form')?.parentElement || document;
+    return [...scope.querySelectorAll('.suggestion-container .suggestions, .autocomplete-container .search-terms')];
   }
+  const boxFor = input => { const all = boxesFor(input); return all.find(b => b.offsetParent) || all[0]; };
 
   function update(input) {
     const box = boxFor(input);
     if (!box) return;
-    box.querySelector('.mm-thumb')?.remove();
+    boxesFor(input).forEach(b => b.querySelector('.mm-thumb')?.remove());
     const p = parse(input.value || '');
     if (!p.found.length) return;
     const href = urlFor(p);
@@ -100,8 +103,7 @@
       input.addEventListener('input', run);
       input.addEventListener('focus', run);
       // production re-renders the suggestions while typing; put ours back on top
-      const box = boxFor(input);
-      if (box) new MutationObserver(() => { if (input.value && !box.querySelector('.mm-thumb')) run(); }).observe(box, { childList: true });
+      boxesFor(input).forEach(box => new MutationObserver(() => { if (input.value && !boxFor(input)?.querySelector('.mm-thumb')) run(); }).observe(box, { childList: true }));
     });
   }
 

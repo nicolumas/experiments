@@ -89,8 +89,8 @@
       return `<div class="mm-free-item">
         <img src="${B.esc(B.asset(col.cornerImage || ''))}" alt="" class="mm-free-corner">
         <div class="mm-free-details"><div class="mm-free-title">${B.esc(f.header)}</div><div class="mm-free-sub">${B.esc(f.colorLabel || col.label || '')}</div>
-        <div class="mm-free-desc">Im Wert von ${B.euro(f.priceRaw - s.base.priceRaw)}. Du zahlst ${B.euro(s.base.priceRaw)}.</div>
-        <button type="button" class="mm-works-atc" data-mm-frame="${i}">Mit diesem Rahmen</button></div></div>`;
+        <div class="mm-free-desc">Im Wert von ${B.euro(f.priceRaw - s.base.priceRaw)}. Du zahlst ${B.euro(s.base.priceRaw)}.</div></div>
+        <button type="button" class="mm-works-atc" data-mm-frame="${i}">Mit diesem Rahmen</button></div>`;
     }).join('');
     dialog = B.el(`<dialog class="mm-free-dialog" aria-label="Dein Rahmen zur Black Week">
       <div class="mm-free-head"><form method="dialog"><button class="mm-free-x" aria-label="Schließen"></button></form>
@@ -99,7 +99,7 @@
       <div class="mm-free-foot"><button type="button" class="mm-free-skip">Ohne Rahmen in den Warenkorb</button></div>
     </dialog>`);
     document.body.appendChild(dialog);
-    dialog.showModal();
+    B.holdParentScroll(() => dialog.showModal());
     B.track('free_offer', { mm_sku: s.base.sku, mm_frames: s.framed.length });
     const proceed = () => { bypass = true; dialog.close(); btn.click(); setTimeout(() => { bypass = false; }, 300); };
     dialog.querySelectorAll('[data-mm-frame]').forEach(b => b.addEventListener('click', () => {

@@ -150,7 +150,19 @@
     ['mm-return-hidden', 'mm-decided'].forEach(session.del);
   }
 
-  window.MM = { on, arm, path, asset, store, session, euro, cm, mobile, track, el, esc, ready, toast, currentConfig, configText, sizeText, restoreUrl,
+  // Inside the overview's previews, a dialog or a focused field would scroll the overview itself to reveal the
+  // frame. Run fn and keep the parent page where it was (same origin only; a no-op on a normal page).
+  function holdParentScroll(fn) {
+    let p = null, x = 0, y = 0;
+    try { if (window.parent !== window) { p = window.parent; x = p.scrollX; y = p.scrollY; } } catch (e) { p = null; }
+    fn();
+    if (!p) return;
+    let n = 0;
+    const fix = () => { try { if (p.scrollY !== y || p.scrollX !== x) p.scrollTo(x, y); } catch (e) { return; } if (++n < 4) requestAnimationFrame(fix); };
+    fix();
+  }
+
+  window.MM = { holdParentScroll, on, arm, path, asset, store, session, euro, cm, mobile, track, el, esc, ready, toast, currentConfig, configText, sizeText, restoreUrl,
     remember, recent, earlierWorks, cart, addToCart, cardFor, applyConfig, seedHistory, resetAll, SEED, visitStart, mode: 'exploring' };
 
   // Product pages: remember the configuration on screen; production's own add to cart feeds the cart bar.
@@ -182,7 +194,7 @@
     if (open.startsWith('search:')) {
       const words = open.slice(7);
       const navBtn = mobile() && [...document.querySelectorAll('bottom-nav button, bottom-nav a')].find(b => /^\s*Suche\s*$/.test(b.textContent));
-      if (navBtn) navBtn.click();
+      if (navBtn) holdParentScroll(() => navBtn.click());
       setTimeout(() => {
         const input = [...document.querySelectorAll('input[name="q"]')].find(i => i.offsetParent) || document.querySelector('input[name="q"]');
         if (!input) return;
@@ -206,7 +218,9 @@
           if (target.getBoundingClientRect().width > innerWidth - 24) target.style.setProperty('outline-offset', '-4px', 'important');   // full-width: draw inside, or the edge clips it
         }
         const header = document.querySelector('site-header')?.getBoundingClientRect().height || 60;
-        window.scrollTo(0, Math.max(0, scrollY + target.getBoundingClientRect().top - header - 24));
+        const r = target.getBoundingClientRect();
+        if (!mobile() && r.top >= header && r.bottom <= innerHeight - 80) return;   // already in view (desktop product pages)
+        window.scrollTo(0, Math.max(0, scrollY + r.top - header - 24));
       };
       [1800, 3200, 4600].forEach(t => setTimeout(go, t));
     }
