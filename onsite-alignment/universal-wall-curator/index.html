@@ -573,6 +573,13 @@ body { font-size: 16px; }
 .piece, .piece.selected { box-shadow: 0 10px 22px -10px rgba(28,26,24,.45), 0 2px 5px rgba(28,26,24,.18); }
 .piece.dragging { box-shadow: 0 22px 40px -12px rgba(28,26,24,.5), 0 4px 10px rgba(28,26,24,.2); opacity: 1; transition: none; }
 .stage.is-dragging .piece:not(.dragging) { transition: left .7s var(--ease), top .7s var(--ease); }
+.piece-remove { position: absolute; top: -11px; right: -11px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(28,26,24,.25); display: grid; place-items: center; cursor: pointer; opacity: 0; transform: scale(.8); transition: opacity .15s ease, transform .15s ease, background-color .15s ease; z-index: 2; }
+.piece-remove svg { width: 13px; height: 13px; fill: none; stroke: var(--charcoal); stroke-width: 1.8; stroke-linecap: round; }
+.piece:hover .piece-remove, .piece.selected .piece-remove, .piece:focus-visible .piece-remove { opacity: 1; transform: none; }
+.piece-remove:hover { background: var(--charcoal); }
+.piece-remove:hover svg { stroke: var(--ivory); }
+.piece.dragging .piece-remove, .stage.is-dragging .piece-remove { opacity: 0; }
+@media (hover: none) { .piece-remove { width: 30px; height: 30px; top: -13px; right: -13px; } }
 </style>
 
 <header class="chrome">
@@ -1799,8 +1806,8 @@ const SETS = {
       }
       if (node.dataset.key !== key) {
         node.dataset.key = key;
-        node.innerHTML = mediaHtml(work, option);
-        node.setAttribute('aria-label', `${work.title}, ${work.artist}, ${cmText(option.ow)} × ${cmText(option.oh)} cm`);
+        node.innerHTML = `${mediaHtml(work, option)}<span class="piece-remove" aria-hidden="true" title="Von der Wand nehmen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>`;
+        node.setAttribute('aria-label', `${work.title}, ${work.artist}, ${cmText(option.ow)} × ${cmText(option.oh)} cm. Entfernen-Taste nimmt die Edition ab.`);
       }
       node.classList.toggle('selected', state.selected === item.uid);
       const dims = outerOf(item);
@@ -2150,6 +2157,11 @@ const SETS = {
   function onPiecePointerDown(event) {
     if (event.button !== 0) return;
     const uid = Number(event.currentTarget.dataset.uid);
+    if (event.target.closest('.piece-remove')) {
+      event.preventDefault();
+      removeItem(uid);
+      return;
+    }
     const item = state.items.find(candidate => candidate.uid === uid);
     event.preventDefault();
     const node = stageNodes.get(uid);
@@ -2245,6 +2257,9 @@ const SETS = {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       select(uid);
+    } else if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault();
+      removeItem(uid);
     } else if (event.key.startsWith('Arrow')) {
       event.preventDefault();
       const item = state.items.find(candidate => candidate.uid === uid);
