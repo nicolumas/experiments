@@ -15,32 +15,42 @@
   if (!B || !B.on('return') || B.path() !== '/') return;
 
 
-  // One slim row above the campaign stage: the last work in their size and frame, one click to the cart, and
-  // the other works they viewed as small thumbnails. The homepage itself stays as it is.
+  // Above whatever production keeps at the bottom of the screen: the phone's bottom navigation, the desktop service strip.
+  function bottomOffset() {
+    let top = innerHeight;
+    document.querySelectorAll('.bottom-nav, bottom-nav, #bottom-nav, .mobile-bottom-navigation, .sticky-footer.show').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.height && r.top < innerHeight && r.bottom > innerHeight - 4) top = Math.min(top, r.top);
+    });
+    return Math.max(0, innerHeight - top);
+  }
+
+  // One short bar at the bottom of the screen: the last work in their size and frame, its price, one click to the
+  // cart. The homepage itself stays as it is.
   function render() {
     const recent = B.earlierWorks();
-    const host = document.querySelector('main .container-fluid');
-    if (!recent.length || !host || B.mode === 'decided') return;
+    if (!recent.length || B.mode === 'decided') return;
     const c = recent[0];
-    if (B.store.get('mm-return-dismissed') === c.sku) return;   // closed for this work; a newer work brings the row back
+    if (B.store.get('mm-return-dismissed') === c.sku) return;   // closed for this work; a newer work brings the bar back
     const days = Math.max(0, Math.round((Date.now() - (c.ts || Date.now())) / 86400000));
-    const when = days === 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${days} Tagen`;
-    const rest = recent.slice(1, 6);
-    // Production's product-card type: 10px capitals for label and artist, Utile title, bold price; the shop's own buttons.
+    const href = B.esc(B.restoreUrl(c));
     const section = B.el(`
-      <section class="mm-return" aria-label="Willkommen zurück">
-        <a class="mm-return-art" href="${B.esc(B.restoreUrl(c))}" data-mm="work"><img src="${B.esc(B.asset(c.thumb || c.image))}" alt="${B.esc(c.title)} von ${B.esc(c.artist)}"></a>
-        <a class="mm-return-copy" href="${B.esc(B.restoreUrl(c))}" data-mm="work">
-          <span class="mm-t-label">Willkommen zurück<span class="mm-return-when"> · ${when} angesehen</span></span>
-          <span class="mm-t-title mm-return-title">${B.esc(c.title)} <span class="mm-return-by">von ${B.esc(c.artist)}</span></span>
+      <aside class="mm-return" aria-label="Zuletzt angesehen">
+        <a class="mm-return-art" href="${href}" data-mm="work"><img src="${B.esc(B.asset(c.thumb || c.image))}" alt=""></a>
+        <a class="mm-return-copy" href="${href}" data-mm="work">
+          <span class="mm-return-label">Zuletzt angesehen</span>
+          <span class="mm-return-title">${B.esc(c.title)}</span>
           <span class="mm-t-price mm-return-price">${B.euro(c.price)}</span>
         </a>
-        <button type="button" class="btn btn-secondary mm-return-atc">In den Warenkorb</button>
-        ${rest.length ? `<div class="mm-return-more"><span class="mm-t-label">Ebenfalls angesehen</span>
-          <div class="mm-return-thumbs">${rest.map(w => `<a href="${B.esc(B.restoreUrl(w))}" data-mm="recent" title="${B.esc(w.title)}, ${B.esc(w.artist)}"><img src="${B.esc(B.asset(w.thumb || w.image))}" alt="${B.esc(w.title)}" loading="lazy"></a>`).join('')}</div></div>` : ''}
-        <button type="button" class="mm-close" aria-label="Ausblenden">×</button>
-      </section>`);
-    host.insertBefore(section, host.firstElementChild);
+        <span class="mm-t-price mm-return-price">${B.euro(c.price)}</span>
+        <button type="button" class="mm-return-atc">In den Warenkorb</button>
+        <button type="button" class="mm-return-x" aria-label="Ausblenden">×</button>
+      </aside>`);
+    document.body.appendChild(section);
+    const dock = () => section.style.setProperty('--mm-bottom', bottomOffset() + 'px');
+    dock(); setTimeout(dock, 600); setTimeout(dock, 1600);   // the bottom navigation mounts after the page
+    addEventListener('resize', dock);
+    addEventListener('scroll', dock, { passive: true });   // the service strip comes and goes with scrolling
     B.track('return_view', { mm_sku: c.sku, mm_days: days, mm_recent: recent.length });
 
     // Production's Vue app re-renders this part of the page after mount and drops element listeners,
@@ -48,7 +58,7 @@
     document.addEventListener('click', async e => {
       const row = e.target.closest('.mm-return');
       if (!row) return;
-      if (e.target.closest('.mm-close')) {
+      if (e.target.closest('.mm-return-x')) {
         B.store.set('mm-return-dismissed', c.sku);
         B.track('return_dismiss', { mm_sku: c.sku });
         row.remove();
