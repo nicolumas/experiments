@@ -29,7 +29,7 @@
         "companyId": "S4rPDR",
         "listId": "TsiFtJ",
         "event": "Advent Calendar Signup",
-        "live": false
+        "live": true
       },
       "lineup": "lumas.de online revenue: picked on 27.10. to 25.11.2026, doors 12 and 14 replaced on 1.12., doors 18 and 19 works since 2.12.; revenueRank = 1.9. to 30.11.2026"
     },
