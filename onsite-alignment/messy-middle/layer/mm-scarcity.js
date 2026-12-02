@@ -41,32 +41,49 @@
     return (left / pace[1]) * 12;
   }
 
-  // The compact line opens into production's full ladder plus the facts behind it, all from the indicator's own data.
-  function expandable(di) {
-    if (di.dataset.mmExpand) return;
-    di.dataset.mmExpand = '1';
+  // One component in place of production's markup, built from the indicator's own data: closed, the message and a
+  // small ladder on one line; open, the four stages by name under a full ladder, then the facts.
+  function build(di) {
+    if (di.querySelector(':scope > .mm-di')) return;
+    const p = di.querySelector(':scope > p');
+    const stages = [...di.querySelectorAll(':scope > div:not(.mm-di)')];
+    if (!p || !stages.length) return;
+    const message = p.textContent.replace(/\s*!+\s*$/, '').trim();
+    const activeIx = Math.max(0, stages.findIndex(d => d.classList.contains('active')));
+    const offset = (stages[activeIx].style.getPropertyValue('--offset') || '50%').trim();
     // the edition's share sold, from the feed (data-percentage-sold is progress within the price stage, not the
     // edition); no copy counts, per the Edition Register decision
     const pace = PACE[di.dataset.sku];
     const sold = pace ? `${Math.round((1 - pace[0] / pace[2]) * 100)} % der Auflage sind verkauft. ` : '';
-    di.appendChild(B.el(`<div class="mm-di-more"><p>${sold}Der Preis einer LUMAS Edition steigt in vier Stufen, je mehr Exemplare verkauft sind. Ist die Auflage ausverkauft, wird sie nicht nachgedruckt.</p></div>`));
-    di.setAttribute('role', 'button');
-    di.setAttribute('tabindex', '0');
-    di.setAttribute('aria-expanded', 'false');
+    const ladder = cls => `<span class="${cls}" aria-hidden="true">${stages.map((d, i) => `<i class="${i === activeIx ? 'is-on' : ''}"${i === activeIx ? ` style="--at:${offset}"` : ''}></i>`).join('')}</span>`;
+    di.appendChild(B.el(`<div class="mm-di">
+      <button type="button" class="mm-di-head" aria-expanded="false">
+        <span class="mm-di-msg">${B.esc(message)}</span>${ladder('mm-di-ladder')}<span class="mm-di-chev" aria-hidden="true"></span>
+      </button>
+      <div class="mm-di-body" hidden>
+        <div class="mm-di-stages">${ladder('mm-di-ladder mm-di-ladder-full')}
+          <ol>${stages.map((d, i) => `<li class="${i === activeIx ? 'is-on' : ''}">${B.esc(d.textContent.trim())}</li>`).join('')}</ol></div>
+        <p>${sold}Der Preis einer LUMAS Edition steigt in vier Stufen, je mehr Exemplare verkauft sind. Ist die Auflage ausverkauft, wird sie nicht nachgedruckt.</p>
+      </div></div>`));
   }
-  // On the document: production re-renders the indicators and drops element listeners.
-  const toggle = di => { const open = di.classList.toggle('is-open'); di.setAttribute('aria-expanded', String(open)); B.track('demand_expand', { mm_sku: di.dataset.sku, mm_open: open }); };
-  document.addEventListener('click', e => { const di = e.target.closest('html.mm-di-compact demand-indicator'); if (di) toggle(di); });
-  document.addEventListener('keydown', e => { const di = e.target.closest?.('html.mm-di-compact demand-indicator'); if (di && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(di); } });
+  const toggle = head => {
+    const body = head.nextElementSibling;
+    const open = head.getAttribute('aria-expanded') !== 'true';
+    head.setAttribute('aria-expanded', String(open));
+    body.hidden = !open;
+    head.closest('demand-indicator').classList.toggle('is-open', open);
+    B.track('demand_expand', { mm_sku: head.closest('demand-indicator').dataset.sku, mm_open: open });
+  };
+  // capture phase on the document: production re-renders the indicators, drops element listeners, and may stop
+  // a click before it bubbles
+  document.addEventListener('click', e => { const head = e.target.closest('.mm-di-head'); if (head) { e.stopPropagation(); toggle(head); } }, true);
 
   function apply() {
     const root = document.documentElement;
     root.classList.toggle('mm-scar-hidden', variant === 'd');
     root.classList.add('mm-di-compact');
     document.querySelectorAll('demand-indicator').forEach(di => {
-      const p = di.querySelector('p');
-      if (p && !p.dataset.mmText) { p.dataset.mmText = '1'; p.textContent = p.textContent.replace(/\s*!+\s*$/, ''); }
-      expandable(di);
+      build(di);
       di.classList.toggle('mm-di-off', variant === 'c' && monthsToClaim(di) > HORIZON);
     });
   }
@@ -78,7 +95,7 @@
     new MutationObserver(apply).observe(document.querySelector('.pdp-container') || document.body, { childList: true, subtree: true });
     const di = document.querySelector('demand-indicator:not([hidden])');
     // overview preview: ?mm-open=indicator shows it opened, as after a tap
-    if (qs.get('mm-open') === 'indicator') setTimeout(() => { const d = [...document.querySelectorAll('demand-indicator')].find(x => x.offsetParent && !x.classList.contains('mm-di-off')); if (d && !d.classList.contains('is-open')) toggle(d); }, 2000);
+    if (qs.get('mm-open') === 'indicator') setTimeout(() => { const d = [...document.querySelectorAll('demand-indicator')].find(x => x.offsetParent && !x.classList.contains('mm-di-off')); const h = d && d.querySelector('.mm-di-head'); if (h && h.getAttribute('aria-expanded') !== 'true') toggle(h); }, 2000);
     B.track('demand_view', { mm_variant: variant, mm_sku: di?.dataset.sku, mm_shown: !!di && !di.classList.contains('mm-di-off') });
   });
 })();

@@ -20,10 +20,11 @@
 
   const TOP = {
     '/artist/isabelle_menin/': [
-      { title: 'Midnight 01', net: 28554, orders: 8 },
-      { title: 'From a Dream 04', net: 16743, orders: 17 },
-      { title: 'Only In Your Heart 03', net: 16581, orders: 9 },
-      { title: 'Dew', net: 10207, orders: 5 },
+      // ab = the shop's from-price: lowest framed price over the orderable sizes (DE feed, 2 Dec 2026)
+      { title: 'Midnight 01', net: 28554, orders: 8, ab: 799 },
+      { title: 'From a Dream 04', net: 16743, orders: 17, ab: 449 },
+      { title: 'Only In Your Heart 03', net: 16581, orders: 9, ab: 950 },
+      { title: 'Dew', net: 10207, orders: 5, ab: 549 },
     ],
   };
   const top = TOP[B.path()];
@@ -43,22 +44,34 @@
     const section = B.el(`<section class="mm-proof" aria-label="Diesen Monat besonders gefragt">
       <div class="mm-proof-head"><p class="mm-eyebrow">Diesen Monat besonders gefragt</p>
       <p class="mm-proof-sub">Ausgewählt nach den Verkäufen der letzten 30 Tage, online und in unseren Galerien.</p></div>
-      <div class="search-results mm-proof-grid"></div>
+      <div class="mm-proof-row"></div>
       <a class="mm-textlink mm-proof-all" href="#mm-all-works">Alle Werke ansehen</a>
     </section>`);
-    const grid = section.querySelector('.mm-proof-grid');
+    // the work, its title and "ab" price: no badge, no campaign price, no frame around the image
+    const row = section.querySelector('.mm-proof-row');
     cards.forEach((card, i) => {
-      const copy = card.cloneNode(true);
-      copy.classList.add('mm-proof-card');
-      copy.querySelectorAll('a[href]').forEach(a => a.addEventListener('click', () => B.track('proof_click', { mm_pos: i, mm_title: top[i].title })));
-      grid.appendChild(copy);
+      const img = card.querySelector('img');
+      const href = card.querySelector('a[href]')?.getAttribute('href') || '#';
+      // the proportion goes into the markup: production re-renders this part of the page and drops listeners
+      const r = img.naturalWidth ? (img.naturalWidth / img.naturalHeight).toFixed(3) : '';
+      const a = B.el(`<a class="mm-proof-card" href="${B.esc(href)}" data-mm-pos="${i}"${r ? ` style="--r:${r}"` : ''}><img src="${B.esc(img.currentSrc || img.src)}" alt="${B.esc(top[i].title)}">
+        <span class="mm-proof-text"><span class="mm-t-title">${B.esc(top[i].title)}</span><span class="mm-proof-price">ab € ${top[i].ab.toLocaleString('de-DE')}</span></span></a>`);
+      row.appendChild(a);
     });
     anchor.parentNode.insertBefore(section, anchor);
     const all = document.querySelector('.search-results.artist-otherworks');
     if (all) { all.id = 'mm-all-works'; section.querySelector('.mm-proof-all').addEventListener('click', e => { e.preventDefault(); all.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }
     B.track('proof_view', { mm_artist: B.path(), mm_count: cards.length });
+    // works whose image was not loaded yet get their proportion once it is
+    let n = 0;
+    const fix = setInterval(() => {
+      document.querySelectorAll('.mm-proof-card:not([style*="--r"]) img').forEach(im => { if (im.naturalWidth) im.parentElement.style.setProperty('--r', (im.naturalWidth / im.naturalHeight).toFixed(3)); });
+      if (++n > 20) clearInterval(fix);
+    }, 300);
     return true;
   }
+
+  document.addEventListener('click', e => { const a = e.target.closest('.mm-proof-card'); if (a) B.track('proof_click', { mm_pos: +a.dataset.mmPos }); });
 
   B.ready(() => {
     let tries = 0;

@@ -17,6 +17,7 @@
 /* title: product-card name · meta: product-card artist line · price: product-card price */
 .mm-t-title { font: 400 16px/1.4 var(--mm-display); letter-spacing: -.01em; color: var(--mm-ink); }
 .mm-t-meta { font: 400 10px/1.5 archivo, medium-fallback, arial, sans-serif; letter-spacing: .088em; text-transform: uppercase; color: var(--mm-muted); }
+.mm-t-label { font: 400 12px/1.4 archivo, medium-fallback, arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--mm-muted); }   /* production's 12px label ("ÄHNLICHE WERKE") */
 .mm-t-price { font: 400 15px/1.2 archivo-bold, semibold-fallback, arial, sans-serif; color: var(--mm-ink); white-space: nowrap; }
 .mm-eyebrow { font: 400 13px/1.35 var(--mm-body); color: var(--mm-muted); margin: 0 0 8px; }
 .mm-textlink { display: inline-flex; align-items: center; min-height: 44px; font: var(--mm-action); letter-spacing: .14em; text-transform: uppercase; color: var(--mm-ink); text-decoration: underline; text-underline-offset: 4px; }
@@ -28,34 +29,37 @@
 
 /* ---- Idea 1a: welcome back on the homepage ----
    One row on the page's column in the PDP info banner's bone, laid out like a product card turned sideways. */
-.mm-return { position: relative; display: flex; align-items: center; gap: 24px; margin: 0 calc(-1 * var(--bs-gutter-x, 15px)); padding: 16px 64px 16px max(var(--bs-gutter-x, 15px), 40px); background: var(--mm-sunken); }
-.mm-return-art { flex: none; display: grid; place-items: center; width: 64px; height: 64px; }
-.mm-return-art img { max-width: 64px; max-height: 64px; width: auto; height: auto; object-fit: contain; box-shadow: 0 6px 16px -8px rgba(28, 26, 24, .45); }
-.mm-return-copy { display: grid; min-width: 0; color: inherit; text-decoration: none; }
+.mm-return { position: relative; display: flex; align-items: center; gap: 28px; margin: 0 calc(-1 * var(--bs-gutter-x, 15px)); padding: 18px 72px 18px max(var(--bs-gutter-x, 15px), 40px); background: var(--mm-sunken); }
+.mm-return-art { flex: none; display: grid; place-items: center; width: 80px; height: 80px; }
+.mm-return-art img { max-width: 80px; max-height: 80px; width: auto; height: auto; object-fit: contain; box-shadow: 0 8px 20px -10px rgba(28, 26, 24, .45); }
+.mm-return-copy { display: grid; gap: 4px; min-width: 0; color: inherit; text-decoration: none; }
 .mm-return-copy > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mm-return-copy:hover .mm-t-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.mm-return .btn.mm-return-atc { flex: none; width: auto; margin: 0 0 0 16px; }
-.mm-return-price { margin-top: 4px; }
+.mm-return-title { font-size: 22px; line-height: 1.25; letter-spacing: -.02em; }
+.mm-return-by { color: var(--mm-muted); }
+.mm-return-copy:hover .mm-return-title { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+/* the shop's outline button, at its compact size: the work is the hero, not the button */
+.mm-return .btn.mm-return-atc { flex: none; width: auto; min-height: 40px; height: auto; margin: 0; padding: 0 20px; background: transparent; }
+.mm-return .btn.mm-return-atc:hover { background: var(--mm-ink); color: #fff; }
 .mm-return-atc.is-done::after { content: " ✓"; }
-.mm-return-more { display: grid; gap: 8px; margin-left: auto; padding-left: 24px; border-left: 1px solid var(--mm-bone); }
-.mm-return-thumbs { display: flex; gap: 8px; }
-.mm-return-thumbs a { display: grid; place-items: center; width: 44px; height: 44px; background: #fff; transition: transform .2s var(--mm-ease); }
+.mm-return-more { display: grid; gap: 10px; margin-left: auto; padding-left: 28px; border-left: 1px solid var(--mm-bone); }
+.mm-return-thumbs { display: flex; gap: 10px; }
+.mm-return-thumbs a { display: grid; place-items: center; width: 64px; height: 64px; background: #fff; transition: transform .2s var(--mm-ease); }
 .mm-return-thumbs a:hover { transform: translateY(-2px); }
-.mm-return-thumbs img { max-width: 40px; max-height: 40px; width: auto; height: auto; object-fit: contain; }
-.mm-return .mm-close { top: 50%; right: 12px; transform: translateY(-50%); }
+.mm-return-thumbs img { max-width: 58px; max-height: 58px; width: auto; height: auto; object-fit: contain; }
+.mm-return .mm-close { top: 50%; right: 16px; transform: translateY(-50%); }
 @media (max-width: 1100px) { .mm-return-more { display: none; } }
 @media (max-width: 767px) {
-  /* phones: label, title and price stacked beside the work; "In den Warenkorb" as the shop's underlined capitals */
-  .mm-return { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "art copy" "art atc"; column-gap: 14px; row-gap: 0; padding: 12px 44px 8px 16px; }
-  .mm-return-art { grid-area: art; align-self: start; }
-  .mm-return-copy { grid-area: copy; }
-  .mm-return .btn.mm-return-atc { grid-area: atc; justify-self: start; }
-  .mm-return-art { width: 56px; height: 56px; }
-  .mm-return-art img { max-width: 56px; max-height: 56px; }
-  .mm-return-when, .mm-return-artist { display: none; }
-  .mm-return-price { margin-top: 2px; }
-  .mm-return .btn.mm-return-atc { min-height: 40px; margin: 0; padding: 0; border: 0; background: none; color: var(--mm-ink); text-decoration: underline; text-underline-offset: 5px; }
-  .mm-return .mm-close { top: 6px; right: 2px; transform: none; }
+  /* phones: label, title and price beside the work; "In den Warenkorb" as the shop's underlined capitals below */
+  .mm-return { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-areas: "art copy" "art atc"; column-gap: 16px; row-gap: 2px; padding: 14px 44px 10px 16px; }
+  .mm-return-art { grid-area: art; align-self: start; width: 64px; height: 64px; }
+  .mm-return-art img { max-width: 64px; max-height: 64px; }
+  .mm-return-copy { grid-area: copy; gap: 2px; }
+  .mm-return-copy > .mm-return-title { white-space: normal; }
+  .mm-return-title { font-size: 18px; }
+  .mm-return-when { display: none; }
+  .mm-return .btn.mm-return-atc { grid-area: atc; justify-self: start; min-height: 40px; padding: 0; border: 0; text-decoration: underline; text-underline-offset: 5px; }
+  .mm-return .btn.mm-return-atc:hover { background: none; color: var(--mm-ink); }
+  .mm-return .mm-close { top: 8px; right: 2px; transform: none; }
 }
 
 /* ---- Idea 1b: your works, everywhere ---- */
@@ -69,10 +73,8 @@
 .mm-works-thumbs img + img { margin-left: -12px; }
 .mm-works-tool-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--mm-ink); color: #fff; font-size: 11px; line-height: 1; }
 .mm-works-layer, .mm-compare-layer { position: fixed; inset: 0; z-index: 10002; }
-.mm-works-layer { background: rgba(28, 26, 24, 0); transition: background .3s; }
-.mm-works-layer.is-on { background: rgba(28, 26, 24, .32); }
-.mm-works-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); overflow: auto; overscroll-behavior: contain; background: #fff; border-left: 1px solid var(--mm-line); border-radius: 0; box-shadow: -24px 0 60px -24px rgba(28, 26, 24, .35); padding: 24px 28px 16px; transform: translateX(100%); transition: transform .36s var(--mm-ease); }
-.mm-works-layer.is-on .mm-works-panel { transform: none; }
+.mm-works-panel { position: absolute; top: 72px; right: 24px; width: 420px; max-height: calc(100vh - 96px); overflow: auto; background: #fff; border: 1px solid var(--mm-line); border-radius: 0; box-shadow: 0 24px 60px -24px rgba(28, 26, 24, .35); padding: 20px 20px 8px; opacity: 0; transform: translateY(-8px); transition: opacity .22s, transform .32s var(--mm-ease); }
+.mm-works-layer.is-on .mm-works-panel { opacity: 1; transform: none; }
 .mm-works-head { display: flex; align-items: center; justify-content: space-between; }
 .mm-works-heading { margin: 0; font: 400 24px/1.2 var(--mm-display); letter-spacing: -.02em; }
 .mm-works-close { width: 44px; height: 44px; margin: -10px -10px 0 0; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--mm-muted); cursor: pointer; }
@@ -88,7 +90,7 @@
 .mm-works-item .mm-works-atc { grid-area: atc; justify-self: start; min-height: 36px; padding: 0; border: 0; background: none; cursor: pointer; text-underline-offset: 5px; }
 .mm-works-atc.is-done::after { content: " ✓"; }
 @media (max-width: 767px) {
-  .mm-works-panel { top: auto; right: 0; bottom: 0; left: 0; width: auto; max-height: 72vh; border-left: 0; border-top: 1px solid var(--mm-line); border-radius: 12px 12px 0 0; padding: 18px 16px 12px; transform: translateY(100%); }
+  .mm-works-panel { top: auto; right: 0; bottom: 0; left: 0; width: auto; max-height: 72vh; border-radius: 12px 12px 0 0; padding: 18px 16px 12px; transform: translateY(24px); }
   .mm-works-panel::before { content: ""; display: block; width: 40px; height: 4px; margin: -6px auto 12px; border-radius: 2px; background: var(--mm-bone); }
 }
 
@@ -119,39 +121,60 @@
    Production's own indicator (same data, same ladder) in one line: the message left, the four price stages as a
    short ladder right; the stage names stay in the markup for screen readers. */
 .mm-scar-hidden demand-indicator, demand-indicator.mm-di-off { display: none !important; }
-html.mm-di-compact demand-indicator { position: relative; cursor: pointer; padding-right: 40px !important; }
-html.mm-di-compact demand-indicator::after { content: ""; position: absolute; right: 16px; top: 15px; width: 7px; height: 7px; border-right: 1.5px solid #1c1a18; border-bottom: 1.5px solid #1c1a18; transform: rotate(45deg); transition: transform .25s var(--mm-ease); }
-html.mm-di-compact demand-indicator.is-open::after { transform: translateY(3px) rotate(-135deg); }
-html.mm-di-compact demand-indicator:focus-visible { outline: 2px solid #1c1a18; outline-offset: 2px; }
-/* closed: one line, message left, the four stages as a short ladder right */
-html.mm-di-compact demand-indicator:not(.is-open) { grid-template-columns: minmax(0, 1fr) repeat(4, 20px) !important; align-items: center; column-gap: 3px; padding-top: 9px !important; padding-bottom: 9px !important; padding-left: 12px !important; }
-html.mm-di-compact demand-indicator:not(.is-open) p { grid-column: 1; grid-row: 1; margin: 0 12px 0 0 !important; font-size: 13px !important; line-height: 1.35 !important; }
-html.mm-di-compact demand-indicator:not(.is-open) > div:not(.mm-di-more) { position: relative; grid-row: 1; padding-top: 0 !important; height: 4px; font-size: 0 !important; line-height: 0 !important; color: transparent !important; border-top-color: #cfc5b8 !important; }
-html.mm-di-compact demand-indicator:not(.is-open) > div.active { border-top-color: #1c1a18 !important; }
-html.mm-di-compact demand-indicator:not(.is-open) > div.active::after { position: absolute !important; top: -5px !important; left: calc(var(--offset, 50%) - 4px) !important; margin: 0 !important; width: 6px !important; height: 6px !important; border-color: #1c1a18 !important; }
-/* open: production's full ladder with its stage names, then the facts */
-.mm-di-more { display: none; border: 0 !important; height: auto !important; font-size: 13px !important; color: #5a5752 !important; }
-demand-indicator.is-open .mm-di-more { display: block; grid-column: 1 / -1; padding-top: 10px; }
-.mm-di-more, .mm-di-more p { white-space: normal !important; text-transform: none !important; letter-spacing: 0 !important; overflow: visible !important; }
-.mm-di-more p { margin: 0 !important; font: 400 14px/1.5 var(--mm-body) !important; color: var(--mm-muted) !important; }
+/* compact indicator: production's own markup is hidden and .mm-di (built from its data) takes its place */
+html.mm-di-compact demand-indicator { display: block !important; padding: 0 !important; background: none !important; border: 0 !important; }
+html.mm-di-compact demand-indicator[hidden] { display: none !important; }
+html.mm-di-compact demand-indicator > :not(.mm-di) { display: none !important; }
+.mm-di { background: var(--mm-ivory); color: var(--mm-ink); }
+/* production styles every div inside demand-indicator as a stage label (10px capitals, no wrapping, a top rule) */
+html.mm-di-compact demand-indicator .mm-di, html.mm-di-compact demand-indicator .mm-di * { padding-top: 0; height: auto; border-top: 0; font-size: 14px; letter-spacing: 0; text-transform: none; white-space: normal; color: inherit; }
+html.mm-di-compact demand-indicator .mm-di::after, html.mm-di-compact demand-indicator .mm-di *::after { content: none; }
+.mm-di-head { display: grid !important; grid-template-columns: minmax(0, 1fr) auto 16px; align-items: center; gap: 16px; width: 100%; min-height: 48px; margin: 0; padding: 12px 16px !important; border: 0 !important; border-radius: 0; background: none !important; color: var(--mm-ink) !important; font: 400 14px/1.4 var(--mm-body) !important; letter-spacing: 0 !important; text-transform: none !important; white-space: normal !important; text-align: left; box-shadow: none !important; cursor: pointer; }   /* production styles every button; reset it */
+.mm-di-head:focus-visible { outline: 2px solid var(--mm-ink); outline-offset: -2px; }
+.mm-di-msg { font: 400 14px/1.4 var(--mm-body); }
+.mm-di-ladder { position: relative; display: grid; grid-template-columns: repeat(4, 18px); gap: 3px; }
+html.mm-di-compact demand-indicator .mm-di-ladder i { position: relative; display: block; height: 2px; background: var(--mm-bone); }
+html.mm-di-compact demand-indicator .mm-di-ladder i.is-on { background: var(--mm-ink); }
+html.mm-di-compact demand-indicator .mm-di-ladder i.is-on::after { content: ""; position: absolute; top: 50%; left: var(--at, 50%); width: 7px; height: 7px; border-radius: 50%; background: var(--mm-ink); transform: translate(-50%, -50%); }
+html.mm-di-compact demand-indicator .mm-di-chev { width: 8px; height: 8px; margin-top: -4px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .25s var(--mm-ease); justify-self: center; }
+html.mm-di-compact demand-indicator .mm-di-head[aria-expanded="true"] .mm-di-chev { margin-top: 4px; transform: rotate(-135deg); }
+.mm-di-head[aria-expanded="true"] .mm-di-ladder { visibility: hidden; }
+.mm-di-body { display: grid; grid-template-columns: minmax(0, 1fr) !important; gap: 12px; padding: 2px 16px 16px; }
+.mm-di-stages { grid-template-columns: minmax(0, 1fr) !important; }
+.mm-di-body[hidden] { display: none; }
+.mm-di-stages { display: grid; gap: 8px; }
+.mm-di-ladder-full { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.mm-di-stages ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+html.mm-di-compact demand-indicator .mm-di-stages li { font: 400 10px/1.4 archivo, medium-fallback, arial, sans-serif; letter-spacing: .088em; text-transform: uppercase; color: var(--mm-muted); }
+html.mm-di-compact demand-indicator .mm-di-stages li.is-on { color: var(--mm-ink); }
+html.mm-di-compact demand-indicator .mm-di-body > p { margin: 0; font: 400 14px/1.5 var(--mm-body); color: var(--mm-muted); }
+@media (prefers-reduced-motion: reduce) { .mm-di-chev { transition: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .mm-return-art img, .mm-cartbar.is-fresh { animation: none; }
-  .mm-cartbar, .mm-toast, .mm-works-panel, .mm-works-layer, .mm-compare { transition: none; }
+  .mm-cartbar, .mm-toast, .mm-works-panel, .mm-compare { transition: none; }
 }
 
 /* ---- Idea 5: proof where explorers land ---- */
 .mm-proof { max-width: 1240px; margin: 8px auto 48px; padding: 0 var(--bs-gutter-x, 15px); }
-.mm-proof-head { text-align: center; margin-bottom: 20px; }
-.mm-proof-head .mm-eyebrow { font: 400 28px/1.2 var(--mm-display); letter-spacing: 0; text-transform: none; color: var(--mm-ink); margin-bottom: 6px; }
+.mm-proof-head { text-align: center; margin-bottom: 24px; }
+.mm-proof-head .mm-eyebrow { font: 400 28px/1.2 var(--mm-display); letter-spacing: -.02em; text-transform: none; color: var(--mm-ink); margin-bottom: 6px; }
 .mm-proof-sub { margin: 0 auto; max-width: 52ch; color: var(--mm-muted); font-size: 15px; }
-.mm-proof-grid.search-results { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-.mm-proof-grid product-card { width: 100% !important; max-width: none !important; grid-column: auto !important; }
-.mm-proof-all { display: flex; justify-content: center; margin-top: 8px; }
+/* a natural strip: each work's share of the row follows its proportions, so all stand at the same height, uncropped */
+.mm-proof-row { display: flex; align-items: flex-start; gap: 24px; }
+.mm-proof-card { flex: var(--r, 1) 1 0; min-width: 0; display: grid; gap: 10px; color: var(--mm-ink); text-decoration: none; }
+.mm-proof-card img { display: block; width: 100%; height: auto; box-shadow: 0 10px 24px -16px rgba(28, 26, 24, .5); }
+.mm-proof-card:hover .mm-t-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.mm-proof-text { display: grid; gap: 2px; }
+.mm-proof-price { font: 400 15px/1.3 var(--mm-body); color: var(--mm-ink); }
+.mm-proof-all { display: flex; justify-content: center; margin-top: 12px; }
 @media (max-width: 767px) {
-  .mm-proof { margin-bottom: 32px; }
+  .mm-proof { margin-bottom: 32px; padding: 0; }
+  .mm-proof-head { padding: 0 16px; }
   .mm-proof-head .mm-eyebrow { font-size: 22px; }
-  .mm-proof-grid.search-results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  /* phones: the same height for every work, as a row to swipe */
+  .mm-proof-row { gap: 16px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .mm-proof-card { flex: none; width: calc(200px * var(--r, 1)); max-width: 82vw; scroll-snap-align: start; }
 }
 
 
@@ -191,7 +214,7 @@ site-header.mobile .mm-works-entry { display: none !important; }
    White with a hairline and a soft shadow, so it stands apart from the PDP's bone blocks. One line: stacked
    thumbnails, label and title, total, the shop's buttons. On a work that isn't in the cart, phones get one
    labelled row above it to compare; desktop gets a secondary button. */
-.mm-cartbar { position: fixed; z-index: 29; left: 0; right: 0; bottom: var(--mm-bottom, 0px); display: flex; flex-direction: column; background: #fff; border-top: 1px solid var(--mm-line); box-shadow: 0 -10px 28px -20px rgba(28, 26, 24, .45); color: var(--mm-ink); transform: translateY(calc(100% + var(--mm-bottom, 0px) + 12px)); transition: transform .45s var(--mm-ease); }
+.mm-cartbar { position: fixed; z-index: 29; left: 0; right: 0; bottom: var(--mm-bottom, 0px); display: flex; flex-direction: column; background: var(--mm-ink); border-top: 0; box-shadow: 0 -10px 28px -18px rgba(28, 26, 24, .55); color: var(--mm-sunken); transform: translateY(calc(100% + var(--mm-bottom, 0px) + 12px)); transition: transform .45s var(--mm-ease); }
 .mm-cartbar.is-on { transform: none; }
 .mm-cartbar.is-on.is-away { transform: translateY(calc(100% + var(--mm-bottom, 0px) + 12px)); }
 .mm-cartbar-main { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; }
@@ -205,13 +228,21 @@ site-header.mobile .mm-works-entry { display: none !important; }
 .mm-cartbar-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mm-cartbar-actions { display: flex; align-items: center; gap: 12px; flex: none; }
 .mm-cartbar .btn { width: auto; margin: 0; white-space: nowrap; }
-.mm-cartbar-compare-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--mm-line); background: #fff; color: var(--mm-ink); text-align: left; cursor: pointer; }
+.mm-cartbar-compare-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 16px; border: 0; border-bottom: 1px solid rgba(244, 237, 226, .14); background: #2a2724; color: var(--mm-sunken) !important; text-align: left; cursor: pointer; }
 .mm-cartbar-chev { margin-left: auto; font-size: 14px; letter-spacing: 0; }
 .mm-cartbar-compare-icon { position: relative; flex: none; width: 20px; height: 14px; }
 .mm-cartbar-compare-icon::before, .mm-cartbar-compare-icon::after { content: ""; position: absolute; bottom: 0; border: 1.2px solid currentColor; box-sizing: border-box; }
 .mm-cartbar-compare-icon::before { left: 0; width: 8px; height: 10px; }
 .mm-cartbar-compare-icon::after { right: 0; width: 10px; height: 14px; }
 .mm-cartbar .btn { display: inline-flex; align-items: center; justify-content: center; }
+/* on the dark bar: ivory text, the shop's buttons inverted */
+.mm-cartbar .mm-t-meta { color: rgba(244, 237, 226, .72); }
+.mm-cartbar .mm-t-title, .mm-cartbar .mm-t-price { color: var(--mm-sunken); }
+.mm-cartbar-stack img { border-color: transparent; }
+.mm-cartbar .btn.btn-primary { background: var(--mm-sunken); border-color: var(--mm-sunken); color: var(--mm-ink); }
+.mm-cartbar .btn.btn-primary:hover { background: #fff; border-color: #fff; color: var(--mm-ink); }
+.mm-cartbar .btn.btn-secondary { background: transparent; border-color: rgba(244, 237, 226, .6); color: var(--mm-sunken); }
+.mm-cartbar .btn.btn-secondary:hover { border-color: var(--mm-sunken); }
 .mm-cartbar-label-m, .mm-cartbar-price-m { display: none; }
 @media (max-width: 767px) {
   /* phones: label and total stacked beside the thumbnails, no title, so the row never wraps at 390px */
@@ -223,10 +254,12 @@ site-header.mobile .mm-works-entry { display: none !important; }
 }
 @media (min-width: 768px) {
   .mm-cartbar-compare-row { display: none; }
-  .mm-cartbar-main { gap: 24px; min-height: 76px; padding: 12px max(40px, calc(50vw - 680px)); }
+  /* desktop: everything clustered in the middle of the bar */
+  .mm-cartbar-main { justify-content: center; gap: 32px; min-height: 76px; padding: 12px 40px; }
+  .mm-cartbar-work { flex: 0 1 auto; }
   .mm-cartbar-stack img { width: 52px; height: 52px; }
   .mm-cartbar-stack img + img { margin-left: -24px; }
-  .mm-compare { right: max(40px, calc(50vw - 680px)); bottom: 92px; }
-  .mm-compare.is-multi { width: min(820px, calc(100vw - 80px)); }
+  .mm-compare { right: auto; left: calc(50% - 260px); bottom: 92px; }
+  .mm-compare.is-multi { width: min(820px, calc(100vw - 80px)); left: calc(50% - min(410px, 50vw - 40px)); }
 }
 @media (prefers-reduced-motion: reduce) { .mm-cartbar, .mm-cartbar-stack img { transition: none; animation: none; } }

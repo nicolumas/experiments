@@ -31,13 +31,12 @@
       <section class="mm-return" aria-label="Willkommen zurück">
         <a class="mm-return-art" href="${B.esc(B.restoreUrl(c))}" data-mm="work"><img src="${B.esc(B.asset(c.thumb || c.image))}" alt="${B.esc(c.title)} von ${B.esc(c.artist)}"></a>
         <a class="mm-return-copy" href="${B.esc(B.restoreUrl(c))}" data-mm="work">
-          <span class="mm-t-meta">Willkommen zurück<span class="mm-return-when"> · ${when} angesehen</span></span>
-          <span class="mm-t-title">${B.esc(c.title)}</span>
-          <span class="mm-t-meta mm-return-artist">${B.esc(c.artist)}</span>
+          <span class="mm-t-label">Willkommen zurück<span class="mm-return-when"> · ${when} angesehen</span></span>
+          <span class="mm-t-title mm-return-title">${B.esc(c.title)} <span class="mm-return-by">von ${B.esc(c.artist)}</span></span>
           <span class="mm-t-price mm-return-price">${B.euro(c.price)}</span>
         </a>
-        <button type="button" class="btn btn-primary mm-return-atc">In den Warenkorb</button>
-        ${rest.length ? `<div class="mm-return-more"><span class="mm-t-meta">Ebenfalls angesehen</span>
+        <button type="button" class="btn btn-secondary mm-return-atc">In den Warenkorb</button>
+        ${rest.length ? `<div class="mm-return-more"><span class="mm-t-label">Ebenfalls angesehen</span>
           <div class="mm-return-thumbs">${rest.map(w => `<a href="${B.esc(B.restoreUrl(w))}" data-mm="recent" title="${B.esc(w.title)}, ${B.esc(w.artist)}"><img src="${B.esc(B.asset(w.thumb || w.image))}" alt="${B.esc(w.title)}" loading="lazy"></a>`).join('')}</div></div>` : ''}
         <button type="button" class="mm-close" aria-label="Ausblenden">×</button>
       </section>`);

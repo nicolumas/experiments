@@ -46,6 +46,8 @@
         <ul class="mm-works-list">${works.map(itemHtml).join('')}</ul>
       </div></div>`);
     document.body.appendChild(panel);
+    const hb = document.querySelector('site-header')?.getBoundingClientRect();
+    if (hb && !B.mobile()) panel.querySelector('.mm-works-panel').style.top = Math.max(16, Math.round(hb.bottom + 8)) + 'px';
     requestAnimationFrame(() => panel && panel.classList.add('is-on'));
     B.track('works_open', { mm_source: source, mm_count: works.length });
     panel.addEventListener('click', e => { if (e.target === panel) closePanel(); });
@@ -69,7 +71,7 @@
     const p = panel; panel = null;
     p.classList.remove('is-on');
     document.removeEventListener('keydown', escClose);
-    setTimeout(() => p.remove(), 380);
+    setTimeout(() => p.remove(), 260);
   }
 
   // Header: a sibling of production's wish list icon, cloned so production's header styles apply.
