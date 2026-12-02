@@ -6,7 +6,7 @@
  * results toolbar says so and turns it back. Changes happen when the page loads, never under the cursor.
  * Production: the same list comes from the similarity service per anchor and is applied as a boost in the listing's
  * Elasticsearch query (function_score on abstract ids), keyed by the last work opened from that listing.
- * Demo: ?al-rehang=<work path> pretends the visitor just came back from that work.
+ * Demo: open the listing, open MINA&SENA (or any work), come back. ?al-rehang=<work path> skips straight to the return.
  */
 (function () {
   const B = window.MM;
@@ -41,7 +41,13 @@
   // remember which work was opened from which listing
   document.addEventListener('click', e => {
     const card = e.target.closest('.search-results product-card[data-product]');
-    if (card) B.session.set(KEY, JSON.stringify({ path: B.path(), url: dataOf(card).url }));
+    if (!card) return;
+    const url = dataOf(card).url;
+    B.session.set(KEY, JSON.stringify({ path: B.path(), url }));
+    // production's card navigates to the shop path itself; in this copy send it through the page map instead
+    if (window.aaStatic?.go && url && !e.metaKey && !e.ctrlKey && !e.target.closest('button, wishlist-button, product-card-art-cloud')) {
+      e.preventDefault(); e.stopPropagation(); window.aaStatic.go(url);
+    }
   }, true);
 
   // a production card for a work that isn't on this listing: a clone of one that is, with its data swapped
@@ -156,4 +162,8 @@
   }
 
   B.ready(() => setTimeout(rehang, 1600));
+  // coming back: the back button may restore this page from memory without running scripts again, and works that
+  // aren't in this copy open live lumas.de in a new tab, so also re-hang when the visitor returns to this tab
+  addEventListener('pageshow', e => { if (e.persisted) setTimeout(rehang, 250); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(rehang, 250); });
 })();
