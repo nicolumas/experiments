@@ -9,7 +9,10 @@
       "content": "bestsellers",
       "discount": false,
       "orderDeadline": "2026-12-17",
-      "artWeekend": "2026-12-04",
+      "artWeekend": {
+        "from": "2026-12-04",
+        "until": "2026-12-07"
+      },
       "pdpBase": "https://www.lumas.de",
       "pageUrl": "https://www.lumas.de/lp/adventskalender/",
       "giftcardUrl": {
@@ -124,7 +127,6 @@
         "world": "village",
         "gesture": "lanterns",
         "opensAt": "00:00",
-        "note": "artWeekend",
         "work": {
           "code": "mgi43",
           "sku": "MGI45",

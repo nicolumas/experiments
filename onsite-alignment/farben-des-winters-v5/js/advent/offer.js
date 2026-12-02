@@ -55,9 +55,7 @@
     const parts = [from === 'door' ? null : art(entry)];
 
     if (entry.type === 'work') {
-      const note = !live ? t('offerEnded')
-        : entry.date === config.orderDeadline ? t('lastDelivery')
-          : entry.note === 'artWeekend' ? t('artWeekend', { date: dayOf(config.artWeekend, lang) }) : null;
+      const note = !live ? t('offerEnded') : entry.date === config.orderDeadline ? t('lastDelivery') : null;
       parts.push(
         h('p', { class: 'eyebrow' }, deal ? t('offerEyebrow', { n: entry.day, pct: entry.offerPct }) : t('door', { n: entry.day })),
         h('h2', { class: 'display', id: 'offerTitle' }, w.title),
@@ -188,10 +186,15 @@
     return form;
   }
 
-  /* tomorrow's door (as seen from today): the sign-up; the way back to the calendar is in the top bar */
+  /* tomorrow's door (as seen from today): the sign-up; the way back to the calendar is in the top bar. During the Art
+     Weekend (20% off every edition) the works name it instead: the sign-up's code does not apply then (user, 2 Dec 2026:
+     "for these dates we should exclude the newsletter sign up and just mention Art Weekend") */
   function foot(now, lang, entry) {
     const A = G.advent;
     const { t } = D;
+    if (entry && entry.type === 'work' && A.artWeekendOn(D.config.artWeekend, now)) {
+      return h('div', { class: 'offer-foot' }, h('p', { class: 'offer-aw' }, t('artWeekendNow')));
+    }
     const today = A.todayEntry(D.sched, now);
     const next = today ? A.nextEntry(D.sched, today) : null;
     if (!next) return null;
