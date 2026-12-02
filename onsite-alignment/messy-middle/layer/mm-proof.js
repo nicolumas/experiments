@@ -45,14 +45,14 @@
       <p class="mm-t-label mm-proof-head">Diesen Monat besonders gefragt</p>
       <div class="mm-proof-row"></div>
     </section>`);
-    // the work, its title and "ab" price: no badge, no campaign price, no frame around the image
+    // the work on an ivory tile, its title and "ab" price: no badge, no campaign price
     const row = section.querySelector('.mm-proof-row');
     cards.forEach((card, i) => {
       const img = card.querySelector('img');
       const href = card.querySelector('a[href]')?.getAttribute('href') || '#';
       // the proportion goes into the markup: production re-renders this part of the page and drops listeners
       const r = img.naturalWidth ? (img.naturalWidth / img.naturalHeight).toFixed(3) : '';
-      const a = B.el(`<a class="mm-proof-card" href="${B.esc(href)}" data-mm-pos="${i}"${r ? ` style="--r:${r}"` : ''}><img src="${B.esc(img.currentSrc || img.src)}" alt="${B.esc(top[i].title)}">
+      const a = B.el(`<a class="mm-proof-card" href="${B.esc(href)}" data-mm-pos="${i}"${r ? ` style="--r:${r}"` : ''}><span class="mm-proof-tile"><img src="${B.esc(img.currentSrc || img.src)}" alt="${B.esc(top[i].title)}"></span>
         <span class="mm-proof-text"><span class="mm-t-title">${B.esc(top[i].title)}</span><span class="mm-proof-price">ab € ${top[i].ab.toLocaleString('de-DE')}</span></span></a>`);
       row.appendChild(a);
     });
@@ -61,7 +61,7 @@
     // works whose image was not loaded yet get their proportion once it is
     let n = 0;
     const fix = setInterval(() => {
-      document.querySelectorAll('.mm-proof-card:not([style*="--r"]) img').forEach(im => { if (im.naturalWidth) im.parentElement.style.setProperty('--r', (im.naturalWidth / im.naturalHeight).toFixed(3)); });
+      document.querySelectorAll('.mm-proof-card:not([style*="--r"]) img').forEach(im => { if (im.naturalWidth) im.closest('.mm-proof-card').style.setProperty('--r', (im.naturalWidth / im.naturalHeight).toFixed(3)); });
       if (++n > 20) clearInterval(fix);
     }, 300);
     return true;

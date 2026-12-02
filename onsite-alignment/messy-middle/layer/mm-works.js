@@ -22,16 +22,20 @@
 
   const list = () => B.recent().filter(x => x.url !== B.path()).slice(0, 8);
 
+  // one quiet row per work: the work, its title and artist, the chosen size, the price and one small action
   function itemHtml(c, i) {
+    const href = B.esc(B.restoreUrl(c));
     return `<li class="mm-works-item">
-      <a class="mm-works-img" href="${B.esc(B.restoreUrl(c))}" data-mm-pos="${i}"><img src="${B.esc(B.asset(c.thumb || c.image))}" alt="" loading="lazy"></a>
-      <a class="mm-works-text" href="${B.esc(B.restoreUrl(c))}" data-mm-pos="${i}">
-        <span class="mm-t-meta">${B.esc(c.artist)}</span>
-        <span class="mm-t-title">${B.esc(c.title)}</span>
-        <span class="mm-t-meta">${B.esc(B.sizeText(c))}</span>
-        <span class="mm-t-price">${B.euro(c.price)}</span>
+      <a class="mm-works-img" href="${href}" data-mm-pos="${i}"><img src="${B.esc(B.asset(c.thumb || c.image))}" alt="" loading="lazy"></a>
+      <a class="mm-works-text" href="${href}" data-mm-pos="${i}">
+        <span class="mm-works-title">${B.esc(c.title)}</span>
+        <span class="mm-works-by">${B.esc(c.artist)}</span>
+        <span class="mm-works-size">${B.esc(B.sizeText(c).toLowerCase())}</span>
       </a>
-      <button type="button" class="mm-textlink mm-works-atc" data-mm-pos="${i}" aria-label="${B.esc(c.title)} in den Warenkorb">In den Warenkorb</button>
+      <div class="mm-works-buy">
+        <span class="mm-t-price">${B.euro(c.price)}</span>
+        <button type="button" class="mm-works-atc" data-mm-pos="${i}" aria-label="${B.esc(c.title)} in den Warenkorb">In den Warenkorb</button>
+      </div>
     </li>`;
   }
 
@@ -42,7 +46,7 @@
     panel = B.el(`<div class="mm-works-layer" role="dialog" aria-modal="true" aria-label="Zuletzt angesehen">
       <div class="mm-works-panel"><div class="mm-works-top">
         <div class="mm-works-head"><p class="mm-works-heading">Zuletzt angesehen</p><button type="button" class="mm-works-close" aria-label="Schließen">×</button></div>
-        <p class="mm-t-meta mm-works-sub">In deiner Größe und Rahmung</p></div>
+        <p class="mm-works-sub">In deiner Größe und Rahmung</p></div>
         <ul class="mm-works-list">${works.map(itemHtml).join('')}</ul>
       </div></div>`);
     document.body.appendChild(panel);
