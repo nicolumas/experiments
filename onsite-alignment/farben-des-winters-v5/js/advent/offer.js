@@ -203,10 +203,18 @@
     if (entry && entry.type === 'work' && A.artWeekendOn(D.config.artWeekend, now)) {
       return h('div', { class: 'offer-foot' }, h('p', { class: 'offer-aw' }, t('artWeekendNow')));
     }
+    /* the drop and the gift cards take no code, so their own cards say what they are (user, 2 Dec 2026: "Art Drop, you
+       can mention its the Last Edition before Christmas at a special price. Gutschein you can mention its Last Minute
+       Gifts") */
+    if (entry && entry.type === 'drop' && A.offerLive(entry, now)) return h('div', { class: 'offer-foot' }, h('p', { class: 'offer-aw' }, t('dropLast')));
+    if (entry && entry.type === 'giftcard') return h('div', { class: 'offer-foot' }, h('p', { class: 'offer-aw' }, t('giftLast')));
     const today = A.todayEntry(D.sched, now);
     const next = today ? A.nextEntry(D.sched, today) : null;
     if (!next) return null;
-    return h('div', { class: 'offer-foot' }, notifyForm(next, lang, today, entry) || h('p', {}, t('tomorrow', { n: next.day })));
+    /* the sign-up only on days whose door is a work: none on the drop and gift card days ("they are not eligible for
+       discounts") */
+    const form = today.type === 'work' ? notifyForm(next, lang, today, entry) : null;
+    return h('div', { class: 'offer-foot' }, form || h('p', {}, t('tomorrow', { n: next.day })));
   }
 
   /* top: where the card starts, just under the revealed work, so the card never covers it */

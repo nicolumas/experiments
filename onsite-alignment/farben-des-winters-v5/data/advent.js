@@ -31,7 +31,7 @@
         "event": "Advent Calendar Signup",
         "live": false
       },
-      "lineup": "lumas.de online revenue: picked on 27.10. to 25.11.2026, doors 12 and 14 replaced on 1.12.; revenueRank = 1.9. to 30.11.2026"
+      "lineup": "lumas.de online revenue: picked on 27.10. to 25.11.2026, doors 12 and 14 replaced on 1.12., doors 18 and 19 works since 2.12.; revenueRank = 1.9. to 30.11.2026"
     },
     "days": [
       {
@@ -530,22 +530,60 @@
       {
         "day": 18,
         "date": "2026-12-18",
-        "type": "giftcard",
+        "type": "work",
         "world": "shore",
         "gesture": "ribbon",
         "opensAt": "00:00",
-        "image": "assets/giftcards/gutschein-sbn.webp",
-        "r": 0.6977
+        "work": {
+          "code": "ssn49",
+          "sku": "SSN50",
+          "artist": "Stefanie Schneider",
+          "title": "Palm trees palm springs",
+          "path": "/pictures/stefanie_schneider-2/palm_trees_palm_springs/",
+          "ab": 2490,
+          "w": 1200,
+          "h": 1220,
+          "ed": 150,
+          "year": 2019,
+          "r": 1.0,
+          "signed": true,
+          "revenueRank": 19,
+          "story": {
+            "de": "1996 kaufte Stefanie Schneider am Sunset Boulevard in Los Angeles drei Kisten mit abgelaufenen Polaroid-Filmen. Seither leben ihre Werke von deren Unvollkommenheit, den surrealen Farben und dem quadratischen Format.",
+            "en": "In 1996, on Sunset Boulevard in Los Angeles, Stefanie Schneider bought three boxes of expired Polaroid film. Ever since, her works have lived on its imperfections, its surreal colours and its square format."
+          }
+        },
+        "offerPct": 20,
+        "voucher": ""
       },
       {
         "day": 19,
         "date": "2026-12-19",
-        "type": "giftcard",
+        "type": "work",
         "world": "birch",
         "gesture": "snow",
         "opensAt": "00:00",
-        "image": "assets/giftcards/gutschein-azi.webp",
-        "r": 0.6977
+        "work": {
+          "code": "wuh90",
+          "sku": "WUH92",
+          "artist": "Wolfgang Uhlig",
+          "title": "Galé",
+          "path": "/pictures/wolfgang_uhlig/gal/",
+          "ab": 1290,
+          "w": 1200,
+          "h": 900,
+          "ed": 150,
+          "year": 2022,
+          "r": 1.3333,
+          "signed": true,
+          "revenueRank": 20,
+          "story": {
+            "de": "Der Frankfurter Fotograf Wolfgang Uhlig widmet sich immer wieder dem Meer. In seiner Serie Ocean liegt der Horizont stets in der Bildmitte, kein Schiff und kein Ufer stören den Blick.",
+            "en": "Frankfurt photographer Wolfgang Uhlig returns to the sea again and again. In his Ocean series the horizon always sits at the centre, with no ship and no shore to break the view."
+          }
+        },
+        "offerPct": 20,
+        "voucher": ""
       },
       {
         "day": 20,
@@ -599,7 +637,7 @@
           "year": null,
           "r": 1.3333333333333333,
           "signed": true,
-          "revenueRank": 19,
+          "revenueRank": 21,
           "story": {
             "de": "",
             "en": ""
