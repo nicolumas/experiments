@@ -176,6 +176,11 @@
             advent_2026_notify: true, advent_2026_next_door: next.day, advent_2026_signup_door: today ? today.day : null,
             advent_lang: lang, advent_source: demo ? 'pitch demo' : 'advent calendar',
             advent_2026_offer_door: entry.day, advent_2026_offer_sku: entry.work.sku,
+            /* for CRM's email: the shop's own JPEG of the work (its og:image code; the CDN sends JPEG to clients that do
+               not ask for WebP) and the product page in the visitor's language */
+            image_url: `https://img.lumas.com/showimg_${entry.work.code}_desktop.jpg`,
+            product_url: G.advent.localUrl(config.pdpBase, entry.work.path, lang),
+            artwork_name: entry.work.title, artist_name: entry.work.artist,
           }, demo ? 'LUMAS Adventskalender (demo)' : 'LUMAS Adventskalender');
         }
         markNotified();

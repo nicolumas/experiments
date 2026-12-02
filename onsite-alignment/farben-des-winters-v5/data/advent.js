@@ -68,7 +68,7 @@
         "date": "2026-12-02",
         "type": "work",
         "world": "lake",
-        "gesture": "frost",
+        "gesture": "snow",
         "opensAt": "00:00",
         "work": {
           "code": "csf10",
@@ -271,7 +271,7 @@
         "date": "2026-12-09",
         "type": "work",
         "world": "lake",
-        "gesture": "frost",
+        "gesture": "snow",
         "opensAt": "00:00",
         "work": {
           "code": "mcs38",
@@ -416,7 +416,7 @@
         "date": "2026-12-14",
         "type": "work",
         "world": "lake",
-        "gesture": "frost",
+        "gesture": "snow",
         "opensAt": "00:00",
         "work": {
           "code": "cdu01",
@@ -611,7 +611,7 @@
         "date": "2026-12-22",
         "type": "giftcard",
         "world": "lake",
-        "gesture": "frost",
+        "gesture": "snow",
         "opensAt": "00:00",
         "image": "assets/giftcards/gutschein-msr.webp",
         "r": 0.6977

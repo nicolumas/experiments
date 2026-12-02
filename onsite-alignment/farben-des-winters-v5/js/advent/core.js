@@ -59,7 +59,8 @@
       if (!TYPES.includes(e.type)) errs.push(`${at}: unknown type ${e.type}`);
       if (e.type !== 'finale' && !GESTURES.includes(e.gesture)) errs.push(`${at}: unknown gesture ${e.gesture}`);
       if (!WORLDS.includes(e.world)) errs.push(`${at}: unknown world ${e.world}`);
-      if (i > 0 && e.gesture === sched[i - 1].gesture) errs.push(`${at}: same gesture as day ${day - 1}`);
+      /* snow may follow snow: it took over every frost door (user, 2 Dec 2026), next to doors that had snow already */
+      if (i > 0 && e.gesture === sched[i - 1].gesture && e.gesture !== 'snow') errs.push(`${at}: same gesture as day ${day - 1}`);
       if (i > 0 && rideWorld(e) === rideWorld(sched[i - 1])) errs.push(`${at}: same world as day ${day - 1}`);
       if (SUNDAYS.includes(day) && e.gesture !== 'candle') errs.push(`${at}: advent sunday needs the candle`);
       if (e.type === 'work' || e.type === 'drop') {
