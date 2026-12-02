@@ -82,21 +82,16 @@
     const dlg = B.el(`
       <dialog class="rl-duel" aria-labelledby="rl-duel-title">
         <header class="rl-duel-head">
-          <div>
-            <p class="rl-duel-step" aria-live="polite"></p>
-            <h2 id="rl-duel-title" class="rl-duel-title">Welches bleibt?</h2>
-          </div>
-          <div class="rl-duel-progress" aria-hidden="true"></div>
+          <h2 id="rl-duel-title" class="rl-duel-title" tabindex="-1" autofocus>Welches bleibt?</h2>
+          <p class="rl-duel-count" aria-live="polite"></p>
           <button type="button" class="rl-duel-x" aria-label="Schließen">${R.icon.close}</button>
         </header>
         <div class="rl-duel-body"></div>
       </dialog>`);
     document.body.appendChild(dlg);
     const body = dlg.querySelector('.rl-duel-body');
-    const step = dlg.querySelector('.rl-duel-step');
+    const count = dlg.querySelector('.rl-duel-count');
     const title = dlg.querySelector('.rl-duel-title');
-    const progress = dlg.querySelector('.rl-duel-progress');
-    progress.innerHTML = Array.from({ length: rounds }, () => '<i></i>').join('');
     const close = () => { dlg.close(); dlg.remove(); };
     dlg.querySelector('.rl-duel-x').addEventListener('click', close);
     dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
@@ -111,12 +106,11 @@
     function pair() {
       const a = queue[0], b = queue[1];
       title.textContent = 'Welches bleibt?';
-      step.textContent = `Vergleich ${done + 1} von ${rounds}`;
-      progress.querySelectorAll('i').forEach((n, k) => n.classList.toggle('is-done', k < done));
+      count.textContent = `${done + 1} von ${rounds}`;
       swap(() => `
         <div class="rl-wall" data-wall>
           ${[a, b].map((w, i) => `<button type="button" class="rl-wall-slot" data-i="${i}" aria-label="${B.esc(w.title)} behalten"><span class="rl-wall-work"><img src="${B.esc(w.img)}" alt=""></span></button>`).join('')}
-          <span class="rl-wall-ruler"><i></i><b>1 m</b></span>
+          <span class="rl-ruler rl-wall-ruler"><i></i><b>1 m</b></span>
         </div>
         <div class="rl-duel-pair">
           ${[a, b].map((w, i) => `
@@ -141,9 +135,8 @@
     }
 
     function final(w) {
-      step.textContent = `Nach ${rounds} Vergleichen`;
+      count.textContent = '';
       title.textContent = 'Deine Wahl';
-      progress.querySelectorAll('i').forEach(n => n.classList.add('is-done'));
       swap(() => `
         <div class="rl-final">
           <div class="rl-final-wall"><img src="${B.esc(w.img)}" alt="${B.esc(w.title)} von ${B.esc(w.artist)}"></div>
@@ -182,7 +175,7 @@
       const W = wall.clientWidth, H = wall.clientHeight;
       if (!W || !H) return;
       const half = W / 2;
-      const scale = Math.min((half * 0.78) / Math.max(pairWorks[0].w, pairWorks[1].w), (H * 0.66) / Math.max(pairWorks[0].h, pairWorks[1].h));
+      const scale = Math.min((half * 0.84) / Math.max(pairWorks[0].w, pairWorks[1].w), (H * 0.74) / Math.max(pairWorks[0].h, pairWorks[1].h));
       wall.querySelectorAll('.rl-wall-work').forEach((el, i) => {
         el.style.width = Math.round(pairWorks[i].w * scale) + 'px';
         el.style.height = Math.round(pairWorks[i].h * scale) + 'px';

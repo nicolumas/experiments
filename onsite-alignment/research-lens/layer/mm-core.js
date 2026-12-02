@@ -84,8 +84,8 @@
       image: pp.images?.desktop || pp.images?.search || '', thumb: pp.images?.search || '', productionDays: ap.productionDays || '', ts: Date.now(),
     };
   }
-  const sizeText = c => `${cm(c.w)} × ${cm(c.h)} cm`;
-  const configText = c => [sizeText(c), c.header, c.finish].filter(Boolean).join(' · ');
+  const sizeText = c => `${cm(c.h)}\u00a0×\u00a0${cm(c.w)}\u00a0cm`;   // height first, as production's size buttons; never broken
+  const configText = c => [sizeText(c), c.header, c.finish].filter(Boolean).join(', ').replace(/(\d) (mm|cm)\b/g, '$1\u00a0$2');
   const restoreUrl = c => `${c.url}${c.url.includes('?') ? '&' : '?'}mm-restore=${encodeURIComponent([c.sku, c.w, c.colorId].join('.'))}`;
 
   function remember(c) {

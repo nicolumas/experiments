@@ -14,6 +14,7 @@
   const RATIO = 0.6;          // of the wall width
   const MAX_HEIGHT_CM = 140;  // above a sofa or sideboard, under a 250 cm ceiling
   const WALL_HEIGHT_CM = 160;   // the band of wall drawn, 70 to 230 cm
+  const DRAWING_MAX_PX = 200;   // keeps price and add to cart near the answer
 
   function sizes() {
     const seen = new Map();
@@ -34,6 +35,7 @@
       shown = true;
       const el = panel(products);
       products.after(el);
+      placeInGrid(products.parentElement, el);
       B.track('sizehelp_view', { mm_changes: changes });
       const wall = R.qs.get('rl-wall');   // overview previews: answer straight away
       if (wall) { el.querySelector('#rl-sh-wall').value = wall; setTimeout(() => el.querySelector('form').requestSubmit(), 300); }
@@ -49,6 +51,15 @@
     if (R.qs.has('rl-stuck')) setTimeout(open, 600);
   }
 
+  // The desktop buy box is a grid of named areas; a new child would fall into an empty area near the top,
+  // so the panel gets its own row straight under the sizes.
+  function placeInGrid(box, el) {
+    const areas = getComputedStyle(box).gridTemplateAreas;
+    if (!areas.includes('"products"')) return;
+    box.style.gridTemplateAreas = areas.replace('"products"', '"products" "rl-sizehelp"');
+    el.style.gridArea = 'rl-sizehelp';
+  }
+
   function panel(products) {
     const el = B.el(`
       <div class="rl-sh" role="region" aria-label="Hilfe bei der Größe">
@@ -57,7 +68,7 @@
           <p class="rl-sh-sub">Wir wählen die Größe, die dort am besten wirkt.</p>
           <div class="rl-sh-row">
             <div class="rl-sh-field">
-              <label class="rl-sh-label" for="rl-sh-wall">Wandbreite</label>
+              <label class="sr-only" for="rl-sh-wall">Wandbreite in cm</label>
               <div class="rl-sh-input-wrap"><input id="rl-sh-wall" class="rl-sh-input" type="number" inputmode="numeric" min="60" max="1200" placeholder="240" aria-describedby="rl-sh-q"><i class="rl-sh-unit">cm</i></div>
             </div>
             <button type="submit" class="btn btn-secondary rl-sh-go">Vorschlagen</button>
@@ -98,12 +109,12 @@
     const band = Math.max(WALL_HEIGHT_CM, hCm + 20);
     const top = Math.max(0, ((230 - 150) - hCm / 2) / band * 100);
     answer.innerHTML = `
-      <p class="rl-sh-q">Für ${wallCm} cm Wand: ${B.cm(pick.w)} × ${B.cm(pick.h)} cm</p>
-      <figure class="rl-sh-wall" style="aspect-ratio:${wallCm} / ${band}" data-standin="proportional drawing of a wall band 70 to 230 cm; eye height 150 cm">
+      <p class="rl-sh-q">Für ${wallCm} cm Wand: ${B.sizeText(pick)}</p>
+      <figure class="rl-sh-wall" style="aspect-ratio:${wallCm} / ${band};max-width:${Math.round(DRAWING_MAX_PX * wallCm / band)}px" data-standin="proportional drawing of a wall band 70 to 230 cm; eye height 150 cm">
         <img class="rl-sh-work" src="${B.esc(img)}" alt="" style="width:${(wCm / wallCm) * 100}%;height:${(hCm / band) * 100}%;top:${top}%">
-        <figcaption class="rl-sh-dim"><i></i><span>${wallCm} cm</span><i></i></figcaption>
+        <figcaption class="rl-ruler rl-sh-dim"><i></i><b>${wallCm} cm</b></figcaption>
       </figure>
-      <p class="rl-sh-note">Ausgewählt: ${B.cm(pick.w)} × ${B.cm(pick.h)} cm${price ? ' · ' + B.esc(price) : ''}. In der Größenwahl markiert.</p>
+      <p class="rl-sh-note">In der Größenwahl ausgewählt${price ? ', ' + B.esc(price) : ''}.</p>
       <button type="button" class="rl-action rl-sh-again">Andere Wandbreite</button>`;
     form.hidden = true;
     answer.hidden = false;

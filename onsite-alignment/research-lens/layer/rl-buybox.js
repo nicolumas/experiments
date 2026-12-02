@@ -40,7 +40,7 @@
     const fill = () => {
       const ap = window.activeProduct;
       price.textContent = document.querySelector('.pdp-price-container .price')?.textContent.trim() || '';
-      if (ap) sizeText.textContent = `${B.cm(+ap.widthMm)} × ${B.cm(+ap.heightMm)} cm`;
+      if (ap) sizeText.textContent = B.sizeText({ w: +ap.widthMm, h: +ap.heightMm });
       bar.style.bottom = (B.mobile() && nav ? nav.getBoundingClientRect().height : 0) + 'px';
     };
     const show = on => {

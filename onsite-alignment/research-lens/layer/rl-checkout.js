@@ -27,7 +27,7 @@
         <p class="rl-co-label">Deine Bestellung</p>
         <div class="rl-co-item">
           <img src="${B.esc(B.asset(w.thumb || w.image))}" alt="">
-          <div><p class="rl-co-item-title">${B.esc(w.title)}</p><p class="rl-co-item-meta">${B.esc(w.artist)}<br>${B.esc(B.configText(w))}</p></div>
+          <div><p class="rl-card-title">${B.esc(w.title)}</p><p class="rl-card-artist">${B.esc(w.artist)}</p><p class="rl-co-item-meta">${B.esc(B.configText(w))}</p></div>
           <span class="rl-co-item-price">${B.euro(w.price)}</span>
         </div>
         <dl class="rl-co-sum">
@@ -102,24 +102,27 @@
     if (!B.on('paidreturn')) return;   // today: production's empty cart stays, which is what these buyers see
     const w = work();
     const pending = B.arm() === 'pending';
+    const facts = [
+      pending ? ['Status', 'Zahlung in Prüfung'] : ['Bestellnummer', '<span data-standin="demo order number">DE-4817362</span>'],
+      ['Zahlung', B.esc(method())],
+      ['Gesamt', B.euro(w.price + 1490)],
+    ];
     main.innerHTML = `
       <div class="rl-done">
-        <div class="row">
-          <div class="col-md-12 text-center mb-3"><p class="uppercase">${pending ? 'Zahlung in Prüfung' : 'Bestellung eingegangen'}</p></div>
-          <div class="col-md-12 text-center mb-3 text-wrap-balance"><h2>${pending ? 'Deine Zahlung wird noch bestätigt.' : 'Danke. Deine Bestellung ist eingegangen.'}</h2></div>
-          <div class="col-md-12 text-center mb-3 text-wrap-balance"><p>${pending
-            ? 'Sobald sie bestätigt ist, schicken wir dir eine E-Mail. Bitte bestelle nicht noch einmal.'
-            : `Die Bestätigung kommt per E-Mail${email() ? ' an ' + B.esc(email()) : ''}.`}</p></div>
-        </div>
+        <h2 class="rl-done-h">${pending ? 'Deine Zahlung wird noch bestätigt.' : 'Danke für deine Bestellung.'}</h2>
+        <p class="rl-done-p">${pending
+          ? 'Sobald sie bestätigt ist, schicken wir dir eine E-Mail. Bitte bestelle nicht noch einmal.'
+          : `Die Bestätigung kommt per E-Mail${email() ? ' an ' + B.esc(email()) : ''}.`}</p>
         <div class="rl-done-order">
           <img src="${B.esc(B.asset(w.thumb || w.image))}" alt="">
           <div>
-            <p class="rl-co-item-title">${B.esc(w.title)}</p>
-            <p class="rl-co-item-meta">${B.esc(w.artist)} · ${B.esc(B.configText(w))}</p>
-            <p class="rl-co-item-meta">${pending ? '' : '<span data-standin="demo order number">Bestellnummer DE-4817362</span> · '}${B.esc(method())} · ${B.euro(w.price + 1490)}</p>
+            <p class="rl-card-title">${B.esc(w.title)}</p>
+            <p class="rl-card-artist">${B.esc(w.artist)}</p>
+            <p class="rl-co-item-meta">${B.esc(B.configText(w))}</p>
           </div>
         </div>
-        <div class="text-center mt-3"><a class="btn btn-secondary" href="/">Weiter einkaufen</a></div>
+        <dl class="rl-done-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+        <a class="btn btn-secondary" href="/">Weiter einkaufen</a>
       </div>`;
     B.track(pending ? 'paidreturn_pending_view' : 'paidreturn_success_view');
   }

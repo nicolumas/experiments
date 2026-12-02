@@ -1,7 +1,7 @@
 /* Idea 5 · Seit deinem letzten Besuch (lens: Hassenzahl, the stimulation side of UX).
  * A returning visitor sees what is new from the artists they looked at last time.
  *   homepage: one slim row above the stage (the adaptive layer's slot), only when something is new
- *   artist page: the new works first, in a short row above the grid, labelled "Neu für dich"
+ *   artist page: the new works first, in a short row above the grid; in the grid below they are labelled "Neu für dich"
  * Demo data: the visitor's earlier visit is MM.SEED (Isabelle Menin among the works); "new" are Menin's four
  * editions published in 2026, read from the artist page captured on 1 Dec 2026. Production would compare the
  * release date with the last visit (lm_profile), and show nothing when nothing is new.
@@ -22,6 +22,7 @@
   ];
   const src = (code, size) => (window.aaStatic ? 'https://img.lumas.com/' : '/img_lumas_com/') + `showimg_${code}_${size}.jpg`;
   const from = cents => 'ab ' + B.euro(cents);
+  const THUMBS = [NEW[1], NEW[0], NEW[2]];   // a single work leads: on a phone only the first shows
 
   if (R.qs.has('rl-returning') && !B.earlierWorks().length) B.seedHistory();
   const returning = () => B.earlierWorks().some(w => w.artist === ARTIST.name);
@@ -35,10 +36,10 @@
       <section class="rl-since" aria-label="Seit deinem letzten Besuch">
         <div class="container rl-since-inner">
           <a class="rl-since-link" href="${href}">
-            <span class="rl-since-thumbs">${NEW.slice(0, 3).map(w => `<img src="${src(w.img, 'search')}" alt="">`).join('')}</span>
+            <span class="rl-since-thumbs">${THUMBS.map(w => `<img src="${src(w.img, 'search')}" alt="">`).join('')}</span>
             <span class="rl-since-text">
-              <span class="rl-card-artist">Seit deinem letzten Besuch</span>
-              <span class="rl-since-title">${NEW.length} neue Werke von ${ARTIST.name}</span>
+              <span class="rl-since-title">Neu von ${ARTIST.name}</span>
+              <span class="rl-card-meta">${NEW.length} Werke seit deinem letzten Besuch</span>
             </span>
             <span class="rl-action rl-since-go">Ansehen</span>
           </a>
@@ -62,7 +63,6 @@
         <div class="rl-since-grid">${NEW.map((w, i) => `
           <article class="rl-card" style="--i:${i}">
             <a class="rl-card-art" href="${w.url}" tabindex="-1"><img src="${src(w.img, 'desktop')}" alt="${B.esc(w.title)} von ${ARTIST.name}" loading="lazy"></a>
-            <p class="rl-since-tag">Neu für dich</p>
             <a class="rl-card-title" href="${w.url}">${B.esc(w.title)}</a>
             <p class="rl-card-artist">${ARTIST.name}</p>
             <p class="rl-card-price">${from(w.price)}</p>

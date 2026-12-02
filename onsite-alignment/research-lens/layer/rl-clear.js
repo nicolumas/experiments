@@ -36,8 +36,8 @@
         <button type="button" class="rl-kl-x" aria-label="Schließen">${R.icon.close}</button>
         <div class="rl-kl-step">
           <p class="rl-kl-eyebrow">Art Insider</p>
-          <h2 id="rl-kl-h" class="rl-kl-h">10% auf deine erste Bestellung</h2>
-          <p class="rl-kl-p">Melde dich an, und dein Code kommt per E-Mail.</p>
+          <h2 id="rl-kl-h" class="rl-kl-h" tabindex="-1" autofocus>10% auf deine erste Bestellung</h2>
+          <p class="rl-kl-p">Melde dich an, und dein Code kommt per E&#8209;Mail.</p>
           <form class="rl-kl-form" novalidate>
             <label class="sr-only" for="rl-kl-mail">E-Mail</label>
             <input id="rl-kl-mail" type="email" placeholder="E-Mail-Adresse" autocomplete="email">
