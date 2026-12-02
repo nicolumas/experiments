@@ -581,6 +581,8 @@ body { font-size: 16px; }
 .piece.dragging .piece-remove, .stage.is-dragging .piece-remove { opacity: 0; }
 @media (hover: none) { .piece-remove { width: 30px; height: 30px; top: -13px; right: -13px; } }
 
+html.embed .chrome { display: none; }
+html.embed { --chrome-h: 0px; }
 /* Cart layer: mirrors the live lumas.de express cart layer (cart-overlay-variant-b) */
 .cart-layer { position: fixed; inset: 0 0 0 auto; width: 450px; max-width: 100%; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; color: #000; font: 400 12px/1.1 var(--font-text); letter-spacing: -.4px; }
 .cart-layer[open] { display: flex; flex-direction: column; animation: cl-in .32s var(--ease); }
@@ -2456,6 +2458,7 @@ const SETS = {
 
   window.wallCurator = { state, addWork, removeItem, changeSize, chooseRoom, loadScenario, rowWorks, WORK };
   bind();
+  if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
   const requested = new URLSearchParams(location.search).get('start');
   loadScenario(SCENARIOS[requested] || SCENARIO_ALIASES[requested] ? requested : 'product');
 })();
