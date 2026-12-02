@@ -198,7 +198,6 @@ button { font: inherit; color: inherit; }
   background: var(--page);
   border-left: 1px solid var(--bone-subtle);
 }
-.sheet-toggle { display: none; }
 .panel-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .panel-head { padding: 28px 28px 16px; }
 .eyebrow { font: 700 11px/1.5 var(--font-text); letter-spacing: .18em; text-transform: uppercase; color: var(--charcoal-700); margin: 0; }
@@ -324,13 +323,7 @@ button { font: inherit; color: inherit; }
   .chrome-switch::-webkit-scrollbar { display: none; }
   .chrome-switch button { flex: 0 0 auto; padding: 8px 10px; letter-spacing: .1em; }
   .studio { grid-template-columns: minmax(0, 1fr); grid-template-rows: 46svh minmax(0, 1fr); transition: grid-template-rows .5s var(--ease); }
-  .studio.sheet-up { grid-template-rows: 26svh minmax(0, 1fr); }
   .panel { border-left: 0; border-top: 1px solid var(--bone-subtle); box-shadow: 0 -10px 30px rgba(28,26,24,.10); position: relative; z-index: 6; }
-  .sheet-toggle {
-    display: flex; justify-content: center; align-items: center; height: 22px; width: 100%;
-    border: 0; background: #fff; cursor: pointer; flex: none;
-  }
-  .sheet-toggle span { width: 40px; height: 4px; border-radius: 2px; background: var(--charcoal-300); }
   .panel-head { padding: 6px 16px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .panel-head .eyebrow { display: none; }
   .panel-title { font-size: 22px; margin: 0; }
@@ -491,7 +484,7 @@ body { font-size: 16px; }
 .strip-search { position: relative; flex: 0 1 260px; margin-left: auto; }
 .strip-search input { width: 100%; box-sizing: border-box; border: 1px solid var(--bone); border-radius: 4px; padding: 9px 12px 9px 34px; font: 400 14px/1.4 var(--font-text); background: #fff; color: var(--charcoal); }
 .strip-search input:focus { outline: none; border: 2px solid var(--charcoal); padding: 8px 11px 8px 33px; }
-.strip-search svg { position: absolute; left: 11px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); fill: none; stroke: var(--charcoal-700); stroke-width: 1.6; }
+.strip-search svg { pointer-events: none; position: absolute; left: 11px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); fill: none; stroke: var(--charcoal-700); stroke-width: 1.6; }
 .strip-arrows { display: flex; gap: 6px; }
 .strip-arrows button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--bone); background: #fff; display: grid; place-items: center; cursor: pointer; }
 .strip-arrows button:hover { background: var(--charcoal); }
@@ -517,7 +510,6 @@ body { font-size: 16px; }
 .thumb > img, .thumb > .drawn { max-width: 100%; max-height: 100%; }
 @media (max-width: 899px) {
   .studio { grid-template-rows: 50svh auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
-  .studio.sheet-up { grid-template-rows: 24svh auto minmax(0, 1fr); }
   .stage-col { display: contents; }
   .strip { padding: 10px 12px; }
   .strip-head { gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
@@ -633,6 +625,51 @@ html.embed { --chrome-h: 0px; }
   @keyframes cl-up { from { transform: translateY(100%); } }
   .cl-items { flex: 0 1 auto; }
 }
+
+/* Phone: one fixed wall, one swapping area under it, one bottom bar ---- */
+.edit-area, .wall-btn, .sheet-close { display: none; }
+.piece-hit { position: absolute; inset: -10px; }
+@media (hover: none) { .piece-remove { display: none !important; } }
+@media (max-width: 899px) {
+  .studio { grid-template-rows: 50svh minmax(0, 1fr) auto; }
+    .stage, .piece { touch-action: pan-y; }
+  .panel { box-shadow: 0 -6px 20px rgba(28,26,24,.08); }
+  .panel-scroll { display: none; }
+  .studio.list-open::after { content: ""; position: fixed; inset: 0; background: rgba(28,26,24,.38); z-index: 20; }
+  .studio.list-open .panel { z-index: 21; }
+  .studio.list-open .panel-scroll { display: block; position: fixed; left: 0; right: 0; top: max(8svh, 48px); bottom: var(--foot-h, 132px); overflow-y: auto; overscroll-behavior: contain; background: #fff; border-radius: 14px 14px 0 0; box-shadow: 0 -18px 40px rgba(28,26,24,.22); padding-bottom: 16px; }
+  .studio.list-open .panel-head { position: sticky; top: 0; z-index: 2; background: #fff; padding: 16px 16px 12px; align-items: center; border-bottom: 1px solid var(--bone-subtle); }
+  .sheet-close { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; margin-left: auto; border: 1px solid var(--charcoal); background: #fff; font: 700 12px/1 var(--font-text); letter-spacing: .12em; text-transform: uppercase; color: var(--charcoal); cursor: pointer; }
+  .panel-head .summary { display: none; }
+  .wall-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--bone-subtle); background: none; text-align: left; font: inherit; color: var(--charcoal); cursor: pointer; }
+  .wall-btn-title { font: 400 18px/1.2 var(--font-display); }
+  .wall-btn-meta { flex: 1; min-width: 0; font-size: 13px; color: var(--charcoal-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wall-btn-go { font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+  .studio.editing .strip { display: none; }
+  .total { white-space: nowrap; }
+  .edit-area { display: block; min-height: 0; overflow-y: auto; background: #fff; border-top: 1px solid var(--bone-subtle); padding: 12px 16px 14px; }
+  .edit-head { display: flex; align-items: center; gap: 12px; }
+  .edit-head .thumb { flex: 0 0 52px; width: 52px; height: 52px; }
+  .edit-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .edit-title { font: 400 18px/1.2 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .edit-meta { font-size: 13px; color: var(--charcoal-700); }
+  .edit-area .details { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .edit-area .field { display: flex; flex-direction: column; gap: 6px; }
+  .edit-area .options { flex-direction: row; overflow-x: auto; gap: 8px; border: 0; scrollbar-width: none; }
+  .edit-area .option { flex: 0 0 auto; min-height: 48px; border: 1px solid var(--bone); padding: 6px 14px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+  .edit-area .option[aria-checked="true"] { border: 2px solid var(--charcoal); padding: 5px 13px; }
+  .edit-area .option-mark { display: none; }
+  .edit-area .option-price { font-size: 12px; color: var(--charcoal-700); }
+  .edit-area .frames { display: flex; overflow-x: auto; gap: 8px; scrollbar-width: none; }
+  .edit-area .frame-tile { flex: 0 0 auto; min-height: 48px; padding: 6px 14px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+  .edit-area .frames-row { display: none; }
+  .edit-area .frame-name { font-size: 12px; }
+  .edit-area .frame-price { font-size: 11px; }
+  .edit-area .label { font-size: 11px; }
+  .edit-spec { margin: 10px 0 0; font-size: 14px; color: var(--charcoal-700); }
+  .edit-remove { display: block; margin-top: 8px; min-height: 44px; padding: 0 2px; border: 0; background: none; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; color: var(--charcoal); cursor: pointer; }
+  .edit-done { flex: none; min-height: 44px; padding: 0 18px; border: 1px solid var(--charcoal); background: #fff; font: 700 12px/1 var(--font-text); letter-spacing: .12em; text-transform: uppercase; color: var(--charcoal); cursor: pointer; }
+}
 </style>
 
 <header class="chrome">
@@ -699,14 +736,15 @@ html.embed { --chrome-h: 0px; }
     </div>
     <div class="strip-row" id="stripRow"></div>
   </section>
+  <section class="edit-area" id="editArea" aria-label="Ausgewählte Edition" hidden></section>
   </div>
 
   <aside class="panel" aria-label="Wand bearbeiten">
-    <button type="button" class="sheet-toggle" id="sheetToggle" aria-expanded="false" aria-label="Bereich vergrößern"><span></span></button>
     <div class="panel-scroll">
       <div class="panel-head">
         <h1 class="panel-title">Deine Wand</h1>
         <p class="summary" id="wallSummary"></p>
+        <button type="button" class="sheet-close" id="sheetClose">Fertig</button>
       </div>
       <section class="block block-room" aria-label="Raum">
         <button type="button" class="room-current" id="roomCurrent" aria-expanded="false" aria-controls="roomPicker">
@@ -726,6 +764,7 @@ html.embed { --chrome-h: 0px; }
       </section>
     </div>
     <div class="foot">
+      <button type="button" class="wall-btn" id="wallBtn" aria-expanded="false"><span class="wall-btn-title">Deine Wand</span><span class="wall-btn-meta" id="wallBtnMeta"></span><span class="wall-btn-go" aria-hidden="true">Ansehen</span></button>
       <div class="deal" id="deal" hidden></div>
       <div class="foot-main">
         <div class="totals">
@@ -1829,6 +1868,8 @@ const SETS = {
 
   const stageNodes = new Map();
 
+  const isPhone = () => window.matchMedia('(max-width: 899px)').matches;
+
   function render(options = {}) {
     const geometry = currentGeometry();
     state.camera = computeCamera(geometry);
@@ -1837,6 +1878,57 @@ const SETS = {
     renderRooms();
     renderList();
     renderFooter();
+    renderEditArea();
+    renderWallButton();
+  }
+
+  function renderEditArea() {
+    const area = $('#editArea');
+    const item = isPhone() ? state.items.find(candidate => candidate.uid === state.selected) : null;
+    $('#studio').classList.toggle('editing', Boolean(item));
+    area.hidden = !item;
+    if (!item) return;
+    const work = WORK[item.workId];
+    const option = optionOf(item);
+    const size = work.sizes[item.sizeIdx];
+    const canChange = work.sizes.length > 1 || size.options.length > 1;
+    const price = freeUids().has(item.uid) ? 'Geschenkt' : euro(option.price);
+    area.innerHTML = `
+      <div class="edit-head">
+        <span class="thumb">${mediaHtml(work, option, true)}</span>
+        <span class="edit-text">
+          <span class="edit-title">${escapeHtml(work.listTitle || work.title)}</span>
+          <span class="edit-meta">${cmText(option.ow)} × ${cmText(option.oh)} cm · ${price}</span>
+        </span>
+      </div>`;
+    const done = el('button', 'edit-done', 'Fertig');
+    done.type = 'button';
+    done.addEventListener('click', () => select(null));
+    area.querySelector('.edit-head').appendChild(done);
+    if (canChange) area.appendChild(detailsBlock(item));
+    else area.appendChild(el('p', 'edit-spec', escapeHtml(finishLine(option))));
+    const remove = el('button', 'edit-remove', 'Von der Wand nehmen');
+    remove.type = 'button';
+    remove.addEventListener('click', () => removeItem(item.uid));
+    area.appendChild(remove);
+  }
+
+  function renderWallButton() {
+    const count = state.items.length;
+    const room = PHOTO_ROOMS[state.room];
+    $('#wallBtnMeta').textContent = `${count} ${count === 1 ? 'Edition' : 'Editionen'} · ${room ? room.type : 'Leere Wand'}`;
+    const foot = document.querySelector('.foot');
+    if (foot) document.documentElement.style.setProperty('--foot-h', `${foot.offsetHeight}px`);
+  }
+
+  function setListOpen(open) {
+    $('#studio').classList.toggle('list-open', open);
+    $('#wallBtn').setAttribute('aria-expanded', String(open));
+    if (open) {
+      state.selected = null;
+      render();
+      $('#sheetClose').focus();
+    }
   }
 
   function setBox(node, x, y, w, h) {
@@ -1892,7 +1984,7 @@ const SETS = {
       }
       if (node.dataset.key !== key) {
         node.dataset.key = key;
-        node.innerHTML = `${mediaHtml(work, option)}<span class="piece-remove" aria-hidden="true" title="Von der Wand nehmen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>`;
+        node.innerHTML = `${mediaHtml(work, option)}<span class="piece-hit" aria-hidden="true"></span><span class="piece-remove" aria-hidden="true" title="Von der Wand nehmen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>`;
         node.setAttribute('aria-label', `${work.title}, ${work.artist}, ${cmText(option.ow)} × ${cmText(option.oh)} cm. Entfernen-Taste nimmt die Edition ab.`);
       }
       node.classList.toggle('selected', state.selected === item.uid);
@@ -1990,6 +2082,7 @@ const SETS = {
 
   function chooseRoom(id) {
     state.roomsOpen = false;
+    if (isPhone()) $('#studio').classList.remove('list-open');
     state.autoRoom = false;
     state.notice = '';
     state.room = id;
@@ -2099,6 +2192,13 @@ const SETS = {
     return li;
   }
 
+  function frameLabel(option, sameFamily) {
+    if (!option.framed) return sameFamily ? finishName(option) : 'Ohne Rahmen';
+    const model = option.header.replace(/^Rahmen /, '').replace(/ mit (Schattenfuge|Passepartout)/, '').replace(/ Holz$/, '');
+    const colour = option.colour ? option.colour.replace(/^(Kanadischer|Spessart-)\s?/, '') : '';
+    return colour ? `${model}, ${colour}` : model;
+  }
+
   function detailsBlock(item) {
     const work = WORK[item.workId];
     const size = work.sizes[item.sizeIdx];
@@ -2135,7 +2235,7 @@ const SETS = {
         button.setAttribute('aria-checked', String(index === item.optIdx));
         button.innerHTML = `
           <span class="frames-row" aria-hidden="true">${mediaHtml(work, option, true)}</span>
-          <span class="frame-name">${escapeHtml(sameFamily ? (option.colour && option.colour !== 'rahmenlos' ? option.colour.replace('Kanadischer ', '') : finishName(option)) : option.framed ? 'Mit Rahmen' : 'Ohne Rahmen')}</span>
+          <span class="frame-name">${escapeHtml(frameLabel(option, sameFamily))}</span>
           <span class="frame-price">${euro(option.price)}</span>`;
         button.addEventListener('click', () => changeOption(item, index));
         tiles.appendChild(button);
@@ -2259,7 +2359,7 @@ const SETS = {
     state.selected = uid;
     state.details = false;
     render();
-    const row = uid ? document.querySelector('.row.open') : null;
+    const row = uid && !isPhone() ? document.querySelector('.row.open') : null;
     if (row) {
       const scroller = document.querySelector('.panel-scroll');
       const top = row.offsetTop - scroller.offsetTop;
@@ -2280,13 +2380,50 @@ const SETS = {
       return;
     }
     const item = state.items.find(candidate => candidate.uid === uid);
-    event.preventDefault();
     const node = stageNodes.get(uid);
+    if (event.pointerType === 'touch') {
+      startTouchHold(event, item, node);
+      return;
+    }
+    event.preventDefault();
     drag = { uid, startX: event.clientX, startY: event.clientY, originX: item.x, originY: item.y, moved: false, node, target: null };
     node.setPointerCapture(event.pointerId);
     node.addEventListener('pointermove', onPiecePointerMove);
     node.addEventListener('pointerup', onPiecePointerUp, { once: true });
     node.addEventListener('pointercancel', onPiecePointerUp, { once: true });
+  }
+
+  const HOLD_MS = 350;
+  function startTouchHold(event, item, node) {
+    const start = { x: event.clientX, y: event.clientY };
+    let held = false;
+    const timer = setTimeout(() => {
+      held = true;
+      drag = { uid: item.uid, startX: start.x, startY: start.y, originX: item.x, originY: item.y, moved: false, node, target: null, touch: true };
+      node.setPointerCapture(event.pointerId);
+      node.classList.add('dragging');
+      $('#stage').classList.add('is-dragging');
+      if (navigator.vibrate) navigator.vibrate(10);
+    }, HOLD_MS);
+    const cleanup = () => {
+      clearTimeout(timer);
+      node.removeEventListener('pointermove', onMove);
+      node.removeEventListener('pointerup', onUp);
+      node.removeEventListener('pointercancel', onCancel);
+    };
+    const onMove = moveEvent => {
+      if (held) { onPiecePointerMove(moveEvent); return; }
+      if (Math.hypot(moveEvent.clientX - start.x, moveEvent.clientY - start.y) > 8) cleanup();
+    };
+    const onUp = () => {
+      cleanup();
+      if (held) { onPiecePointerUp(); return; }
+      select(state.selected === item.uid ? null : item.uid);
+    };
+    const onCancel = () => { cleanup(); if (held) onPiecePointerUp(); };
+    node.addEventListener('pointermove', onMove);
+    node.addEventListener('pointerup', onUp);
+    node.addEventListener('pointercancel', onCancel);
   }
 
   function rectAt(item, x, y) {
@@ -2409,6 +2546,11 @@ const SETS = {
       if (event.target.closest('.piece, .stage-ui')) return;
       if (state.selected) select(null);
     });
+    $('#stage').addEventListener('touchmove', event => {
+      if (drag && drag.touch) event.preventDefault();
+    }, { passive: false });
+    $('#wallBtn').addEventListener('click', () => setListOpen(!$('#studio').classList.contains('list-open')));
+    $('#sheetClose').addEventListener('click', () => setListOpen(false));
     $('#tidy').addEventListener('click', () => {
       state.userOrder = false;
       state.style = null;
@@ -2441,11 +2583,6 @@ const SETS = {
     layer.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => layer.close()));
     layer.addEventListener('click', event => {
       if (event.target === layer) layer.close();
-    });
-    $('#sheetToggle').addEventListener('click', () => {
-      const expanded = $('#studio').classList.toggle('sheet-up');
-      $('#sheetToggle').setAttribute('aria-expanded', String(expanded));
-      requestAnimationFrame(() => render());
     });
     let frame;
     const refresh = () => {
