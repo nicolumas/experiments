@@ -670,6 +670,49 @@ html.embed { --chrome-h: 0px; }
   .edit-remove { display: block; margin-top: 8px; min-height: 44px; padding: 0 2px; border: 0; background: none; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; color: var(--charcoal); cursor: pointer; }
   .edit-done { flex: none; min-height: 44px; padding: 0 18px; border: 1px solid var(--charcoal); background: #fff; font: 700 12px/1 var(--font-text); letter-spacing: .12em; text-transform: uppercase; color: var(--charcoal); cursor: pointer; }
 }
+
+/* Phone, round 2: one-row bottom bar, compact row, editor without scrolling */
+.strip-sub, .wall-hint { display: none; }
+@media (max-width: 899px) {
+  .studio { grid-template-rows: 47svh minmax(0, 1fr) auto; }
+  .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "deal deal" "total cta" "wall cta"; column-gap: 12px; row-gap: 0; padding: 10px 16px; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+  .foot-main, .totals { display: contents; }
+  .deal { grid-area: deal; margin-bottom: 6px; }
+  .total-label { display: none; }
+  .total { grid-area: total; align-self: end; font-size: 22px; line-height: 1.1; }
+  .cta, .cart-done { grid-area: cta; align-self: center; }
+  .wall-btn { grid-area: wall; align-self: start; min-height: 32px; border: 0; gap: 6px; }
+  .wall-btn-title { display: none; }
+  .wall-btn-meta { flex: 0 1 auto; font-size: 13px; }
+  .wall-btn-go { font-size: 13px; }
+  .strip { padding: 8px 12px 8px; display: flex; flex-direction: column; min-height: 0; }
+  .strip-head { margin-bottom: 6px; gap: 8px; align-items: center; flex-wrap: nowrap; }
+  .strip-head > .strip-title-main { font-size: 16px; }
+  .strip-sub { display: block; margin: 0; font-size: 12px; color: var(--charcoal-700); white-space: nowrap; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .strip-filter { order: 4; }
+  .strip-search { flex: 0 0 40px; }
+  .strip-row { gap: 10px; }
+  .strip-card { flex-basis: 96px; gap: 1px; }
+  .strip-img { height: 72px; padding: 6px; margin-bottom: 4px; }
+  .strip-title { font-size: 14px; }
+  .strip-card .strip-meta:nth-child(3) { display: none; }
+  .strip-meta { font-size: 12px; }
+  .strip-add { width: 24px; height: 24px; top: 4px; right: 4px; font-size: 16px; }
+  .wall-hint { display: block; top: 10px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 8px 12px; background: rgba(28,26,24,.82); color: #fff; font-size: 13px; border-radius: 999px; pointer-events: none; }
+  .wall-hint[hidden] { display: none; }
+  .edit-area { padding: 10px 16px; }
+  .edit-head { gap: 10px; }
+  .edit-head .thumb { flex-basis: 44px; width: 44px; height: 44px; }
+  .edit-title { font-size: 16px; }
+  .edit-area .details { margin-top: 10px; gap: 8px; }
+  .edit-area .label { display: none; }
+  .edit-area .option, .edit-area .frame-tile { min-height: 44px; padding: 4px 12px; }
+  .edit-area .option[aria-checked="true"], .edit-area .frame-tile[aria-checked="true"] { padding: 3px 11px; }
+  .edit-area .option-text, .edit-area .frame-name { font-size: 14px; font-weight: 500; }
+  .edit-remove { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; border: 1px solid var(--bone); }
+  .edit-remove svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .edit-done { padding: 0 14px; }
+}
 </style>
 
 <header class="chrome">
@@ -719,10 +762,12 @@ html.embed { --chrome-h: 0px; }
     </div>
     <p class="empty-hint" id="emptyHint" hidden>Tippe unten auf eine Edition. Sie hängt sofort in echter Größe an der Wand.</p>
     <p class="stage-ui notice" id="notice" role="status" hidden></p>
+    <p class="stage-ui wall-hint" id="wallHint" hidden>Werk antippen: Größe und Rahmen ändern</p>
   </section>
   <section class="strip" aria-labelledby="stripTitle">
     <div class="strip-head">
       <h2 class="strip-title-main" id="stripTitle">Bestseller</h2>
+      <p class="strip-sub">Antippen zum Aufhängen</p>
       <div class="strip-filter" id="stripFilter" role="group" aria-label="Auswahl" hidden></div>
       <form class="strip-search" id="stripForm" role="search">
         <label class="sr-only" for="stripSearch">Editionen suchen</label>
@@ -1901,22 +1946,23 @@ const SETS = {
           <span class="edit-meta">${cmText(option.ow)} × ${cmText(option.oh)} cm · ${price}</span>
         </span>
       </div>`;
+    const remove = el('button', 'edit-remove', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', `${work.title} von der Wand nehmen`);
+    remove.addEventListener('click', () => removeItem(item.uid));
     const done = el('button', 'edit-done', 'Fertig');
     done.type = 'button';
     done.addEventListener('click', () => select(null));
-    area.querySelector('.edit-head').appendChild(done);
+    area.querySelector('.edit-head').append(remove, done);
     if (canChange) area.appendChild(detailsBlock(item));
     else area.appendChild(el('p', 'edit-spec', escapeHtml(finishLine(option))));
-    const remove = el('button', 'edit-remove', 'Von der Wand nehmen');
-    remove.type = 'button';
-    remove.addEventListener('click', () => removeItem(item.uid));
-    area.appendChild(remove);
   }
 
   function renderWallButton() {
     const count = state.items.length;
     const room = PHOTO_ROOMS[state.room];
-    $('#wallBtnMeta').textContent = `${count} ${count === 1 ? 'Edition' : 'Editionen'} · ${room ? room.type : 'Leere Wand'}`;
+    $('#wallBtnMeta').textContent = isPhone() ? `${count} ${count === 1 ? 'Edition' : 'Editionen'}` : `${count} ${count === 1 ? 'Edition' : 'Editionen'} · ${room ? room.type : 'Leere Wand'}`;
+    $('#wallHint').hidden = !isPhone() || state.hintSeen || !count || Boolean(state.selected) || $('#studio').classList.contains('list-open');
     const foot = document.querySelector('.foot');
     if (foot) document.documentElement.style.setProperty('--foot-h', `${foot.offsetHeight}px`);
   }
@@ -2356,6 +2402,7 @@ const SETS = {
   // Interaction -----------------------------------------------------------------
 
   function select(uid) {
+    if (uid) state.hintSeen = true;
     state.selected = uid;
     state.details = false;
     render();
