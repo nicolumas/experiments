@@ -48,6 +48,9 @@
     const live = A.offerLive(entry, now);
     /* config.discount false (for now): the work at its normal price, without "today only", struck price or code */
     const deal = live && config.discount !== false;
+    /* the Art Weekend: the shop takes its percentage off every edition, so the card shows that price, the regular one struck
+       (user, 2 Dec 2026: "Should the cards show the Art Weekend price instead of the regular one? -> yes") */
+    const awPct = !deal && entry.type === 'work' && A.artWeekendOn(config.artWeekend, now) ? config.artWeekend.pct : null;
     const w = entry.work;
     const pdp = w ? A.localUrl(config.pdpBase, w.path, lang) : null;
     const click = (type) => () => D.track('gal_offer_click', { gal_day: entry.day, gal_type: type });
@@ -61,7 +64,7 @@
         h('h2', { class: 'display', id: 'offerTitle' }, w.title),
         h('p', { class: 'by' }, by),
         note ? h('p', { class: 'offer-note' }, note) : null,
-        deal ? h('p', { class: 'price' }, `${t('from')} ${A.fmtPrice(A.offerPrice(w.ab, entry.offerPct), lang)} `, h('s', {}, A.fmtPrice(w.ab, lang)))
+        deal || awPct ? h('p', { class: 'price' }, `${t('from')} ${A.fmtPrice(A.offerPrice(w.ab, deal ? entry.offerPct : awPct), lang)} `, h('s', {}, A.fmtPrice(w.ab, lang)))
           : h('p', { class: 'price' }, `${t('from')} ${A.fmtPrice(w.ab, lang)}`),
         deal ? code(entry) : null,
         live ? h('a', { class: 'btn offer-cta', href: pdp, onclick: click('work') }, t('secure'))

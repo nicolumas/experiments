@@ -11,7 +11,8 @@
       "orderDeadline": "2026-12-17",
       "artWeekend": {
         "from": "2026-12-04",
-        "until": "2026-12-07"
+        "until": "2026-12-07",
+        "pct": 20
       },
       "pdpBase": "https://www.lumas.de",
       "pageUrl": "https://www.lumas.de/lp/adventskalender/",
