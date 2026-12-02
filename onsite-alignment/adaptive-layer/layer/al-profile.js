@@ -85,7 +85,7 @@
   // Demo personas: each writes the profile a visitor in that mode would carry, then the rules decide.
   function preset(name) {
     B.resetAll();
-    ['al-views', 'al-int', 'al-glance'].forEach(B.store.del);
+    ['al-views', 'al-int', 'al-glance', 'al-skip'].forEach(B.store.del);
     const now = Date.now();
     B.session.set('mm-visit', String(now - 30 * 60000));
     const put = (works, earlier) => {

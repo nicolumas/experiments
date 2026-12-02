@@ -4,7 +4,7 @@
  * shadows across the floor), the sky, today's weather, and after dark the table lamp, the pendant and a picture light.
  * The light is computed per pixel from the photo's depth (al-relight.js); the work itself is never re-coloured, it
  * only casts the shadow those lights would. A time scrubber lets the visitor run the day. Replaces the "continue" row.
- * Room: design team's empty-wall plate (Grafik/LUMAS-rooms, XPO01 living room). Weather: Open-Meteo, Berlin.
+ * Room: design team's empty-wall plate (Grafik/LUMAS-rooms, TRN905 Milanese living room). Weather: Open-Meteo, Berlin.
  * Fallback without WebGL 2: CSS light layers. Demo: ?al-time=HH:MM, ?al-weather=clear|cloudy|rain.
  */
 (function () {
@@ -13,7 +13,8 @@
   if (!B || !AL || B.path() !== '/') return;
   const qs = new URLSearchParams(location.search);
 
-  const ROOM = { src: 'assets/al-room-living.jpg', w: 1920, h: 1080, cmPerPx: 0.38, cx: 964, bottom: 548, lamp: [1368, 582], pendant: [588, 423] };
+  // Room: design team's empty-wall plate TRN905 (Milanese living room); wall scale and hanging point from its tags
+  const ROOM = { name: 'al-room-milan', src: 'assets/al-room-milan.jpg', w: 1920, h: 1080, cmPerPx: 0.2631, cx: 932, bottom: 520, lamp: [1365, 392], pendant: [1365, 392] };
   const WEATHER = { clear: 'Sun', cloudy: 'Clouds', rain: 'Rain' };
   const pad = n => String(n).padStart(2, '0');
   const hhmm = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
@@ -31,7 +32,8 @@
 
   function render() {
     if (!AL.ideaOn('yourlight') || !AL.returning() || B.mode === 'decided') return;
-    const c = B.earlierWorks()[0];
+    // the largest of the works they came back for: the one that would change their wall the most
+    const c = B.earlierWorks().slice(0, 3).sort((a, b) => (b.w || 0) * (b.h || 0) - (a.w || 0) * (a.h || 0))[0];
     const host = document.querySelector('main .container-fluid');
     if (!c || !host) return;
     // the shop's Vue app remounts <main> shortly after load and copies our markup without its canvas and listeners
@@ -131,7 +133,7 @@
     new ResizeObserver(place).observe(room);
 
     if (window.ALRelight) {
-      window.ALRelight.create(room, { base: 'assets/', work: { w: c.w || 500, h: c.h || 700 } })
+      window.ALRelight.create(room, { base: 'assets/', room: ROOM.name, work: { w: c.w || 500, h: c.h || 700 } })
         .then(r => { gl = r; room.insertBefore(r.canvas, work); s.classList.add('al-yl-gl'); apply(); })
         .catch(() => { /* no WebGL 2: the CSS light layers stay */ });
     }

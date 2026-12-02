@@ -22,7 +22,9 @@ uniform sampler2D uPhoto, uNormal, uMask; uniform highp sampler2D uDepth;
 uniform vec2 uPhotoSize, uGeoSize; uniform float uF; uniform vec4 uMap;
 uniform vec3 uWin[24]; uniform vec3 uWinN, uWinC;
 uniform vec3 uSky, uAmb, uSunDir, uSun, uLampP, uLamp, uPendP, uPend, uPicP, uPicD, uPic, uOutside, uEmit;
-uniform float uExposure, uBackZ;
+uniform float uExposure, uBackZ, uLamp0;
+uniform vec4 uWinRect;   // window opening on its wall: z0, z1, y0, y1 (metres)
+uniform float uMullion, uTransom;
 uniform vec4 uWork;      // work rectangle on the wall in metres: x0, y0, x1, y1
 uniform float uWorkZ;    // z of the work's front face
 
@@ -67,9 +69,13 @@ vec3 sun(vec3 P, vec3 N) {
   float ndl = max(dot(N, uSunDir), 0.); float den = dot(uSunDir, uWinN);
   if (ndl <= 0. || den >= -1e-3 || dot(uSun, uSun) < 1e-6) return vec3(0.);
   float t = dot(uWinC - P, uWinN) / den; if (t <= 0.) return vec3(0.);
-  vec3 Q = P + uSunDir * t; vec2 q = proj(Q);
-  if (!inside(q)) return vec3(0.);
-  float glass = texture(uMask, q / uPhotoSize).r;
+  vec3 Q = P + uSunDir * t;
+  // the window is out of frame: its opening and glazing bars are modelled on the wall plane
+  float soft = .008 + t * .006;
+  vec2 w = vec2(Q.z, Q.y);
+  vec2 inR = smoothstep(uWinRect.xz - soft, uWinRect.xz + soft, w) * (1. - smoothstep(uWinRect.yw - soft, uWinRect.yw + soft, w));
+  float mz = abs(fract((w.x - uWinRect.x) / uMullion + .5) - .5) * uMullion;
+  float glass = inR.x * inR.y * smoothstep(.022 - soft, .022 + soft, mz) * smoothstep(.025 - soft, .025 + soft, abs(w.y - uTransom));
   for (int k = 1; k < 16; k++) {
     vec3 Qk = P + uSunDir * (t * float(k) / 16.); vec2 qk = proj(Qk);
     if (!inside(qk)) continue;
@@ -95,7 +101,7 @@ void main() {
   sky = sky / 24. * 10.;
   // the light the photograph was taken in: overcast daylight through the window, the table lamp just on
   vec3 l0 = uLampP - P; float r0 = dot(l0, l0);
-  vec3 E0 = vec3(max(sky + .12, .25)) + vec3(1., .66, .35) * .12 * max(dot(N, l0 * inversesqrt(r0)), 0.) / (r0 + .015);
+  vec3 E0 = vec3(max(sky + .12, .25)) + vec3(1., .66, .35) * uLamp0 * max(dot(N, l0 * inversesqrt(r0)), 0.) / (r0 + .015);
 
   vec3 skyDir = normalize(uWinC - P);
   vec3 E = uSky * sky * workShadow(P, skyDir) + uAmb + sun(P, N) + point(P, N, uLampP, uLamp) + point(P, N, uPendP, uPend);
@@ -123,10 +129,10 @@ void main() {
     canvas.className = 'al-yl-canvas';
     const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
     if (!gl) throw new Error('no webgl2');
-    const base = opt.base;
+    const base = opt.base; const room0 = opt.room || 'al-room';
     const [meta, photo, normals, masks, depthBuf] = await Promise.all([
-      fetch(base + 'al-room.json').then(r => r.json()), img(base + 'al-room-living.jpg'), img(base + 'al-room-normals.png'), img(base + 'al-room-masks.png'),
-      fetch(base + 'al-room-depth.bin').then(r => r.arrayBuffer()),
+      fetch(base + room0 + '.json').then(r => r.json()), img(base + room0 + '.jpg'), img(base + room0 + '-normals.png'), img(base + room0 + '-masks.png'),
+      fetch(base + room0 + '-depth.bin').then(r => r.arrayBuffer()),
     ]);
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
     const prog = gl.createProgram();
@@ -156,11 +162,13 @@ void main() {
     const v3 = (n, a) => gl.uniform3fv(U(n), a);
     gl.uniform2f(U('uPhotoSize'), meta.w, meta.h); gl.uniform2f(U('uGeoSize'), meta.gw, meta.gh); gl.uniform1f(U('uF'), meta.f);
     gl.uniform3fv(U('uWin'), new Float32Array(meta.window.flat()));
-    v3('uWinN', meta.planes.left[0]); v3('uWinC', meta.planes.left[1]);
-    v3('uLampP', meta.lamp); v3('uPendP', meta.pendant);
+    v3('uWinN', meta.winN); v3('uWinC', meta.winC);
+    gl.uniform4fv(U('uWinRect'), meta.winRect); gl.uniform1f(U('uMullion'), meta.mullionZ); gl.uniform1f(U('uTransom'), meta.transomY);
+    gl.uniform1f(U('uLamp0'), meta.lamp0);
+    v3('uLampP', meta.lamp); v3('uPendP', meta.pendant || [0, 0, 1]);
 
     // the work on the back wall, in metres (same scale as the true-size placement)
-    const back = meta.planes.back; const zWall = back[1][2];
+    const zWall = meta.wall.z;
     const w = opt.work; const cm = meta.wall.cmPerPx;
     const toM = (px, py) => [(px - meta.w / 2) / meta.f * zWall, (py - meta.h / 2) / meta.f * zWall];
     const halfW = w.w / 1000 / 2; const hM = w.h / 1000;
@@ -184,7 +192,7 @@ void main() {
       gl.uniform4f(U('uMap'), (meta.w - vw) / 2, (meta.h - vh) / 2, vw, vh);
       const L = state;
       v3('uSky', L.sky); v3('uAmb', L.amb); v3('uSunDir', L.sunDir); v3('uSun', L.sun);
-      v3('uLamp', L.lamp); v3('uPend', L.pend); v3('uPic', L.pic); v3('uOutside', L.outside); v3('uEmit', L.emit);
+      v3('uLamp', L.lamp); v3('uPend', meta.pendant ? L.pend : [0, 0, 0]); v3('uPic', L.pic); v3('uOutside', L.outside); v3('uEmit', L.emit);
       gl.uniform1f(U('uExposure'), L.exposure);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
@@ -231,13 +239,13 @@ void main() {
     return {
       alt, az, day, lamps,
       sky: skyCol.map(c => c * skyI),
-      amb: skyCol.map((c, i) => c * 0.12 * skyI + lampCol[i] * 0.008 * lamps + 0.002),
+      amb: skyCol.map((c, i) => c * 0.12 * skyI + lampCol[i] * 0.004 * lamps + 0.001),
       sunDir, sun: sunCol.map(c => c * sunI),
-      lamp: lampCol.map(c => c * 0.8 * lamps), pend: [1.0, 0.74, 0.48].map(c => c * 0.45 * lamps),
+      lamp: lampCol.map(c => c * 0.55 * lamps), pend: [1.0, 0.74, 0.48].map(c => c * 0.45 * lamps),
       pic: [1.0, 0.86, 0.66].map(c => c * 0.9 * lamps),
       outside: mix([0.018, 0.026, 0.06], skyCol.map(c => c * (0.35 + 0.65 * skyI)), smooth(-8, 4, alt)),
       emit: [1.0, 0.78, 0.5].map(c => c * 0.95 * lamps),
-      exposure: Math.min(1.7, Math.max(1, Math.pow(1.12 / key, 0.45))),
+      exposure: Math.min(1.35, Math.max(1, Math.pow(1.12 / key, 0.4))),
     };
   }
 

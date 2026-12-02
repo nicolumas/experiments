@@ -89,6 +89,31 @@
 .al-rehang-note button { border: 0; background: none; padding: 0; min-height: 24px; font: inherit; color: #5a5752; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .al-rehang-note button:hover { color: #1c1a18; }
 .filters-toolbar + .al-rehang-note { margin: 4px 0 16px; padding: 0; border: 0; }
+.al-rehang-thumb { height: 28px; width: auto; max-width: 42px; display: block; align-self: center; }
+.al-rehang-note { align-items: center; }
+.al-rehang-note > span { white-space: nowrap; }
+@media (max-width: 767px) { .al-rehang-note { flex-wrap: wrap; row-gap: 2px; } .al-rehang-note > span { white-space: normal; } }
+
+/* linger and skip: demo view of what the shop measures (only with ?al-glance-show) */
+.al-gl-badge { position: absolute; top: 10px; right: 10px; z-index: 3; display: grid; gap: 4px; min-width: 64px; padding: 6px 9px 7px; background: rgba(255, 255, 255, .94); color: #1c1a18;
+  font: 600 11px/1 archivo, arial, sans-serif; letter-spacing: .02em; font-variant-numeric: tabular-nums; pointer-events: none; box-shadow: 0 1px 2px rgba(28, 26, 24, .12); }
+.al-gl-badge i { display: block; height: 2px; background: #e2d8cc; overflow: hidden; }
+.al-gl-badge i::after { content: ''; display: block; height: 100%; background: #1c1a18; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform .1s linear; }
+.al-gl-badge[data-kind="idle"] { opacity: .55; }
+.al-gl-badge[data-kind="held"] { background: #1c1a18; color: #f4ede2; }
+.al-gl-badge[data-kind="held"] i { background: rgba(244, 237, 226, .3); }
+.al-gl-badge[data-kind="held"] i::after { background: #f4ede2; }
+.al-gl-badge[data-kind="skipped"] { background: rgba(255, 255, 255, .94); color: #5a5752; }
+.al-gl-badge[data-kind="skipped"] i { display: none; }
+product-card:has(.al-gl-badge[data-kind="skipped"]) img.catalog-product-image { opacity: .45; transition: opacity .4s ease; }
+.product-container { position: relative; }
+.al-gl-meter { position: fixed; right: 16px; bottom: 16px; z-index: 2147483000; display: grid; grid-template-columns: auto auto; gap: 6px 12px; align-items: baseline; padding: 12px 14px; background: #fff; color: #1c1a18;
+  font: 400 12px/1.2 archivo, arial, sans-serif; box-shadow: 0 6px 24px rgba(28, 26, 24, .16); }
+.al-gl-meter span { color: #5a5752; }
+.al-gl-meter b { font-weight: 600; text-align: right; }
+.al-gl-meter i { grid-column: 1 / -1; display: block; width: 180px; height: 3px; background: #e2d8cc; overflow: hidden; }
+.al-gl-meter em { display: block; height: 100%; background: #1c1a18; transform-origin: 0 50%; transform: scaleX(0); transition: transform .1s linear; }
+@media (max-width: 1023px) { .al-gl-meter { bottom: calc(72px + env(safe-area-inset-bottom)); right: 12px; } }
 
 /* ---------- Idea 3 · Galerielicht ---------- */
 /* The stage keeps production's place and size; only its light changes. Nothing shifts, nothing is re-coloured. */
