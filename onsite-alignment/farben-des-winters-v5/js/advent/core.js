@@ -125,6 +125,32 @@
     return null;
   }
 
+  /* Tracking: each game event also goes out as the shop's feature event (frontend tracking/feature-event.js), which the
+     shop's Tag Manager tag sends to GA4 as advent_calendar_<action> and the nightly job puts into BigQuery
+     reporting.feature_events. The action is one of the shop's stages (view seen; open, select, expand engaged; submit
+     converted); advent_step names the moment. Nothing is set up per event in Tag Manager or GA4. */
+  const FEATURE_STEPS = {
+    gal_calendar: ['view', 'calendar'], gal_calendar_all: ['expand', 'all_doors'], gal_ride: ['open', 'ride'],
+    gal_ride_skip: ['select', 'skip_ride'], gal_door: ['view', 'door'], gal_gesture: ['select', 'gesture'],
+    gal_door_open: ['open', 'door_open'], gal_offer_click: ['select', 'offer_click'], gal_code_copy: ['select', 'code_copy'],
+    gal_notify: ['submit', 'signup'], gal_lang: ['select', 'language'], gal_music: ['select', 'music'],
+    gal_street: ['view', 'home'], gal_gallery: ['view', 'wall'], gal_choose: ['select', 'favourite'], gal_end: ['view', 'end'],
+  };
+  const FEATURE_DETAILS = {
+    gal_day: 'advent_door', gal_today: 'advent_door', gal_world: 'advent_world', gal_gesture: 'advent_gesture',
+    gal_path: 'advent_path', gal_how: 'advent_how', gal_type: 'advent_target', gal_opened: 'advent_opened',
+    gal_found: 'advent_found', gal_sku: 'advent_sku', gal_to: 'site_language', gal_on: 'advent_music_on',
+  };
+  function featureEvent(event, payload, lang) {
+    const step = FEATURE_STEPS[event];
+    if (!step) return null;
+    const params = { advent_step: step[1], advent_lang: lang };
+    for (const [k, v] of Object.entries(payload || {})) {
+      if (FEATURE_DETAILS[k] && v !== null && v !== undefined) params[FEATURE_DETAILS[k]] = v;
+    }
+    return { event: 'feature_event', feature_event: { feature: 'advent_calendar', action: step[0], schema: 1, params: JSON.stringify(params) } };
+  }
+
   /* lumas.de serves English under /en/ with the same path for a work; other pages have their own English path, so
      they come as { de, en } */
   const localUrl = (base, path, lang) => `${base}${lang === 'en' ? '/en' : ''}${path}`;
@@ -133,7 +159,7 @@
   const api = {
     berlinIso, opensAtMs, endsAtMs, doorState, offerLive, todayEntry, nextEntry, offerPrice, fmtPrice,
     validateSchedule, wallPicks, icsFor, progressKey, loadOpened, saveOpened, simulatedNow, rideWorld, GESTURES, WORLDS,
-    localUrl, forLang, earlyAccess, artWeekendOn,
+    localUrl, forLang, earlyAccess, artWeekendOn, featureEvent,
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else (root.GAL = root.GAL || {}).advent = api;

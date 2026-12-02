@@ -133,13 +133,18 @@
   const pdp = (w) => G.advent.localUrl(DATA.config.pdpBase, w.path, LANG);
 
   window.dataLayer = window.dataLayer || [];
-  const track = (event, payload = {}) => window.dataLayer.push({ event, gal_lang: LANG, gal_v: 'advent', ...payload });
+  const track = (event, payload = {}) => {
+    window.dataLayer.push({ event, gal_lang: LANG, gal_v: 'advent', ...payload });
+    const fe = G.advent.featureEvent(event, payload, LANG);
+    if (fe) window.dataLayer.push(fe);
+  };
   function workLink(w, where, { label = t('toWork'), cls = 'link', sameTab = false } = {}) {
     return h('a', {
       class: cls, href: pdp(w), target: sameTab ? null : '_blank', rel: sameTab ? null : 'noopener',
       onclick: () => {
         window.dataLayer.push({ ecommerce: null });
         window.dataLayer.push({ event: 'select_item', gal_where: where, ecommerce: { item_list_name: 'galerie_ride', items: [{ item_id: w.sku, item_name: w.title, item_brand: w.artist, price: w.ab }] } });
+        track('gal_offer_click', { gal_type: where, gal_sku: w.sku });
       },
     }, label);
   }

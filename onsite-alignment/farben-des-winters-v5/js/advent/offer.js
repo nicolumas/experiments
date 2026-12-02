@@ -176,7 +176,7 @@
           }, demo ? 'LUMAS Adventskalender (demo)' : 'LUMAS Adventskalender');
         }
         markNotified();
-        D.track('gal_notify', { gal_day: next.day });
+        D.track('gal_notify', { gal_day: entry.day });
         form.replaceWith(done());
       } catch (err) {
         btn.disabled = false;
