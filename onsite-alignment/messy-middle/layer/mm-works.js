@@ -39,15 +39,14 @@
     const works = list();
     if (!works.length) return;
     closePanel();
-    panel = B.el(`<div class="mm-works-layer" role="dialog" aria-modal="false" aria-label="Zuletzt angesehen">
-      <div class="mm-works-panel">
+    panel = B.el(`<div class="mm-works-layer" role="dialog" aria-modal="true" aria-label="Zuletzt angesehen">
+      <div class="mm-works-panel"><div class="mm-works-top">
         <div class="mm-works-head"><p class="mm-works-heading">Zuletzt angesehen</p><button type="button" class="mm-works-close" aria-label="Schließen">×</button></div>
-        <p class="mm-t-meta mm-works-sub">In deiner Größe und Rahmung</p>
+        <p class="mm-t-meta mm-works-sub">In deiner Größe und Rahmung</p></div>
         <ul class="mm-works-list">${works.map(itemHtml).join('')}</ul>
       </div></div>`);
     document.body.appendChild(panel);
-    const hb = document.querySelector('site-header')?.getBoundingClientRect();
-    if (hb && !B.mobile()) panel.querySelector('.mm-works-panel').style.top = Math.max(16, Math.round(hb.bottom + 8)) + 'px';
+    document.documentElement.classList.add('mm-lock');
     requestAnimationFrame(() => panel && panel.classList.add('is-on'));
     B.track('works_open', { mm_source: source, mm_count: works.length });
     panel.addEventListener('click', e => { if (e.target === panel) closePanel(); });
@@ -70,6 +69,7 @@
     if (!panel) return;
     const p = panel; panel = null;
     p.classList.remove('is-on');
+    document.documentElement.classList.remove('mm-lock');
     document.removeEventListener('keydown', escClose);
     setTimeout(() => p.remove(), 260);
   }

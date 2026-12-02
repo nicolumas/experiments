@@ -42,10 +42,8 @@
     const anchor = document.querySelector('blockquote.artist-info-links');
     if (cards.length < 3 || !anchor || !cards[0].querySelector('img')) return false;   // wait for production's cards
     const section = B.el(`<section class="mm-proof" aria-label="Diesen Monat besonders gefragt">
-      <div class="mm-proof-head"><p class="mm-eyebrow">Diesen Monat besonders gefragt</p>
-      <p class="mm-proof-sub">Ausgewählt nach den Verkäufen der letzten 30 Tage, online und in unseren Galerien.</p></div>
+      <p class="mm-t-label mm-proof-head">Diesen Monat besonders gefragt</p>
       <div class="mm-proof-row"></div>
-      <a class="mm-textlink mm-proof-all" href="#mm-all-works">Alle Werke ansehen</a>
     </section>`);
     // the work, its title and "ab" price: no badge, no campaign price, no frame around the image
     const row = section.querySelector('.mm-proof-row');
@@ -59,8 +57,6 @@
       row.appendChild(a);
     });
     anchor.parentNode.insertBefore(section, anchor);
-    const all = document.querySelector('.search-results.artist-otherworks');
-    if (all) { all.id = 'mm-all-works'; section.querySelector('.mm-proof-all').addEventListener('click', e => { e.preventDefault(); all.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }
     B.track('proof_view', { mm_artist: B.path(), mm_count: cards.length });
     // works whose image was not loaded yet get their proportion once it is
     let n = 0;
