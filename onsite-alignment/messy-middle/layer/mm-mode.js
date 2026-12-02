@@ -28,7 +28,12 @@
     B.resetAll();
     if (want === 'returning' || want === 'evaluating') B.seedHistory();
     // ?mm-cart=N puts N works in the cart (default 1), never the work on this page
-    if (want === 'evaluating') B.store.set('mm-cart', B.SEED.filter(s => s.url !== B.path()).slice(0, Math.max(1, +qs.get('mm-cart') || 1)).map(s => ({ ...s, ts: Date.now() })));
+    // ?mm-cart-here adds the work on this page as well, as if it had just been put in the cart
+    if (want === 'evaluating') {
+      const others = B.SEED.filter(s => s.url !== B.path()).slice(0, Math.max(1, +qs.get('mm-cart') || 1));
+      const here = qs.has('mm-cart-here') ? B.SEED.filter(s => s.url === B.path()) : [];
+      B.store.set('mm-cart', [...others, ...here].map(s => ({ ...s, ts: Date.now() })));
+    }
     if (want === 'decided') B.session.set('mm-decided', '1');
     B.session.set('mm-visit', String(Date.now()));
   }

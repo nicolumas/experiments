@@ -68,6 +68,7 @@
     document.addEventListener('keydown', escClose);
     panel.querySelector('.mm-works-close').focus({ preventScroll: true });
   }
+  B.openWorks = openPanel;   // the homepage bar opens the same panel
   function escClose(e) { if (e.key === 'Escape') closePanel(); }
   function closePanel() {
     if (!panel) return;

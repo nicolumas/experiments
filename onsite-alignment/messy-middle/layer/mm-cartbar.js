@@ -86,7 +86,7 @@
       <div class="mm-compare-head"><p class="mm-compare-heading">Nebeneinander, im Größenverhältnis</p><button type="button" class="mm-works-close" aria-label="Schließen">×</button></div>
       <div class="mm-compare-row" style="--n:${works.length + 1}">${works.map(c => fig(c, 'Im Warenkorb')).join('')}${fig(here, 'Dieses Werk')}</div>
       <div class="mm-compare-actions">
-        <button type="button" class="btn btn-secondary mm-compare-add">${works.length > 1 ? 'Auch nehmen' : 'Beide nehmen'}</button>
+        <button type="button" class="btn btn-secondary mm-compare-add">In den Warenkorb</button>
         <a class="btn btn-primary mm-compare-go" href="#checkout">Zur Kasse</a>
       </div></div></div>`);
     document.body.appendChild(sheet);

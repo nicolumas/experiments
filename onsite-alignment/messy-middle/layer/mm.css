@@ -29,28 +29,35 @@
 
 /* ---- Idea 1a: welcome back on the homepage ----
    A short bar at the bottom of the screen, above the phone's bottom navigation */
-@keyframes mm-return-in { from { transform: translate(-50%, calc(100% + 24px)); } }
-.mm-return { position: fixed; z-index: 28; left: 50%; bottom: max(calc(var(--mm-bottom, 0px) + 16px), 64px); transform: translateX(-50%); width: min(640px, calc(100vw - 32px)); display: flex; align-items: center; gap: 16px; padding: 10px 8px 10px 10px; box-sizing: border-box; background: #fff; box-shadow: 0 12px 32px -12px rgba(28, 26, 24, .35), 0 0 0 1px var(--mm-line); animation: mm-return-in .5s var(--mm-ease) .4s both; }
-.mm-return-art { flex: none; display: grid; place-items: center; width: 48px; height: 48px; background: var(--mm-ivory); }
-.mm-return-art img { max-width: 40px; max-height: 40px; width: auto; height: auto; object-fit: contain; }
-.mm-return-copy { flex: 1 1 auto; display: grid; min-width: 0; color: inherit; text-decoration: none; }
-.mm-return-label { font: 400 13px/1.3 var(--mm-body); color: var(--mm-muted); }
-.mm-return-title { font: 400 18px/1.25 var(--mm-display); letter-spacing: -.01em; color: var(--mm-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@keyframes mm-return-in { from { transform: translate(-50%, calc(100% + 32px)); } }
+.mm-return { position: fixed; z-index: 28; left: 50%; bottom: calc(var(--mm-bottom, 0px) + 24px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 14px; padding: 8px 6px 8px 8px; box-sizing: border-box; background: #fff; box-shadow: 0 10px 30px -12px rgba(28, 26, 24, .32), 0 0 0 1px var(--mm-line); animation: mm-return-in .5s var(--mm-ease) .4s both; }
+.mm-return-arts { flex: none; display: flex; gap: 4px; }
+.mm-return-art { flex: none; display: grid; place-items: center; width: 44px; height: 44px; background: var(--mm-ivory); }
+.mm-return-art img { max-width: 36px; max-height: 36px; width: auto; height: auto; object-fit: contain; }
+.mm-return-copy { flex: 0 1 auto; display: grid; min-width: 0; padding-right: 10px; color: inherit; text-decoration: none; }
+.mm-return-label { font: 400 12px/1.3 var(--mm-body); color: var(--mm-muted); white-space: nowrap; }
+.mm-return-title { font: 400 16px/1.25 var(--mm-display); letter-spacing: -.01em; color: var(--mm-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mm-return-copy:hover .mm-return-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.mm-return-price { flex: none; }
+.mm-return > .mm-return-price { flex: none; font-size: 14px; }
 .mm-return-copy .mm-return-price { display: none; }
-.mm-return-atc { flex: none; padding: 8px 4px; border: 0; background: none; font: 400 13px/1.3 var(--mm-body); color: var(--mm-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; cursor: pointer; white-space: nowrap; }
-.mm-return-atc:hover { text-decoration-thickness: 2px; }
+.mm-return-atc, .mm-return-link { flex: none; padding: 6px 2px; border: 0; background: none; font: 400 13px/1.3 var(--mm-body); color: var(--mm-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; cursor: pointer; white-space: nowrap; }
+.mm-return-atc:hover, .mm-return-link:hover { text-decoration-thickness: 2px; color: var(--mm-ink); }
 .mm-return-atc.is-done::after { content: " ✓"; }
-.mm-return-x { flex: none; width: 36px; height: 36px; border: 0; background: none; font-size: 22px; line-height: 1; color: var(--mm-muted); cursor: pointer; }
+.mm-return-x { flex: none; width: 32px; height: 32px; margin-left: -4px; border: 0; background: none; font-size: 20px; line-height: 1; color: var(--mm-muted); cursor: pointer; }
 .mm-return-x:hover { color: var(--mm-ink); }
+/* for the demo, the bar is the only thing at the bottom of the screen: production's service strip steps aside */
+html.mm-has-return .sticky-footer { display: none !important; }
 @media (max-width: 767px) {
-  .mm-return { bottom: calc(var(--mm-bottom, 0px) + 8px); width: calc(100vw - 16px); gap: 12px; padding: 8px 4px 8px 8px; }
-  .mm-return-title { font-size: 16px; }
-  .mm-return-label, .mm-return > .mm-return-price { display: none; }
-  .mm-return-copy .mm-return-price { display: block; font-size: 14px; }
+  .mm-return { bottom: calc(var(--mm-bottom, 0px) + 8px); width: calc(100vw - 16px); max-width: none; gap: 10px; padding: 6px 2px 6px 6px; }
+  .mm-return-copy { flex: 1 1 auto; padding-right: 0; }
+  .mm-return--a .mm-return-label, .mm-return > .mm-return-price { display: none; }
+  .mm-return-copy .mm-return-price { display: block; font-size: 13px; }
+  .mm-return-title { font-size: 15px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .mm-return-label { font-size: 11px; }
+  .mm-return-arts .mm-return-art:nth-child(n+3) { display: none; }
+  .mm-return-art { width: 40px; height: 40px; }
+  .mm-return-art img { max-width: 32px; max-height: 32px; }
 }
-
 
 /* ---- Idea 1b: your works, everywhere ---- */
 .mm-works-entry .mm-works-count { display: grid; place-items: center; }
@@ -162,24 +169,25 @@ html.mm-di-compact demand-indicator .mm-di-body > p { margin: 0; font: 400 14px/
 }
 
 /* ---- Idea 5: proof where explorers land ---- */
-.mm-proof { max-width: 1240px; margin: 8px auto 48px; padding: 0 var(--bs-gutter-x, 15px); }
+/* one ivory band behind the whole strip, edge to edge */
+.mm-proof { max-width: 1240px; margin: 24px auto 48px; padding: 36px var(--bs-gutter-x, 15px) 40px; background: var(--mm-ivory); box-shadow: 0 0 0 100vmax var(--mm-ivory); clip-path: inset(0 -100vmax); }
 .mm-proof-head { margin: 0 0 16px; }
 /* a natural strip: each work's share of the row follows its proportions, so all stand at the same height, uncropped */
-.mm-proof-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-.mm-proof-card { min-width: 0; display: grid; align-content: start; gap: 10px; color: var(--mm-ink); text-decoration: none; }
-.mm-proof-tile { display: flex; align-items: center; justify-content: center; aspect-ratio: 5 / 4; padding: 10%; box-sizing: border-box; background: var(--mm-ivory); }
-.mm-proof-tile img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.mm-proof-row { display: flex; align-items: flex-start; gap: 24px; }
+.mm-proof-card { flex: var(--r, 1) 1 0; min-width: 0; display: grid; align-content: start; gap: 10px; color: var(--mm-ink); text-decoration: none; }
+.mm-proof-tile { display: block; }
+.mm-proof-tile img { display: block; width: 100%; height: auto; }
 /* the artist's intro under the strip, at a readable measure */
 .mm-proof ~ blockquote.artist-info-links > p { max-width: 34em; margin-inline: auto; }
 .mm-proof-card:hover .mm-t-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .mm-proof-text { display: grid; gap: 2px; }
 .mm-proof-price { font: 400 15px/1.3 var(--mm-body); color: var(--mm-ink); }
 @media (max-width: 767px) {
-  .mm-proof { margin-bottom: 32px; padding: 0; }
+  .mm-proof { margin-bottom: 32px; padding: 24px 0 28px; }
   .mm-proof-head { padding: 0 16px; }
   /* phones: the same height for every work, as a row to swipe */
   .mm-proof-row { display: flex; gap: 12px; padding: 0 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .mm-proof-card { flex: none; width: 62vw; max-width: 260px; scroll-snap-align: start; }
+  .mm-proof-card { flex: none; width: calc(160px * var(--r, 1)); max-width: 82vw; scroll-snap-align: start; }
 }
 
 

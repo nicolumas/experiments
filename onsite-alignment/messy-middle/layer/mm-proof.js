@@ -45,7 +45,7 @@
       <p class="mm-t-label mm-proof-head">Diesen Monat besonders gefragt</p>
       <div class="mm-proof-row"></div>
     </section>`);
-    // the work on an ivory tile, its title and "ab" price: no badge, no campaign price
+    // the work, its title and "ab" price on one ivory band: no badge, no campaign price
     const row = section.querySelector('.mm-proof-row');
     cards.forEach((card, i) => {
       const img = card.querySelector('img');
