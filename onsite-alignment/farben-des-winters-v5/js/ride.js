@@ -135,6 +135,13 @@
   const pdp = (w) => G.advent.localUrl(DATA.config.pdpBase, w.path, LANG);
 
   window.dataLayer = window.dataLayer || [];
+  /* LiveChat's own bubble, which Tag Manager loads after the page: hide it as the shop does (bottom-nav.js), as soon as
+     the widget is there (the stylesheet hides Tag Manager's chat button) */
+  (function hideLiveChat(tries) {
+    const w = window.LiveChatWidget;
+    if (w && typeof w.call === 'function') { w.call('hide'); return; }
+    if (tries > 0) setTimeout(() => hideLiveChat(tries - 1), 250);
+  })(240);
   const track = (event, payload = {}) => {
     window.dataLayer.push({ event, gal_lang: LANG, gal_v: 'advent', ...payload });
     const fe = G.advent.featureEvent(event, payload, LANG);
