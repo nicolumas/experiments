@@ -43,11 +43,10 @@ const LAUNCH = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PA
 const URL_BASE = process.argv[2] || 'http://localhost:8947/penguins-art-drop.html';
 const PHASES = ['ANNOUNCE', 'EARLY_ACCESS', 'PUBLIC', 'ENDED'];
 
-/* What is still not photographed. prepare-assets.py writes a labelled panel
- * for each and the markup carries data-standin="<filename>". The audit asserts
- * this EXACT set: a missing name means an asset was quietly dropped, an extra
- * one means a real photograph was replaced by a panel. */
-const EXPECTED_STANDINS = ['detail-acrylic.jpg', 'detail-signature.jpg'];
+/* What is still not photographed: nothing, since the Stills delivery of
+ * 05.12.2026. The check stays armed and now asserts the EMPTY set, so a panel
+ * creeping back in is a failure rather than a silent regression. */
+const EXPECTED_STANDINS = [];
 const WIDTHS = [320, 390, 430, 768, 1024, 1440, 1920];
 // Short desktop windows matter too: at 92vh the hero bottom fell below the
 // fold and clipped the last lockup line on anything under ~1010px tall.

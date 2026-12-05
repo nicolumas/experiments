@@ -592,6 +592,17 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .inspiration__eyebrow{margin:0}
 .inspiration__quote{margin:0;text-wrap:balance;max-width:none}
 .inspiration__body{max-width:70ch}
+
+/* ============================================================
+   3b · THE GIFT — text one side, the work being unwrapped on the other.
+   The artist section below puts its picture on the left, so this one sits on
+   the right and two picture columns never stack on the same side.
+   ============================================================ */
+.gift__grid{display:grid;grid-template-columns:1fr;gap:40px;align-items:start}
+.gift__inner{max-width:760px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.gift__eyebrow{color:var(--text-secondary);margin:0}
+.gift__body{color:var(--text-secondary);max-width:60ch}
+.gift__figure{margin:0;aspect-ratio:3/2}
 /* The penguin frieze. Full-bleed under the text, bottom-aligned on the bone
    ground, scaling with the band rather than sitting at a fixed size. Charcoal
    at .20 is the point: at full strength it reads as an icon, at this weight it
@@ -698,6 +709,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   .fcards{grid-template-columns:repeat(3,1fr)}
   .voice__grid{grid-template-columns:5fr 7fr;gap:64px}
   .voice__portrait{aspect-ratio:2/3}
+  .gift__grid{grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+  .gift__grid .gift__inner{max-width:none}
   .cv{grid-template-columns:1fr 1fr;gap:48px}
   .work-block{padding-block:120px}
   .work-block__grid{grid-template-columns:1.18fr 1fr;gap:56px}
@@ -916,7 +929,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 <div class="topbar">
   <div class="topbar__inner">
     <span class="chip" data-phases="EARLY_ACCESS">EARLY ACCESS</span>
-    <span class="t-ui" id="topbar-label">ART DROP · 21 AND 22 DECEMBER · 400 PIECES, HAND-SIGNED</span>
+    <span class="t-ui" id="topbar-label">ART DROP · 21 AND 22 DECEMBER · GUARANTEED DELIVERY BEFORE CHRISTMAS</span>
     <span class="sr-only">Art Drop on 21 and 22 December 2026, until 23:59</span>
   </div>
 </div>
@@ -987,11 +1000,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{
      vertically. setHeroCrop() derives object-position from the measured work
      box so the work can never be clipped; check-hero-scrim.py asserts it. -->
 <section class="proof" data-sec="proof">
-  <!-- A landscape room shot in a portrait viewport crops to a slice of wall,
-       so the phone gets a 3:4 framing of the same room, cut around the work.
-       No separate portrait render was delivered. -->
+  <!-- The phone gets its own photograph rather than a crop of the landscape
+       one: a studio shot of the edition on a plain wall. The crop is pushed to
+       the bottom of that master, which buys the most plain wall under the work,
+       and that is exactly where the lockup and its scrim sit. -->
   <picture>
-    <source media="(max-width:767px)" srcset="hero-room-portrait.jpg" width="814" height="1086">
+    <source media="(max-width:767px)" srcset="hero-room-portrait.jpg" width="922" height="1229">
     <img class="proof__img" src="hero-room.jpg" width="1448" height="1086"
          fetchpriority="high" decoding="async"
          alt="Penguins in Japan by Robert Jahns, frameless on the wall of a dark green library, a leather armchair and a throw in front of it, branches of red berries and wrapped gifts to the right."
@@ -1048,7 +1062,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
         <p class="action__price">€ 299</p>
         <a class="btn btn--primary btn--full" href="#" target="_self"
            data-buy="work" data-ablyft-goal="drop_click_buy">SECURE THE WORK</a>
-        <p class="t-body-s action__micro">Only on 21 and 22 December, until 23:59. After that the edition is no longer available.</p>
+        <p class="t-body-s action__micro">Only on 21 and 22 December, until 23:59. Delivered before Christmas.</p>
       </div>
 
       <!-- ENDED — this drop closes for good. The work is gone at any price, so
@@ -1103,14 +1117,43 @@ a:focus-visible,button:focus-visible,input:focus-visible{
         <p class="t-body-s trust__note">400 pieces, hand-signed</p>
       </div>
       <div>
-        <p class="t-h4 trust__head">Shipped insured</p>
-        <p class="t-body-s trust__note">securely packed for transport</p>
+        <p class="t-h4 trust__head">There before Christmas</p>
+        <p class="t-body-s trust__note">already packed and ready to ship</p>
       </div>
       <div>
         <p class="t-h4 trust__head">60-day right of return</p>
         <p class="t-body-s trust__note">no reason required</p>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============================ 3b · THE GIFT ============================
+     The message this drop exists for, and the reason the dates sit where they
+     do. Every Christmas order deadline has passed by the 21st: LUMAS-14954 puts
+     the DE extended deadline at 20.12. 23:59. This one edition is pre-produced
+     ("WWM will pre-produce the artworks allowing us extend the deadline for
+     this one product", LUMAS-16650), so it can still go out and still arrive.
+
+     The claim is last year's, verbatim in substance: the 12.2025 Robert Jahns
+     drop carried "Guaranteed Delivery Before Christmas" as a headline and
+     closed its artist text with "already securely wrapped, ready to arrive on
+     time for Christmas even at this late stage". That page ran 20.-21.12.;
+     this one runs a day later, so operations should reconfirm the promise
+     before launch rather than inherit it. -->
+<section class="section section--white gift" data-sec="gift">
+  <div class="wrap gift__grid">
+    <div class="gift__inner reveal">
+      <p class="t-eyebrow gift__eyebrow">Still in time</p>
+      <h2 class="t-h2">The deadlines have passed. This one work still makes it.</h2>
+      <p class="t-body-l gift__body">Every Christmas order deadline has passed. This one edition is already made and packed, which is why it can still go out on 21 and 22 December and reach you before the holiday.</p>
+    </div>
+
+    <figure class="gift__figure media">
+      <img src="gift-unwrap.jpg" width="1254" height="836" loading="lazy" decoding="async"
+           alt="The frameless edition is lifted out of its tissue paper under a decorated Christmas tree, its bare edge held in both hands."
+           data-fallback="EDITION · UNWRAPPED · 3:2">
+    </figure>
   </div>
 </section>
 
@@ -1202,9 +1245,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{
      frameless, 80 x 60 cm. The three cards therefore describe that one
      execution rather than offering a choice, which belongs on the PDP anyway.
 
-     The certificate IS claimed here, unlike the Pillow build: this variant
-     carries edition_signature = signatur, which is hand-signed WITH a
-     certificate. All three images are PLACEHOLDERS. -->
+     All three images are studio photographs of the edition as produced: the
+     acrylic catching the light, a macro of the frameless edge, and the piece
+     being handled in LUMAS cotton gloves. A detail macro of the object is a
+     deliberate treatment, not a crop of the artwork: the work itself is shown
+     complete in the buy box and in every hanging.
+
+     The signature and the certificate are stated in the EDITION spec row and
+     the trust row rather than on a card, because no photograph of either
+     exists for RJA63. The one in the design folder is RJA59. -->
 <section class="section" data-sec="own">
   <div class="wrap">
     <div class="sec-head reveal">
@@ -1215,9 +1264,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{
     <div class="fcards" data-reveal-group>
       <article class="fcard">
         <div class="fcard__media media">
-          <img src="detail-acrylic.jpg" width="1200" height="800" loading="lazy" decoding="async" data-standin="detail-acrylic.jpg"
-               alt="Close-up of the edge of the glossy acrylic glass the photographic print is laminated under."
-               data-fallback="DETAIL · ACRYLIC EDGE · 3:2">
+          <img src="detail-acrylic.jpg" width="2337" height="1558" loading="lazy" decoding="async"
+               alt="The surface of the edition in raking light: the glossy acrylic glass gives the snow and the evening sky depth."
+               data-fallback="DETAIL · ACRYLIC GLASS · 3:2">
         </div>
         <div class="fcard__body">
           <h3 class="t-h4">Glossy acrylic glass</h3>
@@ -1227,9 +1276,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 
       <article class="fcard">
         <div class="fcard__media media">
-          <img src="detail-edge.jpg" width="1254" height="836" loading="lazy" decoding="async"
-               alt="The frameless edition is lifted out of its tissue paper under a decorated Christmas tree, its bare edge held in both hands."
-               data-fallback="EDITION · UNWRAPPED · 3:2">
+          <img src="detail-edge.jpg" width="2337" height="1558" loading="lazy" decoding="async"
+               alt="Macro of the frameless edge: the acrylic glass stands clear, with no frame and no mount."
+               data-fallback="DETAIL · RAHMENLOSE KANTE · 3:2">
         </div>
         <div class="fcard__body">
           <h3 class="t-h4">Frameless, handmade</h3>
@@ -1239,13 +1288,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 
       <article class="fcard">
         <div class="fcard__media media">
-          <img src="detail-signature.jpg" width="1200" height="800" loading="lazy" decoding="async" data-standin="detail-signature.jpg"
-               alt="The certificate of authenticity with the hand signature of Robert Jahns and the number of the piece."
-               data-fallback="DETAIL · CERTIFICATE AND SIGNATURE · 3:2">
+          <img src="detail-craft.jpg" width="2337" height="1558" loading="lazy" decoding="async"
+               alt="A hand in a white LUMAS cotton glove checking the surface of the finished edition."
+               data-fallback="DETAIL · HANDWORK · 3:2">
         </div>
         <div class="fcard__body">
-          <h3 class="t-h4">Hand-signed, with a certificate</h3>
-          <p class="t-body-s fcard__desc">Each of the 400 pieces is hand-signed by the artist. The certificate of authenticity that comes with it carries the number of your piece.</p>
+          <h3 class="t-h4">Made to gallery standard</h3>
+          <p class="t-body-s fcard__desc">Each of the 400 pieces is made, checked and hand-signed in the studio. The certificate of authenticity that comes with it carries the number of your piece.</p>
           <div class="fcard__foot">
             <!-- EARLY_ACCESS and PUBLIC only. The article is published on
                  21.12. at 03:00 and deactivated on 23.12. at 00:00, so in
@@ -1321,7 +1370,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   <div class="wrap">
     <div class="sec-head reveal">
       <h2 class="t-h2">Frameless on the wall, 80 × 60 cm.</h2>
-      <p class="t-body-l sec-head__stand">The pale pink evening sky brings warmth into cool rooms, and the fields of snow keep the image quiet. Two hangings, so you can see how the light in it changes.</p>
+      <p class="t-body-l sec-head__stand">The pale pink evening sky brings warmth into cool rooms, and the fields of snow keep the image quiet. Three hangings, so you can see how the light in it changes.</p>
       <a class="btn btn--primary rooms__cta" href="#" target="_self"
          data-phases="EARLY_ACCESS PUBLIC" data-buy="rooms" data-ablyft-goal="drop_click_buy">SECURE THE WORK</a>
     </div>
@@ -1335,7 +1384,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 
         <figure class="carousel__slide">
           <div class="room__media media framed">
-            <img src="room-01.jpg" width="1448" height="965" loading="lazy" decoding="async"
+            <img src="room-01.jpg" width="966" height="644" loading="lazy" decoding="async"
+                 alt="Penguins in Japan above a walnut sideboard, a table lamp with a paper shade and a brass bowl beside it."
+                 data-fallback="ROOM · SIDEBOARD AND LAMP · 3:2">
+          </div>
+        </figure>
+
+        <figure class="carousel__slide">
+          <div class="room__media media framed">
+            <img src="room-02.jpg" width="1448" height="965" loading="lazy" decoding="async"
                  alt="Penguins in Japan above a walnut sideboard, branches of red berries in a vase to the left, a brass lamp and a decorated Christmas tree to the right."
                  data-fallback="ROOM · SIDEBOARD · 3:2">
           </div>
@@ -1343,7 +1400,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 
         <figure class="carousel__slide">
           <div class="room__media media framed">
-            <img src="room-02.jpg" width="1448" height="965" loading="lazy" decoding="async"
+            <img src="room-03.jpg" width="1448" height="965" loading="lazy" decoding="async"
                  alt="Penguins in Japan above a marble console, a green velvet sofa and a brass lamp to the left, candles and a decorated Christmas tree to the right."
                  data-fallback="ROOM · CONSOLE · 3:2">
           </div>
@@ -1396,7 +1453,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
       </div>
 
       <span class="cd close__cd" id="cd-close" aria-live="off"></span>
-      <p class="t-body close__body">€ 299, only on 21 and 22 December until 23:59. After that Penguins in Japan is no longer available.</p>
+      <p class="t-body close__body">€ 299, only on 21 and 22 December until 23:59, delivered before Christmas. After that Penguins in Japan is no longer available.</p>
       <a class="btn btn--primary" href="#" target="_self" data-buy="close"
          data-ablyft-goal="drop_click_buy" style="min-width:280px">SECURE THE WORK</a>
     </div>
@@ -1702,9 +1759,9 @@ const CD_LABEL = {
    Unlike the Pillow drop this is NOT a price window -- after 22.12. the work is
    not available at any price, so no line here may suggest it returns. */
 const BANNER_LABEL = {
-  ANNOUNCE:     'ART DROP · 21 AND 22 DECEMBER · 400 PIECES, HAND-SIGNED',
-  EARLY_ACCESS: 'EARLY ACCESS · THE DROP ENDS ON 22 DECEMBER AT 23:59',
-  PUBLIC:       'ONLY ON 21 AND 22 DECEMBER · AFTER THAT THE EDITION IS NO LONGER AVAILABLE',
+  ANNOUNCE:     'ART DROP · 21 AND 22 DECEMBER · GUARANTEED DELIVERY BEFORE CHRISTMAS',
+  EARLY_ACCESS: 'EARLY ACCESS · STILL IN TIME FOR CHRISTMAS · ENDS ON 22 DECEMBER',
+  PUBLIC:       'THE LAST WORK BEFORE CHRISTMAS · ONLY ON 21 AND 22 DECEMBER',
   ENDED:        'THE ART DROP IS OVER · PENGUINS IN JAPAN IS NO LONGER AVAILABLE'
 };
 
@@ -1996,13 +2053,17 @@ $$('[data-carousel]').forEach(root => {
    cropping the work. Both hero crops share these fractions because the portrait
    asset is a horizontal crop of the same master.
    ============================================================ */
-/* Measured off the delivered master (ChatGPT Image Dec 1, 10_26_07) on a
-   5%-grid overlay: the work spans x 0.390-0.685, y 0.210-0.480. Automatic
-   detection was tried and abandoned, as on the previous build: a brightness or
-   warmth mask latches onto the windows, the lamp shades and the candles.
-   Both hero crops share these fractions because the portrait asset is a crop
-   of the same master. */
-const HERO_ART = { top: 0.210, bottom: 0.480 };
+/* The two hero crops are now DIFFERENT photographs, so they carry their own
+   fractions: landscape is the green-library render, portrait is a studio
+   photograph of the edition on a plain wall (Stills/2). Both measured off a
+   5%-grid overlay of their master. Automatic detection was tried and abandoned,
+   as on the previous build: a brightness or warmth mask latches onto the
+   windows, the lamp shades and the candles. */
+const HERO_ART = {
+  landscape: { top: 0.210, bottom: 0.480 },
+  portrait:  { top: 0.106, bottom: 0.522 }
+};
+const heroArt = src => /portrait/.test(src || '') ? HERO_ART.portrait : HERO_ART.landscape;
 const HERO_INSET = 0.02;                          // a sliver of air kept around it
 
 (() => {
@@ -2011,7 +2072,8 @@ const HERO_INSET = 0.02;                          // a sliver of air kept around
   if (!proof || !img) return;
 
   const setHeroCrop = () => {
-    if (!HERO_ART) return;
+    const art = heroArt(img.currentSrc || img.src);
+    if (!art) return;
     const nw = img.naturalWidth, nh = img.naturalHeight;
     if (!nw || !nh) return;
     const cw = proof.clientWidth, ch = proof.clientHeight;
@@ -2020,8 +2082,8 @@ const HERO_INSET = 0.02;                          // a sliver of air kept around
     const cropped = nh - visible;               // source pixels discarded
     let py = 1;
     if (cropped > 0.5) {
-      const top = (HERO_ART.top - HERO_INSET) * nh;
-      const bottom = (HERO_ART.bottom + HERO_INSET) * nh;
+      const top = (art.top - HERO_INSET) * nh;
+      const bottom = (art.bottom + HERO_INSET) * nh;
       const upper = Math.min(1, Math.max(0, top / cropped));
       const lower = Math.min(1, Math.max(0, (bottom - visible) / cropped));
       // upper is the most floor we can show without clipping the work's top

@@ -78,7 +78,7 @@ const ok=(c,m)=>console.log((c?'  PASS  ':'  FAIL  ')+m);
  // sheet. It counted 1 while the artist portrait was still a placeholder block;
  // asserting 0 is what keeps a future missing asset from shipping quietly.
  ok(/0 fehlende Bilder/.test(meta),'readiness meter reports no FAILED images: '+meta);
- ok(/· 2 Platzhalter/.test(meta),'readiness meter counts both remaining stand-ins: '+meta);
+ ok(/· 0 Platzhalter/.test(meta),'readiness meter reports no stand-ins left: '+meta);
 
  // --- one h1, source order = tab order --------------------------------
  const h1s=await p.$$eval('h1',e=>e.length);

@@ -35,6 +35,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 DESIGN = Path('/Users/nicolatracey/LUMAS ART Dropbox/Grafik/01_Gestaltung/02_Web/'
               '1_LUMAS/07_Website/Landingpages/2026/12-2026/art drop rja')
+STILLS = DESIGN / 'Stills'
 
 # ---------------------------------------------------------------- the artwork
 ARTWORK_URL = 'https://img.lumas.com/showimg_rja63_full.jpg'
@@ -57,6 +58,19 @@ UNWRAP_BOX = (0.200, 0.120, 0.950, 0.720)
 PORTRAIT = 'RJA_Portrait 1.jpg'
 PORTRAIT_HEAD = (0.240, 0.030, 0.740, 0.780)
 
+# --------------------------------------------------- the studio photographs
+# Stills/ holds photographs of the edition as actually produced: the work hung
+# in two real rooms, macros of the acrylic surface and its frameless edge, and
+# the piece being handled in LUMAS gloves. They take precedence over the
+# renders wherever both would serve, because they are the thing itself.
+STILL_ROOM_LAMP = 'Stills/1.jpg'        # warm room, sideboard and lamp below
+STILL_ROOM_LAMP_BOX = (0.165, 0.195, 0.905, 0.500)
+STILL_ROOM_PLAIN = 'Stills/2.jpg'       # plain warm wall, even light
+STILL_ROOM_PLAIN_BOX = (0.115, 0.335, 0.855, 0.645)
+STILL_GLOSS = 'Stills/5.jpg'            # the acrylic catching the light
+STILL_EDGE = 'Stills/7.jpg'             # macro of the frameless edge
+STILL_GLOVES = 'Stills/9.jpg'           # handled in LUMAS cotton gloves
+
 # Why the green library is the hero and not one of the other two: the lockup
 # sits bottom-left and is ~365px wide at 1024, so it needs a dark, quiet lower
 # left corner. Both other renders put a bright cream throw there. This one has
@@ -65,32 +79,42 @@ PORTRAIT_HEAD = (0.240, 0.030, 0.740, 0.780)
 
 # (output, source, target w, h, crop mode, artwork box or None)
 # crop modes: 'whole' = the master as delivered; 'ratio' = a centred crop to the
-# target ratio; 'centre-on-art' = a crop to the target ratio centred on the work.
+# target ratio; 'centre-on-art' = a crop to the target ratio centred on the
+# work; 'bottom' = pushed to the bottom of the master, which buys the most wall
+# BELOW the work; 'top' = pushed to the top.
 DERIVED = [
-    ('hero-room.jpg',           HERO_MASTER, 1448, 1086, 'whole',         HERO_ART_BOX),
-    ('hero-room-portrait.jpg',  HERO_MASTER,  814, 1086, 'centre-on-art', HERO_ART_BOX),
-    ('room-01.jpg',             ROOM_A,      1448,  965, 'ratio',         ROOM_A_BOX),
-    ('room-02.jpg',             ROOM_B,      1448,  965, 'ratio',         ROOM_B_BOX),
-    # 'centre-on-art', not a centred crop: the work sits high in this square
-    # frame and a centred 3:2 crop cuts 59px off its top. The guard in derive()
-    # caught it.
-    ('detail-edge.jpg',         UNWRAP,      1254,  836, 'centre-on-art', UNWRAP_BOX),
-    ('artist-portrait.jpg',     PORTRAIT,    1600, 1200, 'top',           None),
-    ('artist-portrait-tall.jpg', PORTRAIT,   1100, 1650, 'centre-on-art', PORTRAIT_HEAD),
+    ('hero-room.jpg',           HERO_MASTER,      1448, 1086, 'whole',  HERO_ART_BOX),
+    # The phone hero is a real photograph, and 'bottom' rather than centred on
+    # the work: it puts the maximum amount of plain wall under the piece, which
+    # is where the lockup and its scrim sit. Centred, the work's lower edge
+    # reached into the scrim band.
+    ('hero-room-portrait.jpg',  STILL_ROOM_PLAIN,  922, 1229, 'bottom', STILL_ROOM_PLAIN_BOX),
+    ('room-01.jpg',             STILL_ROOM_LAMP,   966,  644, 'centre-on-art', STILL_ROOM_LAMP_BOX),
+    ('room-02.jpg',             ROOM_A,           1448,  965, 'ratio',  ROOM_A_BOX),
+    ('room-03.jpg',             ROOM_B,           1448,  965, 'ratio',  ROOM_B_BOX),
+    # Craft macros of the physical edition. A detail shot of the object is a
+    # deliberate treatment, not a crop of the artwork: the work itself is shown
+    # complete in the buy box and in every hanging.
+    ('detail-acrylic.jpg',      STILL_GLOSS,      2337, 1558, 'ratio',  None),
+    ('detail-edge.jpg',         STILL_EDGE,       2337, 1558, 'ratio',  None),
+    ('detail-craft.jpg',        STILL_GLOVES,     2337, 1558, 'ratio',  None),
+    # The gift band. 'centre-on-art' because the work sits high in this square
+    # frame and a centred 3:2 crop cut 59px off its top; the guard caught it.
+    ('gift-unwrap.jpg',         UNWRAP,           1254,  836, 'centre-on-art', UNWRAP_BOX),
+    ('artist-portrait.jpg',     PORTRAIT,         1600, 1200, 'top',    None),
+    ('artist-portrait-tall.jpg', PORTRAIT,        1100, 1650, 'centre-on-art', PORTRAIT_HEAD),
 ]
 
 # ------------------------------------------------------------- placeholder set
 # (filename, width, height, label, dark)
 #
-# Two left. `290x290.jpg` in the design folder is NOT used for the signature
-# card: its legible text reads "RJA59 / Limited Edition of 300 Pieces /
-# 60 x 88 cm / Piece No. 01/300", which is a different edition and contradicts
-# this page in four places at once. A certificate shot for RJA63 is an open
-# asset request.
-PLACEHOLDERS = [
-    ('detail-acrylic.jpg',   1200, 800, 'DETAIL · ACRYLGLASKANTE · 3:2'),
-    ('detail-signature.jpg', 1200, 800, 'DETAIL · ZERTIFIKAT UND SIGNATUR · 3:2'),
-]
+# None left. `290x290.jpg` in the design folder is still NOT used: its legible
+# text reads "RJA59 / Limited Edition of 300 Pieces / 60 x 88 cm / Piece No.
+# 01/300", a different edition, contradicting this page in four places at once.
+# A certificate shot for RJA63 would still be worth having; the page states the
+# signature and the certificate in the specs and the trust row instead of
+# claiming them with the wrong picture.
+PLACEHOLDERS = []
 
 BONE = (244, 237, 226)
 CHARCOAL = (28, 26, 24)
@@ -143,6 +167,9 @@ def crop_box(mode, mw, mh, ratio, art):
     if mode == 'top':
         return (round((mw - cw) / 2), 0, round((mw - cw) / 2) + cw, ch)
 
+    if mode == 'bottom':
+        return (round((mw - cw) / 2), mh - ch, round((mw - cw) / 2) + cw, mh)
+
     if mode == 'centre-on-art':
         cx = (art[0] + art[2]) / 2 * mw
         cy = (art[1] + art[3]) / 2 * mh
@@ -177,7 +204,8 @@ def derive(name, src, tw, th, mode, art):
     im.save(out, 'JPEG', quality=86, subsampling=0, optimize=True)
 
     note = {'whole': 'as delivered', 'ratio': 'centred crop',
-            'centre-on-art': 'crop centred on the work', 'top': 'top-aligned crop'}[mode]
+            'centre-on-art': 'crop centred on the work', 'top': 'top-aligned crop',
+            'bottom': 'bottom-aligned crop'}[mode]
     print(f'  {name:28s} {tw}x{th}  ratio {tw / th:.3f}  '
           f'{out.stat().st_size // 1024} KB   {note} of {src[:34]}')
 
@@ -219,7 +247,7 @@ def draw_placeholder(name, w, h, label, dark=False):
     print(f'  {name:28s} {w}x{h}  ratio {w / h:.3f}  {out.stat().st_size // 1024} KB   PLACEHOLDER')
 
 
-RETIRED = ['room-03.jpg', 'room-04.jpg', 'room-05.jpg']
+RETIRED = ['room-04.jpg', 'room-05.jpg', 'detail-signature.jpg']
 
 
 def main():
@@ -233,9 +261,10 @@ def main():
     for entry in DERIVED:
         derive(*entry)
 
-    print('\nStill missing')
-    for entry in PLACEHOLDERS:
-        draw_placeholder(*entry)
+    if PLACEHOLDERS:
+        print('\nStill missing')
+        for entry in PLACEHOLDERS:
+            draw_placeholder(*entry)
 
     produced = {ARTWORK_OUT} | {d[0] for d in DERIVED} | {p[0] for p in PLACEHOLDERS}
     clash = sorted(produced & set(RETIRED))
@@ -248,10 +277,10 @@ def main():
             p.unlink()
             gone.append(name)
     if gone:
-        print('\nRetired (the rooms rail is two slides now): ' + ', '.join(gone))
+        print('\nRetired: ' + ', '.join(gone))
 
     print(f'\n{len(produced)} files in {HERE}')
-    print('Open asset requests: ' + ', '.join(p[0] for p in PLACEHOLDERS))
+    print('Placeholders: ' + (', '.join(p[0] for p in PLACEHOLDERS) if PLACEHOLDERS else 'none'))
 
 
 if __name__ == '__main__':

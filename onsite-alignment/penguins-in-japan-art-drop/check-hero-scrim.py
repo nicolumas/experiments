@@ -63,34 +63,25 @@ PORTRAIT = 'hero-room-portrait.jpg'
 # Read off a 5%-grid overlay of the master and confirmed by drawing them back
 # on the image. Automatic detection does not work here: a gold/saturation mask
 # cannot tell brass from parquet, walnut or a sisal rug.
-# One artwork only: the green-library render hangs Penguins in Japan and
-# carries no incidental wall art. Read off a 5%-grid overlay of the master and
-# confirmed by drawing it back on the image.
+# The two hero crops are now DIFFERENT photographs, so each carries its own
+# artwork box, measured off a 5%-grid overlay of its own master. Landscape is
+# the green-library render; portrait is a studio photograph of the edition on a
+# plain wall (Stills/2), cropped to the BOTTOM of that master. Neither carries
+# incidental wall art.
 MASTER_ARTWORKS = {
     'Penguins in Japan, on the wall': (0.390, 0.210, 0.685, 0.480),
 }
+PORTRAIT_ARTWORKS = {
+    'Penguins in Japan, on the wall': (0.115, 0.106, 0.855, 0.522),
+}
 PRIMARY = 'Penguins in Japan, on the wall'
-# The portrait hero is a 3:4 crop of the same master CENTRED ON THE WORK, so
-# this is derived the same way prepare-assets.py derives it rather than typed.
 MASTER_W, MASTER_H = 1448, 1086
-CROP_W_FRAC = (MASTER_H * 3 / 4) / MASTER_W
-_art_cx = (MASTER_ARTWORKS[PRIMARY][0] + MASTER_ARTWORKS[PRIMARY][2]) / 2
-CROP_LEFT_FRAC = min(max(0.0, _art_cx - CROP_W_FRAC / 2), 1.0 - CROP_W_FRAC)
 
 BRIGHT_PERCENTILE = 95
 
 
 def artwork_fracs(src):
-    if src == LANDSCAPE:
-        return MASTER_ARTWORKS
-    out = {}
-    for name, (x0, y0, x1, y1) in MASTER_ARTWORKS.items():
-        nx0 = (x0 - CROP_LEFT_FRAC) / CROP_W_FRAC
-        nx1 = (x1 - CROP_LEFT_FRAC) / CROP_W_FRAC
-        if nx1 <= 0 or nx0 >= 1:
-            continue                        # cropped out of frame
-        out[name] = (max(0.0, nx0), y0, min(1.0, nx1), y1)
-    return out
+    return MASTER_ARTWORKS if src == LANDSCAPE else PORTRAIT_ARTWORKS
 
 
 # ------------------------------------------------------------------ colour ---

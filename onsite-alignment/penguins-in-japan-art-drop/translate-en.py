@@ -79,12 +79,12 @@ T = {
     # Dates are printed, durations are not. "48H ONLY" is the campaign name and
     # the PDP's own product copy; the purchasable public window is about 36
     # hours, so the page says two days and prints 21 and 22 December instead.
-    'ART DROP · 21. UND 22. DEZEMBER · 400 EXEMPLARE, HANDSIGNIERT':
-        'ART DROP · 21 AND 22 DECEMBER · 400 PIECES, HAND-SIGNED',
-    'EARLY ACCESS · DER DROP ENDET AM 22. DEZEMBER UM 23:59 UHR':
-        'EARLY ACCESS · THE DROP ENDS ON 22 DECEMBER AT 23:59',
-    'NUR AM 21. UND 22. DEZEMBER · DANACH IST DIE EDITION NICHT MEHR ERHÄLTLICH':
-        'ONLY ON 21 AND 22 DECEMBER · AFTER THAT THE EDITION IS NO LONGER AVAILABLE',
+    'ART DROP · 21. UND 22. DEZEMBER · GARANTIERTE LIEFERUNG VOR WEIHNACHTEN':
+        'ART DROP · 21 AND 22 DECEMBER · GUARANTEED DELIVERY BEFORE CHRISTMAS',
+    'EARLY ACCESS · NOCH RECHTZEITIG ZU WEIHNACHTEN · ENDET AM 22. DEZEMBER':
+        'EARLY ACCESS · STILL IN TIME FOR CHRISTMAS · ENDS ON 22 DECEMBER',
+    'DAS LETZTE WERK VOR WEIHNACHTEN · NUR AM 21. UND 22. DEZEMBER':
+        'THE LAST WORK BEFORE CHRISTMAS · ONLY ON 21 AND 22 DECEMBER',
     'DER ART DROP IST VORBEI · PENGUINS IN JAPAN IST NICHT MEHR ERHÄLTLICH':
         'THE ART DROP IS OVER · PENGUINS IN JAPAN IS NO LONGER AVAILABLE',
     'Art Drop am 21. und 22. Dezember 2026, bis 23:59 Uhr':
@@ -96,10 +96,10 @@ T = {
     '>21.–22. DEZEMBER<': '>21–22 DECEMBER<',
     '>NICHT MEHR ERHÄLTLICH<': '>NO LONGER AVAILABLE<',
     '21. und 22. Dezember 2026': '21 and 22 December 2026',
-    'Nur am 21. und 22. Dezember, bis 23:59 Uhr. Danach ist die Edition nicht mehr erhältlich.':
-        'Only on 21 and 22 December, until 23:59. After that the edition is no longer available.',
-    '€ 299, nur am 21. und 22. Dezember bis 23:59 Uhr. Danach ist Penguins in Japan nicht mehr erhältlich.':
-        '€ 299, only on 21 and 22 December until 23:59. After that Penguins in Japan is no longer available.',
+    'Nur am 21. und 22. Dezember, bis 23:59 Uhr. Geliefert noch vor Weihnachten.':
+        'Only on 21 and 22 December, until 23:59. Delivered before Christmas.',
+    '€ 299, nur am 21. und 22. Dezember bis 23:59 Uhr, geliefert noch vor Weihnachten. Danach ist Penguins in Japan nicht mehr erhältlich.':
+        '€ 299, only on 21 and 22 December until 23:59, delivered before Christmas. After that Penguins in Japan is no longer available.',
     'Zwei Tage. 400 Exemplare.': 'Two days. 400 pieces.',
     'Der Art Drop ist vorbei.': 'The Art Drop is over.',
     'Der Art Drop ist vorbei': 'The Art Drop is over',
@@ -157,9 +157,9 @@ T = {
     'Rahmenlos, handgefertigt': 'Frameless, handmade',
     'Die Edition kommt ohne Rahmen an die Wand. Nichts steht zwischen dem Bild und dem Raum, und das Format bleibt, wie der Künstler es angelegt hat: 80 × 60 cm.':
         'The edition goes on the wall without a frame. Nothing stands between the image and the room, and the format stays as the artist set it: 80 × 60 cm.',
-    'Handsigniert, mit Zertifikat': 'Hand-signed, with a certificate',
-    'Jedes der 400 Exemplare ist vom Künstler handsigniert. Das beiliegende Echtheitszertifikat nennt die Nummer deines Exemplars.':
-        'Each of the 400 pieces is hand-signed by the artist. The certificate of authenticity that comes with it carries the number of your piece.',
+    'In Galeriequalität gefertigt': 'Made to gallery standard',
+    'Jedes der 400 Exemplare wird von Hand gefertigt, geprüft und handsigniert. Das beiliegende Echtheitszertifikat nennt die Nummer deines Exemplars.':
+        'Each of the 400 pieces is made, checked and hand-signed in the studio. The certificate of authenticity that comes with it carries the number of your piece.',
     'MEHR DETAILS': 'MORE DETAILS',
 
     # --- voice -----------------------------------------------------------
@@ -187,8 +187,8 @@ T = {
 
     # --- rooms -----------------------------------------------------------
     'Rahmenlos an der Wand, 80 × 60 cm.': 'Frameless on the wall, 80 × 60 cm.',
-    'Der zartrosa Abendhimmel bringt Wärme in kühle Räume, die Schneeflächen halten das Bild ruhig. Zwei Hängungen, damit du siehst, wie sich das Licht darin verändert.':
-        'The pale pink evening sky brings warmth into cool rooms, and the fields of snow keep the image quiet. Two hangings, so you can see how the light in it changes.',
+    'Der zartrosa Abendhimmel bringt Wärme in kühle Räume, die Schneeflächen halten das Bild ruhig. Drei Hängungen, damit du siehst, wie sich das Licht darin verändert.':
+        'The pale pink evening sky brings warmth into cool rooms, and the fields of snow keep the image quiet. Three hangings, so you can see how the light in it changes.',
 
     # --- inspiration -----------------------------------------------------
     'Über das Werk': 'About the work',
@@ -205,8 +205,15 @@ T = {
     'Streng limitiert': 'Strictly limited',
     '400 Exemplare, handsigniert': '400 pieces, hand-signed',
     '400 Exemplare, handsigniert, mit Zertifikat': '400 pieces, hand-signed, with a certificate',
-    'Versichert versandt': 'Shipped insured',
-    'sicher verpackt für den Transport': 'securely packed for transport',
+    'Vor Weihnachten da': 'There before Christmas',
+    'bereits verpackt und versandfertig': 'already packed and ready to ship',
+
+    # --- the gift band ---------------------------------------------------
+    'Noch rechtzeitig': 'Still in time',
+    'Die Fristen sind vorbei. Dieses eine Werk schafft es noch.':
+        'The deadlines have passed. This one work still makes it.',
+    'Alle Bestellfristen für Weihnachten sind vorbei. Diese eine Edition ist bereits produziert und verpackt, deshalb geht sie am 21. und 22. Dezember noch raus und ist vor dem Fest bei dir.':
+        'Every Christmas order deadline has passed. This one edition is already made and packed, which is why it can still go out on 21 and 22 December and reach you before the holiday.',
     '60 Tage Rückgaberecht': '60-day right of return',
     'ohne Angabe von Gründen': 'no reason required',
     '</span> von <span': '</span> of <span',
@@ -258,8 +265,14 @@ T = {
         'Close-up of the edge of the glossy acrylic glass the photographic print is laminated under.',
     'Die rahmenlose Edition wird unter einem geschmückten Weihnachtsbaum aus dem Seidenpapier gehoben, die freie Kante liegt in beiden Händen.':
         'The frameless edition is lifted out of its tissue paper under a decorated Christmas tree, its bare edge held in both hands.',
-    'Das Echtheitszertifikat mit der Handsignatur von Robert Jahns und der Nummer des Exemplars.':
-        'The certificate of authenticity with the hand signature of Robert Jahns and the number of the piece.',
+    'Die Oberfläche der Edition im Streiflicht: das glänzende Acrylglas gibt Schnee und Abendhimmel Tiefe.':
+        'The surface of the edition in raking light: the glossy acrylic glass gives the snow and the evening sky depth.',
+    'Makroaufnahme der rahmenlosen Kante: das Acrylglas steht frei, ohne Rahmen und ohne Passepartout.':
+        'Macro of the frameless edge: the acrylic glass stands clear, with no frame and no mount.',
+    'Eine Hand im weißen LUMAS Baumwollhandschuh prüft die Oberfläche der fertigen Edition.':
+        'A hand in a white LUMAS cotton glove checking the surface of the finished edition.',
+    'Penguins in Japan über einem Sideboard aus Nussbaum, daneben eine Tischleuchte mit Papierschirm und eine Messingschale.':
+        'Penguins in Japan above a walnut sideboard, a table lamp with a paper shade and a brass bowl beside it.',
     'Robert Jahns im Schwarz-Weiß-Porträt, mit runder Brille und Kapuzenpullover, hinter ihm eine weite Landschaft.':
         'Robert Jahns in a black-and-white portrait, round glasses and a hooded sweatshirt, a wide landscape behind him.',
 
@@ -268,9 +281,10 @@ T = {
     'RAUM · BIBLIOTHEK · 4:3': 'ROOM · LIBRARY · 4:3',
     'RAUM · SIDEBOARD · 3:2': 'ROOM · SIDEBOARD · 3:2',
     'RAUM · KONSOLE · 3:2': 'ROOM · CONSOLE · 3:2',
-    'DETAIL · ACRYLGLASKANTE · 3:2': 'DETAIL · ACRYLIC EDGE · 3:2',
+    'DETAIL · ACRYLGLAS · 3:2': 'DETAIL · ACRYLIC GLASS · 3:2',
+    'DETAIL · HANDARBEIT · 3:2': 'DETAIL · HANDWORK · 3:2',
+    'RAUM · SIDEBOARD MIT LEUCHTE · 3:2': 'ROOM · SIDEBOARD AND LAMP · 3:2',
     'EDITION · AUSGEPACKT · 3:2': 'EDITION · UNWRAPPED · 3:2',
-    'DETAIL · ZERTIFIKAT UND SIGNATUR · 3:2': 'DETAIL · CERTIFICATE AND SIGNATURE · 3:2',
     'PORTRÄT · ROBERT JAHNS': 'PORTRAIT · ROBERT JAHNS',
 
     # --- script strings --------------------------------------------------
