@@ -597,18 +597,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .gift__eyebrow{color:var(--text-secondary);margin:0}
 .gift__body{color:var(--text-secondary);max-width:60ch}
 .gift__figure{margin:0;aspect-ratio:3/2}
-/* The penguin frieze. Full-bleed under the text, bottom-aligned on the bone
-   ground, scaling with the band rather than sitting at a fixed size. Charcoal
-   at .20 is the point: at full strength it reads as an icon, at this weight it
-   reads as a mark pressed into the ground and the type keeps the section. The
-   tracks sit a shade lighter again, so the eye follows the birds first.
-   preserveAspectRatio is "slice", so on a phone, where the band is set to a
-   fixed height, it crops the trail off the left and keeps the family legible
-   instead of shrinking everything to 18px. */
-.pengwalk{margin-top:44px;width:100%;line-height:0}
-.pengwalk svg{display:block;width:100%;height:auto;aspect-ratio:1200/110;
-  fill:var(--text-primary);opacity:.20}
-.pengwalk__tracks{opacity:.55}
 /* The pivot quote sits between the two body paragraphs rather than beside the
    display line: two display sizes stacked competed with each other. t-h4, so it
    adds no new size to the type audit.
@@ -815,11 +803,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 @media (min-width:1800px){
   .proof::after{-webkit-mask-image:linear-gradient(to right,#000 0%,#000 36%,rgba(0,0,0,0) 39%);
                 mask-image:linear-gradient(to right,#000 0%,#000 36%,rgba(0,0,0,0) 39%)}
-}
-
-@media (max-width:767px){
-  .pengwalk{margin-top:36px}
-  .pengwalk svg{height:78px;aspect-ratio:auto}
 }
 
 /* ============================================================
@@ -1175,60 +1158,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{
     </div>
   </div>
 
-  <!-- The walk out of the picture. One adult leading, a chick, then the rest of
-       the family, in the same order and the same stride as the work itself,
-       with the tracks they left behind them. Decorative, so aria-hidden and no
-       contrast requirement; charcoal at low opacity so it reads as a mark
-       pressed into the bone ground rather than a sticker on it. -->
-  <div class="pengwalk" aria-hidden="true">
-    <svg viewBox="0 0 1200 110" preserveAspectRatio="xMaxYMax slice" focusable="false">
-      <defs>
-        <!-- One continuous head-to-back outline, a short beak and a flipper
-             that breaks the back edge. An earlier version pinched the neck and
-             read as a snowman; at this size the silhouette is the whole of it. -->
-        <g id="pgbody">
-          <path d="M26.2 1.8C32 1.8 35.8 6 35.9 11.6L45.3 14.6L35.3 17.9C38.9 22.4 40.8 29.6 40.8 38.6 40.8 51 37.4 60 32.4 62.6L16.4 62.6C11.2 60 7.6 51 7.6 38.6 7.6 29.6 9.6 22.3 13.3 17.9 13.9 7.9 19 1.8 26.2 1.8Z"/>
-          <path d="M11.5 25.5C8.2 29.5 6.4 36.5 6.6 43.5c.1 3.2 2.3 3.6 3.2.8 1.4-4.4 3-11.4 3.6-15.8.3-2.6-.6-4.6-1.9-3z"/>
-        </g>
-        <!-- Two foot positions, alternated down the line: one mid-stride with
-             the front foot reaching ahead, one with the feet together. A single
-             pose repeated five times reads as five birds standing still, and
-             the point of the frieze is that they are walking. -->
-        <g id="pgA">
-          <use href="#pgbody"/>
-          <path d="M17.5 62.6l-8 2.2c-1.7.5-1.4 2.9.4 3l9 .4c1.4.1 2.4-1.3 2-2.7l-.6-2.1c-.3-1-1.3-1.5-2.8-.8z"/>
-          <path d="M30.5 62.6l11 2.4c1.8.4 1.6 3-.3 3.1l-11.6.6c-1.5.1-2.6-1.3-2.2-2.8l.6-2.3c.3-1.1 1.4-1.6 2.5-1z"/>
-        </g>
-        <g id="pgB">
-          <use href="#pgbody"/>
-          <path d="M21.5 62.6l-6 2.2c-1.7.6-1.4 3 .4 3.1l7.6.4c1.5.1 2.5-1.3 2.1-2.8l-.6-2.1c-.3-1-1.3-1.5-3.5-.8z"/>
-          <path d="M28 63l7 2.3c1.7.6 1.4 3-.4 3.1l-8 .3c-1.5.1-2.5-1.3-2.1-2.8l.6-2.1c.3-1 1.3-1.5 2.9-.8z"/>
-        </g>
-        <g id="tr"><path d="M0 0l3.6 4.6H-3.6z"/></g>
-      </defs>
-      <g class="pengwalk__tracks">
-        <use href="#tr" x="110" y="104"/>
-        <use href="#tr" x="158" y="94"/>
-        <use href="#tr" x="208" y="104"/>
-        <use href="#tr" x="260" y="94"/>
-        <use href="#tr" x="314" y="104"/>
-        <use href="#tr" x="370" y="94"/>
-        <use href="#tr" x="428" y="104"/>
-        <use href="#tr" x="490" y="94"/>
-        <use href="#tr" x="554" y="104"/>
-        <use href="#tr" x="620" y="94"/>
-        <use href="#tr" x="690" y="104"/>
-        <use href="#tr" x="762" y="94"/>
-      </g>
-      <g class="pengwalk__birds">
-        <use href="#pgA" transform="translate(800 41.4) scale(0.92)"/>
-        <use href="#pgB" transform="translate(878 65.9) scale(0.56)"/>
-        <use href="#pgB" transform="translate(944 38.7) scale(0.96)"/>
-        <use href="#pgA" transform="translate(1030 40.8) scale(0.93)"/>
-        <use href="#pgB" transform="translate(1114 36.0) scale(1)"/>
-      </g>
-    </svg>
-  </div>
 </section>
 
 <!-- ============================ 5 · OWN IT ============================
