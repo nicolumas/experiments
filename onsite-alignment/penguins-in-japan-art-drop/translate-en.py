@@ -94,8 +94,7 @@ T = {
     '>21.–22. DEZEMBER<': '>21–22 DECEMBER<',
     '>NICHT MEHR ERHÄLTLICH<': '>NO LONGER AVAILABLE<',
     '21. und 22. Dezember 2026': '21 and 22 December 2026',
-    'Nur am 21. und 22. Dezember, bis 23:59 Uhr. Geliefert noch vor Weihnachten.':
-        'Only on 21 and 22 December, until 23:59. Delivered before Christmas.',
+    'Nur am 21. und 22. Dezember, bis 23:59 Uhr.': 'Only on 21 and 22 December, until 23:59.',
     '€ 299, nur am 21. und 22. Dezember bis 23:59 Uhr, geliefert noch vor Weihnachten. Danach ist Penguins in Japan nicht mehr erhältlich.':
         '€ 299, only on 21 and 22 December until 23:59, delivered before Christmas. After that Penguins in Japan is no longer available.',
     'Zwei Tage. 400 Exemplare.': 'Two days. 400 pieces.',
@@ -108,9 +107,7 @@ T = {
     '>Preis<': '>Price<',
 
     # --- the work --------------------------------------------------------
-    'Limitierte Edition': 'Limited edition',
-    'Vor der Kulisse des Fuji zieht eine Pinguinfamilie durch ein verschneites japanisches Dorf. Robert Jahns lässt darin Wirklichkeit und Fantasie verschmelzen.':
-        'Against the backdrop of Mount Fuji, a family of penguins walks through a snow-covered Japanese village. In it, Robert Jahns lets reality and imagination merge.',
+    'Garantierte Lieferung vor Weihnachten': 'Guaranteed delivery before Christmas',
     '>WERK<': '>WORK<',
     '>EDITION<': '>EDITION<',
     '>FORMAT<': '>FORMAT<',

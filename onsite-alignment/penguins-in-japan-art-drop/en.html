@@ -440,6 +440,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 /* 11px, not 16: with four rows instead of six the list reads as one block
    rather than a long form, and the panel lost about 300px of height. */
 .work-block__panel .specs__row{padding-block:11px;gap:24px}
+/* Carries the hairline rhythm of the spec rows on, so the promise reads as the
+   last fact in the list rather than as a banner stuck underneath it. */
+.work-block__promise{color:var(--text-inverse);margin:0;padding-top:16px;
+  border-top:1px solid var(--border-subtle);border-top-color:rgba(244,237,226,.16)}
 .work-block__panel .specs dt{font-size:11px;letter-spacing:.1em;color:var(--text-tertiary)}
 .work-block__panel .specs dd{font-size:16px;line-height:1.6;color:var(--text-inverse)}
 .work-block__panel .nl__label{font-size:11px;letter-spacing:.1em;color:var(--text-tertiary);margin-bottom:8px}
@@ -1022,14 +1026,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 
     <div class="work-block__panel" data-reveal-group>
 
-      <p><span class="chip">Limited edition</span></p>
-
       <div class="work-block__urgency">
         <p class="t-ui work-block__cdlabel" id="work-cd-label">THE SALE STARTS IN</p>
         <span class="cd" id="cd-work" aria-live="off"></span>
       </div>
-
-      <p class="t-body work-block__intro">Against the backdrop of Mount Fuji, a family of penguins walks through a snow-covered Japanese village. In it, Robert Jahns lets reality and imagination merge.</p>
 
       <dl class="specs">
         <div class="specs__row"><dt class="t-ui">WORK</dt><dd class="t-body-s">Penguins in Japan, 2026</dd></div>
@@ -1038,13 +1038,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{
         <div class="specs__row"><dt class="t-ui">FINISH</dt><dd class="t-body-s">Photographic print under glossy acrylic glass, frameless</dd></div>
       </dl>
 
+      <p class="t-body work-block__promise" data-phases="ANNOUNCE PUBLIC">Guaranteed delivery before Christmas</p>
+
       <!-- buy (PUBLIC) -->
       <div class="action" data-phases="PUBLIC">
         <p class="t-ui action__pricelabel">Price</p>
         <p class="action__price">€ 299</p>
         <a class="btn btn--primary btn--full" href="#" target="_self"
            data-buy="work" data-ablyft-goal="drop_click_buy">SECURE THE WORK</a>
-        <p class="t-body-s action__micro">Only on 21 and 22 December, until 23:59. Delivered before Christmas.</p>
+        <p class="t-body-s action__micro">Only on 21 and 22 December, until 23:59.</p>
       </div>
 
       <!-- ENDED — this drop closes for good. The work is gone at any price, so
