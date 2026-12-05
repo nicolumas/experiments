@@ -13,7 +13,7 @@
  *   2  zero horizontal overflow at 320 / 390 / 430 / 768 / 1024 / 1440 / 1920
  *   3  hero lockup above the fold, phones and short desktop windows alike
  *   4  hero geometry and per-line lockup rects, for check-hero-scrim.py
- *   5  AA contrast across 4 phases x {390, 1440} — reveal transitions are
+ *   5  AA contrast across 3 phases x {390, 1440} — reveal transitions are
  *      killed first, because a transition still in flight reports every
  *      element at exactly 1:1 and looks like a total failure. The hero lockup
  *      is excluded here and measured by check-hero-scrim.py instead, which
@@ -41,7 +41,7 @@ const LAUNCH = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PA
 
 
 const URL_BASE = process.argv[2] || 'http://localhost:8947/penguins-art-drop.html';
-const PHASES = ['ANNOUNCE', 'EARLY_ACCESS', 'PUBLIC', 'ENDED'];
+const PHASES = ['ANNOUNCE', 'PUBLIC', 'ENDED'];
 
 /* What is still not photographed: nothing, since the Stills delivery of
  * 05.12.2026. The check stays armed and now asserts the EMPTY set, so a panel

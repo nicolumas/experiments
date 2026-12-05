@@ -81,15 +81,13 @@ T = {
     # hours, so the page says two days and prints 21 and 22 December instead.
     'ART DROP · 21. UND 22. DEZEMBER · GARANTIERTE LIEFERUNG VOR WEIHNACHTEN':
         'ART DROP · 21 AND 22 DECEMBER · GUARANTEED DELIVERY BEFORE CHRISTMAS',
-    'EARLY ACCESS · NOCH RECHTZEITIG ZU WEIHNACHTEN · ENDET AM 22. DEZEMBER':
-        'EARLY ACCESS · STILL IN TIME FOR CHRISTMAS · ENDS ON 22 DECEMBER',
     'DAS LETZTE WERK VOR WEIHNACHTEN · NUR AM 21. UND 22. DEZEMBER':
         'THE LAST WORK BEFORE CHRISTMAS · ONLY ON 21 AND 22 DECEMBER',
     'DER ART DROP IST VORBEI · PENGUINS IN JAPAN IST NICHT MEHR ERHÄLTLICH':
         'THE ART DROP IS OVER · PENGUINS IN JAPAN IS NO LONGER AVAILABLE',
     'Art Drop am 21. und 22. Dezember 2026, bis 23:59 Uhr':
         'Art Drop on 21 and 22 December 2026, until 23:59',
-    'EARLY ACCESS IN': 'EARLY ACCESS IN',
+    'DER VERKAUF STARTET IN': 'THE SALE STARTS IN',
     'DER DROP ENDET IN': 'THE DROP ENDS IN',
     'DER DROP IST VORBEI': 'THE DROP IS OVER',
     '>NUR ZWEI TAGE<': '>ONLY TWO DAYS<',
@@ -128,24 +126,24 @@ T = {
 
     # --- newsletter ------------------------------------------------------
     'E-Mail-Adresse': 'Email address',
-    'FÜR EARLY ACCESS ANMELDEN': 'SIGN UP FOR EARLY ACCESS',
+    'ZUM START ERINNERN LASSEN': 'REMIND ME AT THE START',
     'ZUM NEWSLETTER ANMELDEN': 'SIGN UP FOR THE NEWSLETTER',
     'JETZT ANMELDEN': 'SIGN UP NOW',
     'Bitte gib eine gültige E-Mail-Adresse ein.': 'Please enter a valid email address.',
-    'Wir melden uns einmal, am 21. Dezember um 08:00 Uhr, bevor die Edition öffentlich verfügbar ist. LUMAS schützt deine Daten (':
-        'We will contact you once, on 21 December at 08:00, before the edition opens to the public. LUMAS protects your data (',
+    'Wir melden uns einmal, am 21. Dezember um 12:00 Uhr, sobald die Edition verfügbar ist. LUMAS schützt deine Daten (':
+        'We will contact you once, on 21 December at 12:00, as soon as the edition is available. LUMAS protects your data (',
     'LUMAS schützt deine Daten (': 'LUMAS protects your data (',
     'Datenschutzerklärung': 'Privacy policy',
     'Du bist dabei.': 'You are in.',
-    'Deine Einladung zum Early Access erreicht dich am 21. Dezember um 08:00 Uhr.':
-        'Your Early Access invitation reaches you on 21 December at 08:00.',
+    'Deine Erinnerung erreicht dich am 21. Dezember um 12:00 Uhr.':
+        'Your reminder reaches you on 21 December at 12:00.',
     'Wir melden uns, sobald der nächste Art Drop startet.':
         'We will be in touch as soon as the next Art Drop begins.',
     'Wir melden uns, sobald es losgeht.': 'We will be in touch as soon as it starts.',
     'Mehr von Robert Jahns ansehen →': 'See more by Robert Jahns →',
-    'Melde dich an und erhalte am 21. Dezember um 08:00 Uhr Zugang,':
-        'Sign up and get access on 21 December at 08:00,',
-    'bevor die Edition öffentlich verfügbar ist.': 'before the edition opens to the public.',
+    'Melde dich an und wir erinnern dich am 21. Dezember um 12:00 Uhr,':
+        'Sign up and we will remind you on 21 December at 12:00,',
+    'sobald die Edition verfügbar ist.': 'as soon as the edition is available.',
 
     # --- the one execution -------------------------------------------------
     'Eine Ausführung, von Hand gefertigt.': 'One finish, made by hand.',

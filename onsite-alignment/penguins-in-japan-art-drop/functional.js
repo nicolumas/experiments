@@ -65,8 +65,9 @@ const ok=(c,m)=>console.log((c?'  PASS  ':'  FAIL  ')+m);
  // --- dev switcher + simulated clock ----------------------------------
  await m.goto(U+'?dev=1'); await m.waitForTimeout(700);
  const buttons=await m.$$eval('#dev button',bs=>bs.map(b=>b.textContent));
- ok(buttons.join(',')==='ANNOUNCE,EARLY_ACCESS,PUBLIC,ENDED','dev switcher renders all four phases');
- await m.click('#dev button:nth-child(3)'); // PUBLIC
+ ok(buttons.join(',')==='ANNOUNCE,PUBLIC,ENDED','dev switcher renders all three phases');
+ // PUBLIC is the SECOND button now that there is no early access phase.
+ await m.click('#dev button:nth-child(2)'); // PUBLIC
  await m.waitForTimeout(700);
  const meta=await m.$eval('.dev__meta',e=>e.textContent);
  const cd=await m.$eval('#cd-close',e=>e.textContent.replace(/\s+/g,' ').trim());
