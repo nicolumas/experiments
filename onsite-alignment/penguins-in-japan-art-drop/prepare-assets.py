@@ -43,11 +43,12 @@ ARTWORK_OUT = 'work-penguins.jpg'
 
 # ------------------------------------------------------------- the three hangs
 # (file, measured artwork box as fractions of the master: x0, y0, x1, y1)
-HERO_MASTER = 'ChatGPT Image Dec 1, 2026, 10_26_07 PM.png'   # green library
-HERO_ART_BOX = (0.390, 0.210, 0.685, 0.480)
+# The hero, chosen by the client on 05.12.2026.
+HERO_MASTER = 'Cosy Winter Village Holiday Living Room-1.png'  # walnut sideboard
+HERO_ART_BOX = (0.405, 0.285, 0.645, 0.510)
 
-ROOM_A = 'Cosy Winter Village Holiday Living Room-1.png'     # walnut sideboard
-ROOM_A_BOX = (0.405, 0.285, 0.645, 0.510)
+LIBRARY = 'ChatGPT Image Dec 1, 2026, 10_26_07 PM.png'       # green library
+LIBRARY_BOX = (0.390, 0.210, 0.685, 0.480)
 
 ROOM_B = 'Cosy Winter-Glow Holiday Lounge-2.png'             # green sofa, marble
 ROOM_B_BOX = (0.455, 0.205, 0.700, 0.465)
@@ -71,11 +72,12 @@ STILL_GLOSS = 'Stills/5.jpg'            # the acrylic catching the light
 STILL_EDGE = 'Stills/7.jpg'             # macro of the frameless edge
 STILL_GLOVES = 'Stills/9.jpg'           # handled in LUMAS cotton gloves
 
-# Why the green library is the hero and not one of the other two: the lockup
-# sits bottom-left and is ~365px wide at 1024, so it needs a dark, quiet lower
-# left corner. Both other renders put a bright cream throw there. This one has
-# a dark green wall and a bookcase, and its work also sits highest in frame
-# (y 0.21) which leaves the most room below it for the scrim.
+# The hero is the client's pick. It is not the one geometry would have chosen:
+# the lockup sits bottom-left and is ~365px wide at 1024, and this render puts a
+# cream throw and a burgundy sofa exactly there, where the green library had a
+# dark wall and a bookcase. The work also hangs lower (y 0.285 against 0.210),
+# leaving less wall below it for the scrim. check-hero-scrim.py measures what
+# that costs; see the README.
 
 # (output, source, target w, h, crop mode, artwork box or None)
 # crop modes: 'whole' = the master as delivered; 'ratio' = a centred crop to the
@@ -90,8 +92,8 @@ DERIVED = [
     # reached into the scrim band.
     ('hero-room-portrait.jpg',  STILL_ROOM_PLAIN,  922, 1229, 'bottom', STILL_ROOM_PLAIN_BOX),
     ('room-01.jpg',             STILL_ROOM_LAMP,   966,  644, 'centre-on-art', STILL_ROOM_LAMP_BOX),
-    ('room-02.jpg',             ROOM_A,           1448,  965, 'ratio',  ROOM_A_BOX),
-    ('room-03.jpg',             ROOM_B,           1448,  965, 'ratio',  ROOM_B_BOX),
+    ('room-02.jpg',             ROOM_B,           1448,  965, 'ratio',  ROOM_B_BOX),
+    ('room-03.jpg',             LIBRARY,          1448,  965, 'ratio',  LIBRARY_BOX),
     # Craft macros of the physical edition. A detail shot of the object is a
     # deliberate treatment, not a crop of the artwork: the work itself is shown
     # complete in the buy box and in every hanging.

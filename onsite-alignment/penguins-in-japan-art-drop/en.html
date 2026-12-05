@@ -971,12 +971,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{
      Opens on the work already hanging in a room. No object-on-white, no specs:
      the first screen is evidence.
 
-     The hero is the green-library render from the design folder (01.12.2026).
-     It was chosen over the other two hangs by geometry, not taste: the lockup
-     sits bottom-left and is ~365px wide at 1024, so it needs a dark, quiet
-     lower-left corner, and the other two renders both put a bright cream throw
-     there. This one also hangs the work highest in frame (top at 21%), which
-     leaves the most wall below it for the scrim.
+     The hero is the walnut-sideboard render, picked by the client on
+     05.12.2026. It is not the one geometry would have chosen: the lockup sits
+     bottom-left and is ~365px wide at 1024, and this render puts a cream throw
+     and a burgundy sofa exactly there. The work also hangs lower than in the
+     library render (top at 28.5% against 21%), leaving less wall below it for
+     the scrim. check-hero-scrim.py measures what that costs.
 
      The master is 4:3, not 16:9, so a wide desktop hero crops it hard
      vertically. setHeroCrop() derives object-position from the measured work
@@ -990,8 +990,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{
     <source media="(max-width:767px)" srcset="hero-room-portrait.jpg" width="922" height="1229">
     <img class="proof__img" src="hero-room.jpg" width="1448" height="1086"
          fetchpriority="high" decoding="async"
-         alt="Penguins in Japan by Robert Jahns, frameless on the wall of a dark green library, a leather armchair and a throw in front of it, branches of red berries and wrapped gifts to the right."
-         data-fallback="ROOM · LIBRARY · 4:3">
+         alt="Penguins in Japan by Robert Jahns, frameless above a walnut sideboard, a burgundy sofa and branches of red berries to the left, a brass lamp and a decorated Christmas tree to the right."
+         data-fallback="ROOM · SIDEBOARD · 4:3">
   </picture>
   <div class="wrap proof__wrap">
     <div class="proof__lockup">
@@ -1320,16 +1320,16 @@ a:focus-visible,button:focus-visible,input:focus-visible{
         <figure class="carousel__slide">
           <div class="room__media media framed">
             <img src="room-02.jpg" width="1448" height="965" loading="lazy" decoding="async"
-                 alt="Penguins in Japan above a walnut sideboard, branches of red berries in a vase to the left, a brass lamp and a decorated Christmas tree to the right."
-                 data-fallback="ROOM · SIDEBOARD · 3:2">
+                 alt="Penguins in Japan above a marble console, a green velvet sofa and a brass lamp to the left, candles and a decorated Christmas tree to the right."
+                 data-fallback="ROOM · CONSOLE · 3:2">
           </div>
         </figure>
 
         <figure class="carousel__slide">
           <div class="room__media media framed">
             <img src="room-03.jpg" width="1448" height="965" loading="lazy" decoding="async"
-                 alt="Penguins in Japan above a marble console, a green velvet sofa and a brass lamp to the left, candles and a decorated Christmas tree to the right."
-                 data-fallback="ROOM · CONSOLE · 3:2">
+                 alt="Penguins in Japan on the wall of a dark green library, a leather armchair and a throw in front of it, branches of red berries and wrapped gifts to the right."
+                 data-fallback="ROOM · LIBRARY · 3:2">
           </div>
         </figure>
 
@@ -1986,7 +1986,7 @@ $$('[data-carousel]').forEach(root => {
    as on the previous build: a brightness or warmth mask latches onto the
    windows, the lamp shades and the candles. */
 const HERO_ART = {
-  landscape: { top: 0.210, bottom: 0.480 },
+  landscape: { top: 0.285, bottom: 0.510 },
   portrait:  { top: 0.106, bottom: 0.522 }
 };
 const heroArt = src => /portrait/.test(src || '') ? HERO_ART.portrait : HERO_ART.landscape;

@@ -251,10 +251,10 @@ T = {
         'aria-label="Penguins in Japan in the room, image gallery"',
 
     # --- alt text ---------------------------------------------------------
-    'Penguins in Japan von Robert Jahns, rahmenlos an der Wand einer dunkelgrünen Bibliothek, davor ein Ledersessel mit Decke, rechts Zweige mit roten Beeren und Geschenke.':
-        'Penguins in Japan by Robert Jahns, frameless on the wall of a dark green library, a leather armchair and a throw in front of it, branches of red berries and wrapped gifts to the right.',
-    'Penguins in Japan über einem Sideboard aus Nussbaum, links Zweige mit roten Beeren in einer Vase, rechts eine Messinglampe und ein geschmückter Weihnachtsbaum.':
-        'Penguins in Japan above a walnut sideboard, branches of red berries in a vase to the left, a brass lamp and a decorated Christmas tree to the right.',
+    'Penguins in Japan von Robert Jahns, rahmenlos über einem Sideboard aus Nussbaum, links ein burgunderrotes Sofa und Zweige mit roten Beeren, rechts eine Messinglampe und ein geschmückter Weihnachtsbaum.':
+        'Penguins in Japan by Robert Jahns, frameless above a walnut sideboard, a burgundy sofa and branches of red berries to the left, a brass lamp and a decorated Christmas tree to the right.',
+    'Penguins in Japan an der Wand einer dunkelgrünen Bibliothek, davor ein Ledersessel mit Decke, rechts Zweige mit roten Beeren und Geschenke.':
+        'Penguins in Japan on the wall of a dark green library, a leather armchair and a throw in front of it, branches of red berries and wrapped gifts to the right.',
     'Penguins in Japan über einer Marmorkonsole, links ein grünes Samtsofa und eine Messinglampe, rechts Kerzen und ein geschmückter Weihnachtsbaum.':
         'Penguins in Japan above a marble console, a green velvet sofa and a brass lamp to the left, candles and a decorated Christmas tree to the right.',
     'Penguins in Japan von Robert Jahns: eine Pinguinfamilie zieht durch ein verschneites japanisches Dorf, dahinter der Fuji vor zartrosa Abendhimmel, warmes Licht in den Fenstern.':
@@ -276,8 +276,8 @@ T = {
 
     # --- fallback labels (and the placeholder panels they name) -----------
     'WERK · PENGUINS IN JAPAN': 'WORK · PENGUINS IN JAPAN',
-    'RAUM · BIBLIOTHEK · 4:3': 'ROOM · LIBRARY · 4:3',
-    'RAUM · SIDEBOARD · 3:2': 'ROOM · SIDEBOARD · 3:2',
+    'RAUM · SIDEBOARD · 4:3': 'ROOM · SIDEBOARD · 4:3',
+    'RAUM · BIBLIOTHEK · 3:2': 'ROOM · LIBRARY · 3:2',
     'RAUM · KONSOLE · 3:2': 'ROOM · CONSOLE · 3:2',
     'DETAIL · ACRYLGLAS · 3:2': 'DETAIL · ACRYLIC GLASS · 3:2',
     'DETAIL · HANDARBEIT · 3:2': 'DETAIL · HANDWORK · 3:2',

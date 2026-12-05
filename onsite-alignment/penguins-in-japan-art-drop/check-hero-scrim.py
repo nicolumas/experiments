@@ -69,7 +69,7 @@ PORTRAIT = 'hero-room-portrait.jpg'
 # plain wall (Stills/2), cropped to the BOTTOM of that master. Neither carries
 # incidental wall art.
 MASTER_ARTWORKS = {
-    'Penguins in Japan, on the wall': (0.390, 0.210, 0.685, 0.480),
+    'Penguins in Japan, on the wall': (0.405, 0.285, 0.645, 0.510),
 }
 PORTRAIT_ARTWORKS = {
     'Penguins in Japan, on the wall': (0.115, 0.106, 0.855, 0.522),
