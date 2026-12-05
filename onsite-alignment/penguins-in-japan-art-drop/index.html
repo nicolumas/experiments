@@ -789,7 +789,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
      So below 1800 the mask is full to 33% and gone by 36%, which clears the
      lockup and stops short of the work at both 768 and 1024+. */
   .proof::after{height:56%;
-                background:linear-gradient(to top,rgba(20,19,17,.58) 0%,rgba(20,19,17,.52) 70%,rgba(20,19,17,0) 100%);
+                background:linear-gradient(to top,rgba(20,19,17,.66) 0%,rgba(20,19,17,.60) 70%,rgba(20,19,17,0) 100%);
                 -webkit-mask-image:linear-gradient(to right,#000 0%,#000 33%,rgba(0,0,0,0) 36%);
                 mask-image:linear-gradient(to right,#000 0%,#000 33%,rgba(0,0,0,0) 36%)}
 }
@@ -1986,6 +1986,14 @@ const HERO_ART = {
 const heroArt = src => /portrait/.test(src || '') ? HERO_ART.portrait : HERO_ART.landscape;
 const HERO_INSET = 0.02;                          // a sliver of air kept around it
 
+/* Where the work's own centre should sit in the hero, as a fraction of the
+   visible height. 0.5 centres it. The Pillow build effectively used 1.0, the
+   largest value that still kept the sculpture in frame, because it bought the
+   darkest floor behind the lockup; here that left the work pinned to the top
+   of the frame with 468px of sideboard under it. The clamps below still win:
+   the work is never cropped, whatever this asks for. */
+const HERO_ALIGN = 0.5;
+
 (() => {
   const proof = document.querySelector('.proof');
   const img = document.querySelector('.proof__img');
@@ -2004,10 +2012,12 @@ const HERO_INSET = 0.02;                          // a sliver of air kept around
     if (cropped > 0.5) {
       const top = (art.top - HERO_INSET) * nh;
       const bottom = (art.bottom + HERO_INSET) * nh;
-      const upper = Math.min(1, Math.max(0, top / cropped));
-      const lower = Math.min(1, Math.max(0, (bottom - visible) / cropped));
-      // upper is the most floor we can show without clipping the work's top
-      py = upper >= lower ? upper
+      const upper = Math.min(1, Math.max(0, top / cropped));          // keeps the top in
+      const lower = Math.min(1, Math.max(0, (bottom - visible) / cropped)); // keeps the bottom in
+      // Where HERO_ALIGN asks the work's centre to land, then clamped into the
+      // band that keeps the whole work in frame.
+      const wanted = ((art.top + art.bottom) / 2 * nh - HERO_ALIGN * visible) / cropped;
+      py = upper >= lower ? Math.min(upper, Math.max(lower, wanted))
         // too wide and short for the work to fit at all: centre it, which at
         // least crops top and bottom equally instead of beheading it
         : Math.min(1, Math.max(0, ((top + bottom) / 2 - visible / 2) / cropped));
