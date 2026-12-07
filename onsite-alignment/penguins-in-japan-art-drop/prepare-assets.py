@@ -87,8 +87,6 @@ PORTRAIT_HEAD = (0.240, 0.030, 0.740, 0.780)
 # in two real rooms, macros of the acrylic surface and its frameless edge, and
 # the piece being handled in LUMAS gloves. They take precedence over the
 # renders wherever both would serve, because they are the thing itself.
-STILL_ROOM_LAMP = 'Stills/1.jpg'        # warm room, sideboard and lamp below
-STILL_ROOM_LAMP_BOX = (0.165, 0.195, 0.905, 0.500)
 STILL_ROOM_PLAIN = 'Stills/2.jpg'       # plain warm wall, even light
 STILL_ROOM_PLAIN_BOX = (0.115, 0.335, 0.855, 0.645)
 STILL_GLOSS = 'Stills/5.jpg'            # the acrylic catching the light
@@ -110,7 +108,6 @@ DERIVED = [
     # is where the lockup and its scrim sit. Centred, the work's lower edge
     # reached into the scrim band.
     ('hero-room-portrait.jpg',  STILL_ROOM_PLAIN,  922, 1229, 'bottom', STILL_ROOM_PLAIN_BOX),
-    ('room-01.jpg',             STILL_ROOM_LAMP,   966,  644, 'centre-on-art', STILL_ROOM_LAMP_BOX),
     ('room-02.jpg',             ROOM_KITCHEN,     1448,  965, 'centre-on-art', ROOM_KITCHEN_BOX),
     ('room-03.jpg',             ROOM_HALL,        1448,  965, 'centre-on-art', ROOM_HALL_BOX),
     ('room-04.jpg',             ROOM_LEANING,     1448,  965, 'centre-on-art', ROOM_LEANING_BOX),
@@ -269,7 +266,10 @@ def draw_placeholder(name, w, h, label, dark=False):
     print(f'  {name:28s} {w}x{h}  ratio {w / h:.3f}  {out.stat().st_size // 1024} KB   PLACEHOLDER')
 
 
-RETIRED = ['room-05.jpg', 'detail-signature.jpg']
+# room-01 was Stills/1: the work on a bare wall, no room around it and no
+# light to speak of. Dropped 07.12.2026 with the second image delivery —
+# the rail is about the work in a home, and three frames now do that.
+RETIRED = ['room-01.jpg', 'room-05.jpg', 'detail-signature.jpg']
 
 
 def main():
