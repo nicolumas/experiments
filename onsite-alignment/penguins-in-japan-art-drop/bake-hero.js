@@ -69,13 +69,18 @@ const ENDED = [
     name: 'hero-ende-500x320.jpg',  w: 500,  h: 320, src: LANDSCAPE, eyebrow: 14, title: 34, pad: 22, gap: 9,  phone: true },
 ];
 
+/* Mixed case, not caps. The Website chapter is explicit for the designed image
+ * surfaces of the site: "All caps is NEVER permitted, not even for single
+ * words; the only exception is the brand name LUMAS." It writes that for the
+ * homepage teaser carousel, and this is a campaign hero rather than a carousel
+ * slide, but it is the same kind of surface and the rule costs nothing here. */
 const COPY = {
   de: { suffix: '', lang: 'de',
-        buy: ['ART DROP', 'Robert Jahns', 'NUR ZWEI TAGE', '21.–22. DEZEMBER'],
-        ended: ['ART DROP', 'Robert Jahns'] },
+        buy: ['Art Drop', 'Robert Jahns', 'Nur zwei Tage', '21.–22. Dezember'],
+        ended: ['Art Drop', 'Robert Jahns'] },
   en: { suffix: '-en', lang: 'en',
-        buy: ['ART DROP', 'Robert Jahns', 'ONLY TWO DAYS', '21–22 DECEMBER'],
-        ended: ['ART DROP', 'Robert Jahns'] },
+        buy: ['Art Drop', 'Robert Jahns', 'Only two days', '21–22 December'],
+        ended: ['Art Drop', 'Robert Jahns'] },
 };
 
 /* Where the work's own centre should sit in the frame. The clamps below still
@@ -185,7 +190,7 @@ function page(t, lines, lang, mode, reach) {
   #lock p + p{margin-top:${t.gap}px}
   #lock span{display:inline-block}
   .eb{font-family:'Helvetica Now Display','Archivo',sans-serif;font-weight:700;
-      font-size:${t.eyebrow}px;letter-spacing:.14em;line-height:1.3}
+      font-size:${t.eyebrow}px;letter-spacing:.02em;line-height:1.3}
   .nm{font-family:'UtileDisplay','Utile Display',Georgia,serif;font-weight:400;
       font-size:${t.title}px;line-height:1.02;letter-spacing:-.015em}
 </style></head><body>

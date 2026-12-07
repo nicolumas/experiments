@@ -33,7 +33,6 @@ import sys
 SRC = pathlib.Path(__file__).with_name('penguins-art-drop.html')
 OUT = pathlib.Path(__file__).with_name('penguins-art-drop-en.html')
 
-NB = ' '
 
 
 def _flex(key):
@@ -81,8 +80,7 @@ T = {
     # hours, so the page says two days and prints 21 and 22 December instead.
     'ART DROP · 21. UND 22. DEZEMBER · GARANTIERTE LIEFERUNG VOR WEIHNACHTEN':
         'ART DROP · 21 AND 22 DECEMBER · GUARANTEED DELIVERY BEFORE CHRISTMAS',
-    'DAS LETZTE WERK VOR WEIHNACHTEN · NUR AM 21. UND 22. DEZEMBER':
-        'THE LAST WORK BEFORE CHRISTMAS · ONLY ON 21 AND 22 DECEMBER',
+    'DAS LETZTE WERK VOR WEIHNACHTEN': 'THE LAST WORK BEFORE CHRISTMAS',
     'DER ART DROP IST VORBEI · PENGUINS IN JAPAN IST NICHT MEHR ERHÄLTLICH':
         'THE ART DROP IS OVER · PENGUINS IN JAPAN IS NO LONGER AVAILABLE',
     'Art Drop am 21. und 22. Dezember 2026, bis 23:59 Uhr':
@@ -104,15 +102,16 @@ T = {
     'hero-ende-1920x600.jpg': 'hero-ende-1920x600-en.jpg',
     '21. und 22. Dezember 2026': '21 and 22 December 2026',
     'Nur am 21. und 22. Dezember, bis 23:59 Uhr.': 'Only on 21 and 22 December, until 23:59.',
-    '€ 299, nur am 21. und 22. Dezember bis 23:59 Uhr, geliefert noch vor Weihnachten. Danach ist Penguins in Japan nicht mehr erhältlich.':
-        '€ 299, only on 21 and 22 December until 23:59, delivered before Christmas. After that Penguins in Japan is no longer available.',
-    'Zwei Tage. 400 Exemplare.': 'Two days. 400 pieces.',
+    '€ 299, geliefert noch vor Weihnachten. Danach ist Penguins in Japan nicht mehr erhältlich.':
+        '€ 299, delivered before Christmas. After that Penguins in Japan is no longer available.',
+    'Zwei Tage. 400 Exemplare.': 'Two days. 400 editions.',
+    '400 Exemplare, handsigniert.': '400 editions, hand-signed.',
     'Der Art Drop ist vorbei.': 'The Art Drop is over.',
     'Der Art Drop ist vorbei': 'The Art Drop is over',
     'Penguins in Japan war auf 400 Exemplare limitiert und nur am 21. und 22. Dezember erhältlich.':
-        'Penguins in Japan was limited to 400 pieces and available only on 21 and 22 December.',
-    'Penguins in Japan war auf 400 Exemplare limitiert. Melde dich an, um den nächsten Art Drop nicht zu verpassen.':
-        'Penguins in Japan was limited to 400 pieces. Sign up so you do not miss the next Art Drop.',
+        'Penguins in Japan was limited to 400 editions and available only on 21 and 22 December.',
+    'Penguins in Japan war auf 400 Exemplare limitiert. Melde dich an, und wir sagen dir, wenn der nächste Art Drop kommt.':
+        'Penguins in Japan was limited to 400 editions. Sign up and we will tell you when the next Art Drop comes.',
     '>Preis<': '>Price<',
 
     # --- the work --------------------------------------------------------
@@ -123,7 +122,7 @@ T = {
     '>AUSFÜHRUNG<': '>FINISH<',
     '>SIGNATUR<': '>SIGNATURE<',
     '>VERFÜGBAR<': '>AVAILABLE<',
-    'Handsigniert, limitiert auf 400 Exemplare': 'Hand-signed, limited to 400 pieces',
+    'Handsigniert, limitiert auf 400 Exemplare': 'Hand-signed, limited to 400 editions',
     'Fotografischer Abzug unter glänzendem Acrylglas, rahmenlos':
         'Photographic print under glossy acrylic glass, frameless',
     'Handsigniert, mit Echtheitszertifikat': 'Hand-signed, with a certificate of authenticity',
@@ -153,18 +152,18 @@ T = {
 
     # --- the one execution -------------------------------------------------
     'Eine Ausführung, von Hand gefertigt.': 'One finish, made by hand.',
-    'Für diesen Art Drop gibt es genau eine Ausführung, und sie ist entschieden, bevor du sie siehst: 80 × 60 cm, kaschiert unter glänzendem Acrylglas, rahmenlos.':
-        'This Art Drop comes in exactly one finish, and it is settled before you see it: 80 × 60 cm, laminated under glossy acrylic glass, frameless.',
+    'Für diesen Art Drop gibt es genau eine Ausführung. Sie steht fest, bevor du sie siehst: 80 × 60 cm, kaschiert unter glänzendem Acrylglas, rahmenlos.':
+        'This Art Drop comes in exactly one finish. It is settled before you see it: 80 × 60 cm, laminated under glossy acrylic glass, frameless.',
     'Glänzendes Acrylglas': 'Glossy acrylic glass',
     'Der fotografische Abzug wird unter glänzendes Acrylglas kaschiert. Die Oberfläche gibt dem Motiv Tiefe und Leuchtkraft, besonders in den Schneeflächen und im Abendhimmel.':
         'The photographic print is laminated under glossy acrylic glass. The surface gives the image depth and luminosity, most of all in the fields of snow and the evening sky.',
     'Rahmenlos, handgefertigt': 'Frameless, handmade',
-    'Die Edition kommt ohne Rahmen an die Wand. Nichts steht zwischen dem Bild und dem Raum, und das Format bleibt, wie der Künstler es angelegt hat: 80 × 60 cm.':
-        'The edition goes on the wall without a frame. Nothing stands between the image and the room, and the format stays as the artist set it: 80 × 60 cm.',
-    'In Galeriequalität gefertigt': 'Made to gallery standard',
+    'Die Edition kommt ohne Rahmen an die Wand. Nichts steht zwischen dem Bild und dem Raum. Das Format bleibt, wie der Künstler es angelegt hat: 80 × 60 cm.':
+        'The edition goes on the wall without a frame. Nothing stands between the image and the room. The format stays as the artist set it: 80 × 60 cm.',
+    'In Galeriequalität gefertigt': 'Made to gallery quality',
     'Jedes der 400 Exemplare wird von Hand gefertigt, geprüft und handsigniert. Das beiliegende Echtheitszertifikat nennt die Nummer deines Exemplars.':
-        'Each of the 400 pieces is made, checked and hand-signed in the studio. The certificate of authenticity that comes with it carries the number of your piece.',
-    'MEHR DETAILS': 'MORE DETAILS',
+        'Each of the 400 editions is made, checked and hand-signed. The certificate of authenticity that comes with it carries the number of your edition.',
+    'ZUR AUSFÜHRUNG': 'THE FINISH',
 
     # --- voice -----------------------------------------------------------
     'Der Künstler': 'The artist',
@@ -172,8 +171,8 @@ T = {
         'He builds worlds that do not exist, and makes them look real.',
     '„In meinen Werken stecken viele Emotionen und in jeder neuen Kreation steckt ein Stück meiner Seele.“':
         '“There is a lot of emotion in my works, and a piece of my soul in every new creation.”',
-    'Robert Jahns lebt und arbeitet in Hamburg. Mit 15 entdeckte er Fotografie und Bildbearbeitung, daraus wurde ein Stil, den er seit vielen Jahren beibehält: farbstarke Fotomontagen, die Mensch, Natur und Bewegung zusammenführen. Bekannt wurde er mit Serien wie NYC Balloons und Dreams, in denen Städte Szenen zeigen, die dort niemand erwartet.':
-        'Robert Jahns lives and works in Hamburg. At 15 he discovered photography and image editing, and out of that came a style he has kept for many years: strongly coloured photomontages that bring together people, nature and movement. He became known for series such as NYC Balloons and Dreams, in which cities hold scenes nobody expects to find there.',
+    'Robert Jahns lebt und arbeitet in Hamburg. Mit 15 entdeckte er Fotografie und Bildbearbeitung. Daraus wurde sein Stil: farbstarke Fotomontagen, die Mensch, Natur und Bewegung zusammenführen. Bekannt wurde er mit Serien wie NYC Balloons und Dreams, in denen Städte Szenen zeigen, die dort niemand erwartet.':
+        'Robert Jahns lives and works in Hamburg. At 15 he discovered photography and image editing. Out of that came his style: strongly coloured photomontages that bring together people, nature and movement. He became known for series such as NYC Balloons and Dreams, in which cities hold scenes nobody expects to find there.',
     'Auszeichnungen': 'Awards',
     'Im Überblick': 'At a glance',
     'Influencer of the Year, Fotografie, German Influencer Awards':
@@ -198,26 +197,26 @@ T = {
     'Über das Werk': 'About the work',
     'Ein Dorf im Schnee, der Fuji dahinter, und eine Pinguinfamilie, die dort niemand erwartet.':
         'A village in the snow, Mount Fuji behind it, and a family of penguins nobody expects to find there.',
-    'Robert Jahns baut seine Bilder am Rechner, aus Aufnahmen, die so nie zusammengehört haben. Warmes Fensterlicht, zartrosa Abendhimmel, Spuren im Schnee: jedes Detail stimmt, nur die Bewohner nicht. Genau an dieser Stelle setzt seine Arbeit an. Man sieht eine Winterszene, die es geben könnte, und merkt erst im zweiten Blick, dass sie es nicht gibt.':
-        'Robert Jahns builds his images on the computer, out of photographs that never belonged together. Warm light in the windows, a pale pink evening sky, tracks in the snow: every detail is right except the residents. That is exactly where his work begins. You see a winter scene that could exist, and only on second look realise that it does not.',
+    'Robert Jahns baut seine Bilder am Rechner. Die Aufnahmen darin haben so nie zusammengehört. Warmes Fensterlicht, zartrosa Abendhimmel, Spuren im Schnee: jedes Detail stimmt, nur die Bewohner nicht. Genau an dieser Stelle setzt seine Arbeit an. Du siehst eine Winterszene, die es geben könnte. Erst im zweiten Blick merkst du, dass es sie nicht gibt.':
+        'Robert Jahns builds his images on the computer. The photographs in them never belonged together. Warm light in the windows, a pale pink evening sky, tracks in the snow: every detail is right except the residents. That is exactly where his work begins. You see a winter scene that could exist. Only on second look do you realise it does not.',
     '„Meine Kunst finde ich in meinen Gedanken und meiner Leidenschaft.“':
         '“I find my art in my thoughts and my passion.”',
-    'Die Idee steht bei ihm vor dem Bild. Er visualisiert die Szene zuerst im Kopf und baut sie dann Ebene für Ebene auf, und die Farbe trägt dabei die Stimmung: hier ein Abendhimmel, der ein verschneites Dorf eher warm als kalt erscheinen lässt.':
-        'The idea comes before the image for him. He visualises the scene in his head first and then builds it layer by layer, and colour carries the mood: here an evening sky that makes a snow-covered village read as warm rather than cold.',
+    'Die Idee steht bei ihm vor dem Bild. Er sieht die Szene zuerst im Kopf und baut sie dann Ebene für Ebene auf. Die Farbe trägt die Stimmung. Hier lässt ein Abendhimmel ein verschneites Dorf warm wirken statt kalt.':
+        'The idea comes before the image for him. He sees the scene in his head first and then builds it layer by layer. Colour carries the mood. Here an evening sky makes a snow-covered village read as warm rather than cold.',
 
     # --- assure (the trust row under the buy box) -------------------------
     'Streng limitiert': 'Strictly limited',
-    '400 Exemplare, handsigniert': '400 pieces, hand-signed',
-    '400 Exemplare, handsigniert, mit Zertifikat': '400 pieces, hand-signed, with a certificate',
+    '400 Exemplare, handsigniert': '400 editions, hand-signed',
+    '400 Exemplare, handsigniert, mit Zertifikat': '400 editions, hand-signed, with a certificate',
     'Vor Weihnachten da': 'There before Christmas',
     'bereits verpackt und versandfertig': 'already packed and ready to ship',
 
     # --- the gift band ---------------------------------------------------
     'Noch rechtzeitig': 'Still in time',
-    'Die Fristen sind vorbei. Dieses eine Werk schafft es noch.':
-        'The deadlines have passed. This one work still makes it.',
-    'Alle Bestellfristen für Weihnachten sind vorbei. Diese eine Edition ist bereits produziert und verpackt, deshalb geht sie am 21. und 22. Dezember noch raus und ist vor dem Fest bei dir.':
-        'Every Christmas order deadline has passed. This one edition is already made and packed, which is why it can still go out on 21 and 22 December and reach you before the holiday.',
+    'Ein letztes Werk schafft es noch unter den Baum.':
+        'One last work makes it under the tree.',
+    'Penguins in Japan ist bereits gefertigt und verpackt. Andere Bestellfristen sind vorbei. Dieses Werk geht noch raus und ist vor dem Fest bei dir.':
+        'Penguins in Japan is already made and packed. Other order deadlines have passed. This one still goes out, and reaches you before the holiday.',
     '60 Tage Rückgaberecht': '60-day right of return',
     'ohne Angabe von Gründen': 'no reason required',
     '</span> von <span': '</span> of <span',

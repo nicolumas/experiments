@@ -70,7 +70,11 @@ const ok=(c,m)=>console.log((c?'  PASS  ':'  FAIL  ')+m);
  await m.click('#dev button:nth-child(2)'); // PUBLIC
  await m.waitForTimeout(700);
  const meta=await m.$eval('.dev__meta',e=>e.textContent);
- const cd=await m.$eval('#cd-close',e=>e.textContent.replace(/\s+/g,' ').trim());
+ // #cd-close is gone: the closing block carried a second copy of the same
+ // countdown, which the Brandbook forbids as an extra urgency layer on an
+ // offer that already has a fixed end date. #cd-work in the buy box is the
+ // only timer left.
+ const cd=await m.$eval('#cd-work',e=>e.textContent.replace(/\s+/g,' ').trim());
  ok(/now: 21\.12/.test(meta),'dev clock time-travels into PUBLIC ('+meta.split(' · ')[0]+')');
  ok(/^02TAGE|^\d\dTAGE/.test(cd.replace(/ /g,'')),'countdown is plausible inside the phase: '+cd);
  // The readiness meter counts RENDERED .fallback blocks, i.e. assets that

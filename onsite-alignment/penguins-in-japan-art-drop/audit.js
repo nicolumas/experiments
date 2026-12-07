@@ -278,7 +278,7 @@ const heroFn = lockups => `(() => {
 })()`;
 
 const DIGITPAIRS = `(() => {
-  const el = document.querySelector('#cd-close .cd__num') || document.querySelector('.cd__num');
+  const el = document.querySelector('#cd-work .cd__num') || document.querySelector('.cd__num');
   if (!el) return { error: 'no .cd__num rendered' };
   const before = el.textContent;
   const widths = {};
