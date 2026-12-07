@@ -203,7 +203,6 @@ T = {
     'bereits verpackt und versandfertig': 'already packed and ready to ship',
 
     # --- the gift band ---------------------------------------------------
-    'Noch rechtzeitig': 'Still in time',
     'Ein letztes Werk schafft es noch unter den Baum.':
         'One last work makes it under the tree.',
     'Penguins in Japan ist bereits gefertigt und verpackt. Andere Bestellfristen sind vorbei. Dieses Werk geht noch raus und ist vor dem Fest bei dir.':
