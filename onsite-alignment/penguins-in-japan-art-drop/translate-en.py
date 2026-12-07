@@ -163,7 +163,7 @@ T = {
     'In Galeriequalität gefertigt': 'Made to gallery quality',
     'Jedes der 400 Exemplare wird von Hand gefertigt, geprüft und handsigniert. Das beiliegende Echtheitszertifikat nennt die Nummer deines Exemplars.':
         'Each of the 400 editions is made, checked and hand-signed. The certificate of authenticity that comes with it carries the number of your edition.',
-    'ZUR AUSFÜHRUNG': 'THE FINISH',
+    'ALLE DETAILS ZUM WERK': 'ALL DETAILS ON THE WORK',
 
     # --- voice -----------------------------------------------------------
     'Der Künstler': 'The artist',

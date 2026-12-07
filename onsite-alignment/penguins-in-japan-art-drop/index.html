@@ -413,7 +413,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .fcard{background:#FFFFFF;border:1px solid var(--border-default);border-radius:0;display:flex;flex-direction:column}
 .fcard__media{aspect-ratio:3/2}
 .fcard__body{padding:24px;display:flex;flex-direction:column;gap:12px;flex:1}
-.fcard__desc{color:var(--text-secondary)}
+.fcard__desc{color:var(--text-secondary);flex:1}
+.sec-head__cta{margin-top:24px}
 /* the footer pins to the bottom, so every card's CTA lands on the same line */
 .fcard__foot{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:16px}
 
@@ -1087,6 +1088,16 @@ a:focus-visible,button:focus-visible,input:focus-visible{
     <div class="sec-head reveal">
       <h2 class="t-h2">Eine Ausführung, von Hand gefertigt.</h2>
       <p class="t-body-l sec-head__stand">Für diesen Art Drop gibt es genau eine Ausführung. Sie steht fest, bevor du sie siehst: 80 × 60 cm, kaschiert unter glänzendem Acrylglas, rahmenlos.</p>
+      <!-- Under the description, not inside the third card: the link belongs to
+           the section, not to one of the three details, and inside a card it
+           made that card the only one with a foot.
+           PUBLIC only. The article is published on 21.12. at 03:00 and
+           deactivated on 23.12. at 00:00, so in ANNOUNCE and in ENDED this
+           would point at a page that is not there. -->
+      <p class="sec-head__cta" data-phases="PUBLIC">
+        <a class="btn btn--secondary" href="https://www.lumas.de/pictures/robert_jahns/penguins_in_japan/"
+           target="_self" data-ablyft-goal="drop_click_details">ALLE DETAILS ZUM WERK</a>
+      </p>
     </div>
 
     <div class="fcards" data-reveal-group>
@@ -1123,14 +1134,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{
         <div class="fcard__body">
           <h3 class="t-h4">In Galeriequalität gefertigt</h3>
           <p class="t-body-s fcard__desc">Jedes der 400 Exemplare wird von Hand gefertigt, geprüft und handsigniert. Das beiliegende Echtheitszertifikat nennt die Nummer deines Exemplars.</p>
-          <div class="fcard__foot">
-            <!-- PUBLIC only. The article is published on 21.12. at 03:00
-                 and deactivated on 23.12. at 00:00, so in ANNOUNCE and in
-                 ENDED this would point at a page that is not there. -->
-            <a class="btn btn--secondary btn--full" href="https://www.lumas.de/pictures/robert_jahns/penguins_in_japan/"
-               target="_self" data-phases="PUBLIC"
-               data-ablyft-goal="drop_click_details">ZUR AUSFÜHRUNG</a>
-          </div>
         </div>
       </article>
     </div>
