@@ -62,7 +62,11 @@ const ENDED = [
   { name: 'hero-ende-1920x600.jpg', w: 1920, h: 600, src: LANDSCAPE, eyebrow: 34, title: 96, pad: 68, gap: 24 },
   { name: 'hero-ende-1220x450.jpg', w: 1220, h: 450, src: LANDSCAPE, eyebrow: 22, title: 62, pad: 44, gap: 16 },
   { name: 'hero-ende-900x400.jpg',  w: 900,  h: 400, src: LANDSCAPE, eyebrow: 19, title: 50, pad: 34, gap: 13 },
-  { name: 'hero-ende-500x320.jpg',  w: 500,  h: 320, src: LANDSCAPE, eyebrow: 16, title: 40, pad: 26, gap: 11, phone: true },
+  { // The shortest cut of all: the work's base sits 197px down, and a phone
+    // cut carries no horizontal mask, so the band may only have the 115px
+    // below it. The type is set smaller here so the whole lockup fits inside
+    // the gradient's strong stretch rather than trailing into its fade.
+    name: 'hero-ende-500x320.jpg',  w: 500,  h: 320, src: LANDSCAPE, eyebrow: 14, title: 34, pad: 22, gap: 9,  phone: true },
 ];
 
 const COPY = {
@@ -106,16 +110,25 @@ function artworkRect(t) {
           art.right * nw * scale + offX, art.bottom * nh * scale + offY].map(Math.round);
 }
 
-/* The band is derived from the lockup, not picked. The CSS version used a
- * fixed 56% ramp, and measuring the finished files showed what that cost: at
- * 1920 the eyebrow sits 423px up a 476px band, where the ramp has faded to
- * about a fifth of its strength, and lands on a sunlit window at 2.40:1. So
- * the band is sized to the type it has to carry, and holds full strength to
- * 90% of its own height instead of 70%.
+/* The band is derived from the lockup, not picked, and so are the mask stops.
+ *
+ * Two rounds of measurement produced these. First: a fixed 56% ramp put the
+ * eyebrow at 1920 where the gradient had faded to a fifth of its strength,
+ * against a sunlit window, at 2.40:1. Second: sizing the band to the lockup
+ * fixed the contrast but left the fades too SHORT — a 10%-of-band top edge and
+ * a 3%-of-width side edge, which together drew a soft-edged rectangle over the
+ * door and the paper star. A scrim may not read as a shape.
+ *
+ * So both fades are long now. The vertical one holds to 70% of the band and
+ * takes the remaining 30% to die: 184px at 1920 rather than 51px. The
+ * horizontal one is full strength out to the lockup's own right edge and gone
+ * by the artwork's left edge, which the geometry hands us — 279px of fade at
+ * 1920 rather than 58px. Neither has an edge left to see, and the artwork
+ * still carries nothing.
  *
  * Line heights are computed rather than measured because the band has to be
- * known before the page is rendered; the 1.2 headroom covers the difference
- * and gives the ramp somewhere to fade. */
+ * known before the page is rendered; the 1.45 headroom covers the difference
+ * and gives the ramp room to fade. */
 function lockupHeight(t, lines) {
   const h = lines.map((_, i) => i === 1 ? Math.round(t.title * 1.02)
                                         : Math.round(t.eyebrow * 1.3));
@@ -123,35 +136,34 @@ function lockupHeight(t, lines) {
 }
 
 function bandPx(t, lines) {
-  let band = Math.round((t.pad + lockupHeight(t, lines)) * 1.2);
+  let band = Math.round((t.pad + lockupHeight(t, lines)) * 1.45);
   if (t.phone) {
     // No room for a horizontal fade on a phone-shaped cut, so the band must
-    // stop above the artwork's base instead. Without this the 500x320 ended
-    // banner put 3% of scrim across the work.
+    // stop above the artwork's base instead.
     const artBottom = artworkRect(t)[3];
     band = Math.min(band, Math.max(0, t.h - artBottom - 8));
   }
-  return Math.min(band, Math.round(t.h * 0.8));
+  return Math.min(band, Math.round(t.h * 0.86));
 }
 
-/* The mask stops are the numbers the CSS version was solved to: full strength
- * to 33% of the width (36% above 1800, where the growing gutter pushes the
- * lockup past it) and gone three points later, so the ramp dies before the
- * artwork and the work itself carries nothing. */
-function scrimCss(t, lines) {
+/* `reach` is the lockup's measured right edge in file pixels, from the first
+ * pass. Until it exists the mask is a safe guess that only has to be wide
+ * enough to render the type for measuring. */
+function scrimCss(t, lines, reach) {
   const band = bandPx(t, lines);
   const ramp = `height:${band}px;background:linear-gradient(to top,`
-             + 'rgba(20,19,17,.70) 0%,rgba(20,19,17,.64) 90%,rgba(20,19,17,0) 100%)';
+             + 'rgba(20,19,17,.78) 0%,rgba(20,19,17,.62) 70%,rgba(20,19,17,0) 100%)';
   if (t.phone) return ramp;
-  const full = t.w >= 1800 ? 36 : 33;
-  return ramp
-       + `;-webkit-mask-image:linear-gradient(to right,#000 0%,#000 ${full}%,rgba(0,0,0,0) ${full + 3}%)`
-       + `;mask-image:linear-gradient(to right,#000 0%,#000 ${full}%,rgba(0,0,0,0) ${full + 3}%)`;
+  const artLeft = artworkRect(t)[0];
+  const full = ((reach || t.w * 0.33) / t.w * 100).toFixed(1);
+  const gone = (artLeft / t.w * 100).toFixed(1);
+  const mask = `linear-gradient(to right,#000 0%,#000 ${full}%,rgba(0,0,0,0) ${gone}%)`;
+  return `${ramp};-webkit-mask-image:${mask};mask-image:${mask}`;
 }
 
 /* mode: 'full' the delivered file · 'scrim' the ground the type sits on ·
  * 'photo' the bare crop, for the darkening comparison. */
-function page(t, lines, lang, mode) {
+function page(t, lines, lang, mode, reach) {
   const py = objectPositionY(t);
   // Each line's text is wrapped in a span so the reported rect is tight to the
   // glyphs. A block-level rect would run the full column width, and the
@@ -168,7 +180,7 @@ function page(t, lines, lang, mode) {
   #stage{position:relative;width:${t.w}px;height:${t.h}px;overflow:hidden}
   #stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
     object-position:50% ${py}%}
-  #scrim{position:absolute;left:0;right:0;bottom:0;${scrimCss(t, lines)};pointer-events:none}
+  #scrim{position:absolute;left:0;right:0;bottom:0;${scrimCss(t, lines, reach)};pointer-events:none}
   #lock{position:absolute;left:${t.pad}px;right:${t.pad}px;bottom:${t.pad}px;color:${INK}}
   #lock p + p{margin-top:${t.gap}px}
   #lock span{display:inline-block}
@@ -184,9 +196,9 @@ function page(t, lines, lang, mode) {
 </div></body></html>`;
 }
 
-async function shoot(browser, t, lines, lang, mode, out) {
+async function shoot(browser, t, lines, lang, mode, out, reach) {
   const tmp = path.join(HERE, '.bake-tmp.html');
-  fs.writeFileSync(tmp, page(t, lines, lang, mode), 'utf8');
+  fs.writeFileSync(tmp, page(t, lines, lang, mode, reach), 'utf8');
   const p = await browser.newPage({ viewport: { width: t.w, height: t.h }, deviceScaleFactor: 1 });
   await p.goto('file://' + tmp, { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
@@ -214,12 +226,22 @@ async function shoot(browser, t, lines, lang, mode, out) {
       // The references are rendered once per target, through the same codec at
       // the same quality as the delivered file, so the comparison measures the
       // scrim and the type rather than JPEG noise.
-      await shoot(browser, t, COPY.de[set], 'de', 'scrim', path.join(SCRATCH, 'scrim-' + t.name));
-      await shoot(browser, t, COPY.de[set], 'de', 'photo', path.join(SCRATCH, 'photo-' + t.name));
+      // Pass one, thrown away: the mask has to start where the type ends, and
+      // only a render knows where that is. The widest language wins, so both
+      // cuts of a size carry the same mask and the same picture behind it.
+      const probe = path.join(SCRATCH, 'probe-' + t.name);
+      let reach = 0;
+      for (const L of Object.values(COPY)) {
+        const r = await shoot(browser, t, L[set], L.lang, 'full', probe);
+        reach = Math.max(reach, ...r.map(b => b[2]));
+      }
+
+      await shoot(browser, t, COPY.de[set], 'de', 'scrim', path.join(SCRATCH, 'scrim-' + t.name), reach);
+      await shoot(browser, t, COPY.de[set], 'de', 'photo', path.join(SCRATCH, 'photo-' + t.name), reach);
 
       for (const L of Object.values(COPY)) {
         const out = t.name.replace('.jpg', L.suffix + '.jpg');
-        const rects = await shoot(browser, t, L[set], L.lang, 'full', path.join(HERE, out));
+        const rects = await shoot(browser, t, L[set], L.lang, 'full', path.join(HERE, out), reach);
         report.files[out] = {
           lines: rects,
           artwork: artworkRect(t),

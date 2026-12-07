@@ -357,6 +357,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{
    rule and no section background here — the page ground runs to the edges.
    Breakpoints are the live ended block's own: 760 / 979 / 1259.
    ============================================================ */
+/* Full-bleed, deliberately. The live PIM block puts its teaser inside a
+   .col-md-12, so it stops at the container; this page runs the teaser edge
+   to edge instead, on the user's call. The file's own aspect ratio sets the
+   height, so there is nothing to crop and nothing to letterbox. */
 .proof__media{display:block;width:100%}
 .proof__media img{display:block;width:100%;height:auto}
 
@@ -863,38 +867,36 @@ a:focus-visible,button:focus-visible,input:focus-visible{
      studio shot of the edition on a plain wall, which is what its band sits
      on. The ended set is landscape at every size, as the live one is. -->
 <section class="proof" data-sec="proof">
-  <div class="wrap">
-    <!-- The teaser IS the headline, but it is a picture. The baked words live
-         in the alt, where WCAG wants the text of an image of text; the h1
-         names the page more briefly so a screen reader is not read the same
-         four lines twice. -->
-    <h1 class="sr-only">
-      <span data-phases="ANNOUNCE PUBLIC">Art Drop: Robert Jahns, Penguins in Japan</span>
-      <span data-phases="ENDED">Der Art Drop ist vorbei</span>
-    </h1>
-    <a class="proof__media" data-phase-href="PUBLIC">
-      <picture data-phases="ANNOUNCE PUBLIC">
-        <source media="(max-width:760px)"  srcset="hero-500x667.jpg"  width="500"  height="667">
-        <source media="(max-width:979px)"  srcset="hero-900x506.jpg"  width="900"  height="506">
-        <source media="(max-width:1259px)" srcset="hero-1220x686.jpg" width="1220" height="686">
-        <img src="hero-1920x850.jpg" width="1920" height="850"
-             fetchpriority="high" decoding="async"
-             alt="Art Drop. Robert Jahns. Nur zwei Tage, 21.–22. Dezember. Penguins in Japan, rahmenlos an einer hellen Wand über einem gedeckten Esstisch."
-             data-fallback="TEASER · ART DROP RJA">
-      </picture>
-      <picture data-phases="ENDED">
-        <source media="(max-width:760px)"  srcset="hero-ende-500x320.jpg"  width="500"  height="320">
-        <source media="(max-width:979px)"  srcset="hero-ende-900x400.jpg"  width="900"  height="400">
-        <source media="(max-width:1259px)" srcset="hero-ende-1220x450.jpg" width="1220" height="450">
-        <!-- Not lazy: it starts hidden, so a lazy load would never fire and
-             the asset would go unverified until the drop was actually over. -->
-        <img src="hero-ende-1920x600.jpg" width="1920" height="600"
-             decoding="async"
-             alt="Art Drop. Robert Jahns. Penguins in Japan, rahmenlos an einer hellen Wand über einem gedeckten Esstisch."
-             data-fallback="TEASER · ART DROP RJA · ENDE">
-      </picture>
-    </a>
-  </div>
+  <!-- The teaser IS the headline, but it is a picture. The baked words live
+       in the alt, where WCAG wants the text of an image of text; the h1
+       names the page more briefly so a screen reader is not read the same
+       four lines twice. -->
+  <h1 class="sr-only">
+    <span data-phases="ANNOUNCE PUBLIC">Art Drop: Robert Jahns, Penguins in Japan</span>
+    <span data-phases="ENDED">Der Art Drop ist vorbei</span>
+  </h1>
+  <a class="proof__media" data-phase-href="PUBLIC">
+    <picture data-phases="ANNOUNCE PUBLIC">
+      <source media="(max-width:760px)"  srcset="hero-500x667.jpg"  width="500"  height="667">
+      <source media="(max-width:979px)"  srcset="hero-900x506.jpg"  width="900"  height="506">
+      <source media="(max-width:1259px)" srcset="hero-1220x686.jpg" width="1220" height="686">
+      <img src="hero-1920x850.jpg" width="1920" height="850"
+           fetchpriority="high" decoding="async"
+           alt="Art Drop. Robert Jahns. Nur zwei Tage, 21.–22. Dezember. Penguins in Japan, rahmenlos an einer hellen Wand über einem gedeckten Esstisch."
+           data-fallback="TEASER · ART DROP RJA">
+    </picture>
+    <picture data-phases="ENDED">
+      <source media="(max-width:760px)"  srcset="hero-ende-500x320.jpg"  width="500"  height="320">
+      <source media="(max-width:979px)"  srcset="hero-ende-900x400.jpg"  width="900"  height="400">
+      <source media="(max-width:1259px)" srcset="hero-ende-1220x450.jpg" width="1220" height="450">
+      <!-- Not lazy: it starts hidden, so a lazy load would never fire and
+           the asset would go unverified until the drop was actually over. -->
+      <img src="hero-ende-1920x600.jpg" width="1920" height="600"
+           decoding="async"
+           alt="Art Drop. Robert Jahns. Penguins in Japan, rahmenlos an einer hellen Wand über einem gedeckten Esstisch."
+           data-fallback="TEASER · ART DROP RJA · ENDE">
+    </picture>
+  </a>
 </section>
 
 <!-- ============================ 1b · THE GIFT ============================
