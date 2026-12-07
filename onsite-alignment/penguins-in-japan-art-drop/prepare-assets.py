@@ -56,12 +56,16 @@ ARTWORK_OUT = 'work-penguins.jpg'
 # edge, so erring outwards is the safe direction for both.
 IMAGES = 'images/'
 
-# The hero. Chosen for its geometry as much as its light: the work hangs right
-# of centre and leaves the whole left half as plain wall, which is where the
-# lockup and its scrim go. The previous master put the work at x 0.405 and a
-# burgundy sofa under the type; here the work starts at 0.478.
-HERO_MASTER = IMAGES + 'Penguin village acrylic wall artwork.png'   # dining, star, candles
-HERO_ART_BOX = (0.478, 0.195, 0.785, 0.615)
+# The hero, 07.12.2026: the work above a burgundy marble sideboard, library
+# through the doorway on the left, tree on the right. It lives in the project
+# folder rather than the design one — it arrived as a download, so copying it
+# in is what makes the build reproducible. Move it into the design folder when
+# the set is finalised and point this at IMAGES again.
+#
+# 1672x941, which is 16:9, so the 1920x850 teaser cut takes a 1672x740 band
+# and the 500x667 phone cut a 705x941 window; the work clears both with room.
+HERO_MASTER = str(HERE / 'hero-master-burgundy.png')
+HERO_ART_BOX = (0.366, 0.095, 0.639, 0.482)
 
 ROOM_KITCHEN = IMAGES + 'Warm winter kitchen with penguin artwork.png'
 ROOM_KITCHEN_BOX = (0.533, 0.116, 0.840, 0.530)
@@ -95,8 +99,6 @@ PORTRAIT_HEAD = (0.240, 0.030, 0.740, 0.780)
 # in two real rooms, macros of the acrylic surface and its frameless edge, and
 # the piece being handled in LUMAS gloves. They take precedence over the
 # renders wherever both would serve, because they are the thing itself.
-STILL_ROOM_PLAIN = 'Stills/2.jpg'       # plain warm wall, even light
-STILL_ROOM_PLAIN_BOX = (0.115, 0.335, 0.855, 0.645)
 STILL_GLOSS = 'Stills/5.jpg'            # the acrylic catching the light
 STILL_EDGE = 'Stills/7.jpg'             # macro of the frameless edge
 STILL_GLOVES = 'Stills/9.jpg'           # handled in LUMAS cotton gloves
@@ -110,12 +112,11 @@ STILL_GLOVES = 'Stills/9.jpg'           # handled in LUMAS cotton gloves
 DERIVED = [
     # Not used by the page any more: both are the INPUT to bake-hero.js, which
     # renders the four finished teasers with the lockup baked in.
-    ('hero-room.jpg',           HERO_MASTER,      1448,  815, 'whole',  HERO_ART_BOX),
-    # The phone hero is a real photograph, and 'bottom' rather than centred on
-    # the work: it puts the maximum amount of plain wall under the piece, which
-    # is where the lockup and its scrim sit. Centred, the work's lower edge
-    # reached into the scrim band.
-    ('hero-room-portrait.jpg',  STILL_ROOM_PLAIN,  922, 1229, 'bottom', STILL_ROOM_PLAIN_BOX),
+    # Both cuts come from the one master now, centred on the work: with no
+    # type baked in there is no band to keep clear, so the only thing the crop
+    # has to do is keep the work whole and let the room read around it.
+    ('hero-room.jpg',           HERO_MASTER,      1672,  740, 'centre-on-art', HERO_ART_BOX),
+    ('hero-room-portrait.jpg',  HERO_MASTER,       705,  941, 'centre-on-art', HERO_ART_BOX),
     ('room-02.jpg',             ROOM_KITCHEN,     1448,  965, 'centre-on-art', ROOM_KITCHEN_BOX),
     ('room-03.jpg',             ROOM_HALL,        1448,  965, 'centre-on-art', ROOM_HALL_BOX),
     ('room-04.jpg',             ROOM_LEANING,     1448,  965, 'centre-on-art', ROOM_LEANING_BOX),

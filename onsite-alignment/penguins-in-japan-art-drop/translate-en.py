@@ -246,8 +246,8 @@ T = {
         'aria-label="Penguins in Japan in the room, image gallery"',
 
     # --- alt text ---------------------------------------------------------
-    'Penguins in Japan, rahmenlos an einer hellen Wand über einem gedeckten Esstisch.':
-        'Penguins in Japan, frameless on a pale wall above a laid dining table.',
+    'Penguins in Japan, rahmenlos über einer burgunderroten Marmorkommode, daneben ein geschmückter Weihnachtsbaum.':
+        'Penguins in Japan, frameless above a burgundy marble sideboard, a decorated Christmas tree beside it.',
     'Art Drop: Robert Jahns, Penguins in Japan': 'Art Drop: Robert Jahns, Penguins in Japan',
     'Der Art Drop ist vorbei': 'The Art Drop is over',
     'Penguins in Japan in einer salbeigrünen Küche, darunter eine Anrichte mit Tischleuchte, im Vordergrund Lebkuchen auf einem Blech.':

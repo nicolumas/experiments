@@ -34,10 +34,10 @@ const LAUNCH = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PA
 const HERE = __dirname;
 
 /* The measured artwork box of each source, as fractions of it. */
-const LANDSCAPE = { file: 'hero-room.jpg', w: 1448, h: 815,
-  art: { left: 0.478, top: 0.195, right: 0.785, bottom: 0.615 } };
-const PORTRAIT  = { file: 'hero-room-portrait.jpg', w: 922, h: 1229,
-  art: { left: 0.115, top: 0.106, right: 0.855, bottom: 0.522 } };
+const LANDSCAPE = { file: 'hero-room.jpg', w: 1672, h: 740,
+  art: { left: 0.366, top: 0.121, right: 0.639, bottom: 0.613 } };
+const PORTRAIT  = { file: 'hero-room-portrait.jpg', w: 705, h: 941,
+  art: { left: 0.176, top: 0.095, right: 0.823, bottom: 0.482 } };
 
 const BUY = [
   { name: 'hero-1920x850.jpg', w: 1920, h: 850, src: LANDSCAPE },
