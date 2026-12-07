@@ -79,6 +79,14 @@ ROOM_LEANING_BOX = (0.405, 0.375, 0.652, 0.720)
 UNWRAP = IMAGES + 'Hands holding a frameless penguin print.png'
 UNWRAP_BOX = (0.237, 0.066, 0.789, 0.803)
 
+# The certificate that ships with the edition, photographed at an angle: the
+# hologram, the hand signature and "Piece No. 01/400". Unlike `290x290.jpg`,
+# which is rejected below, this one carries THIS edition's own numbers —
+# RJA63, 60 x 80 cm, Limited Edition of 400 Pieces — so nothing on the card
+# contradicts the page. It is only 500x500, so the 3:2 cut is 500x333 and it
+# is the one card image that is not retina-sharp; a larger export would fix it.
+CERTIFICATE = IMAGES + 'certificate-500x500.jpg'
+
 PORTRAIT = 'RJA_Portrait 1.jpg'
 PORTRAIT_HEAD = (0.240, 0.030, 0.740, 0.780)
 
@@ -117,6 +125,7 @@ DERIVED = [
     ('detail-acrylic.jpg',      STILL_GLOSS,      2337, 1558, 'ratio',  None),
     ('detail-edge.jpg',         STILL_EDGE,       2337, 1558, 'ratio',  None),
     ('detail-craft.jpg',        STILL_GLOVES,     2337, 1558, 'ratio',  None),
+    ('detail-certificate.jpg',  CERTIFICATE,       500,  333, 'ratio',  None),
     # The gift band. 'centre-on-art' because the work sits high in this square
     # frame and a centred 3:2 crop cut 59px off its top; the guard caught it.
     ('gift-unwrap.jpg',         UNWRAP,           1254,  836, 'centre-on-art', UNWRAP_BOX),

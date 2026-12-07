@@ -26,6 +26,12 @@ unchanged, and both are now properties of the delivered file:
 
 Reads hero-bake-report.json, which bake-hero.js writes. Exits non-zero if any
 line misses 4.5:1, or if the artwork is darkened beyond codec noise.
+
+As of 07.12.2026 nothing is baked in: no motif on hand put ivory type over
+4.5:1 anywhere without a scrim, and a scrim was not wanted, so the hero is a
+photograph and the campaign wording lives in the page's own markup. The report
+then carries an empty `lines` list per file and this script says so rather than
+passing quietly. Everything below is kept for when a lockup comes back.
 """
 import json
 import pathlib
@@ -96,16 +102,37 @@ def main():
     if not REPORT.exists():
         sys.exit(f'{REPORT.name} is missing. Run:  node bake-hero.js')
     report = json.loads(REPORT.read_text())
+    files = report['files']
+
+    # The heroes carry no type at the moment, so there is no contrast to
+    # measure and nothing is laid over the artwork. Saying so is the honest
+    # result: a silent pass would read exactly like a checked one. The
+    # machinery below stays for when a lockup is baked in again.
+    if not any(info.get('lines') for info in files.values()):
+        print('\n  BAKED HERO — nothing is baked in')
+        print(f'  {len(files)} files, photograph only: no type, no scrim, '
+              'so there is no contrast to measure.')
+        missing = [name for name in files if not (HERE / name).exists()]
+        for name in files:
+            if (HERE / name).exists():
+                im = Image.open(HERE / name)
+                print(f'    {name:28s} {im.width}x{im.height}')
+        if missing:
+            print('  FAILED: missing ' + ', '.join(missing) + ' — re-run bake-hero.js\n')
+            return 1
+        print()
+        return 0
+
     ink_hex = report['ink'].lstrip('#')
     ink = luminance(tuple(int(ink_hex[i:i + 2], 16) for i in (0, 2, 4)))
 
     print(f'\n  BAKED HERO — the type is in the asset, so the asset is measured')
     print(f'  ink {report["ink"]} (luminance {ink:.3f}) · bar {AA}:1 · '
-          f'{len(report["files"])} files')
+          f'{len(files)} files')
     print('  ' + '=' * 72)
 
     failures = []
-    for name, info in report['files'].items():
+    for name, info in files.items():
         path, scrim_path, photo_path = (HERE / name, HERE / info['scrim'], HERE / info['photo'])
         missing = [p.name for p in (path, scrim_path, photo_path) if not p.exists()]
         if missing:
@@ -142,7 +169,7 @@ def main():
             print(f'    - {f}')
         print()
         return 1
-    print(f'  All {len(report["files"])} baked heroes clear {AA}:1 and leave the artwork untouched.\n')
+    print(f'  All {len(files)} baked heroes clear {AA}:1 and leave the artwork untouched.\n')
     return 0
 
 

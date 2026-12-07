@@ -12,7 +12,7 @@
  * What it checks, and why each one is here:
  *   1  every referenced image actually loads
  *   2  zero horizontal overflow at 320 / 390 / 430 / 768 / 1024 / 1440 / 1920
- *   3  the whole teaser, baked lockup included, lands above the fold
+ *   3  the work inside the teaser lands above the fold
  *   4  (retired: the hero lockup is in the asset — see check-baked-hero.py)
  *   5  AA contrast across 3 phases x {390, 1440} — reveal transitions are
  *      killed first, because a transition still in flight reports every
@@ -47,15 +47,20 @@ const PHASES = ['ANNOUNCE', 'PUBLIC', 'ENDED'];
  * 05.12.2026. The check stays armed and now asserts the EMPTY set, so a panel
  * creeping back in is a failure rather than a silent regression. */
 const EXPECTED_STANDINS = [];
-/* filename -> the file-pixel row the baked lockup ends on. Read from the
- * bake report so the check and the asset can never drift apart. */
-const LOCKUP_ENDS = (() => {
+/* filename -> the file-pixel row the artwork's lower edge sits on. Read from
+ * the bake report so the check and the asset can never drift apart. The
+ * heroes carry no type any more, so the work itself is what has to be seen
+ * before the fold; when a lockup is baked in again, its own end row belongs
+ * here instead, because then it sits lower than the work. */
+const HERO_ART_ENDS = (() => {
   const f = path.join(__dirname, 'hero-bake-report.json');
   if (!fs.existsSync(f)) return {};
   const rep = JSON.parse(fs.readFileSync(f, 'utf8'));
   const out = {};
   for (const [name, v] of Object.entries(rep.files || {})) {
-    out[name] = Math.max(...v.lines.map(l => l[3]));
+    // No entry when the file carries no type: the hero is a photograph at the
+    // moment, so the whole image has to clear the fold, not a lockup inside it.
+    if (v.artwork) out[name] = v.artwork[3];
   }
   return out;
 })();
@@ -252,17 +257,17 @@ const OVERFLOW = `(() => {
 })()`;
 
 /* The teaser is full-bleed now, so at a wide, short viewport the picture's
- * own bottom can fall below the fold while every baked word is still on
- * screen. What has to clear the fold is the LOCKUP, not the file, so the
- * pixel row the type ends on comes from the bake report, read against the
- * file's own natural height and scaled by however tall it renders. */
-const heroFn = lockups => `(() => {
+ * own bottom can fall below the fold while the whole work is still on screen.
+ * What has to clear the fold is the WORK, not the file, so the pixel row its
+ * lower edge sits on comes from the bake report, read against the file's own
+ * natural height and scaled by however tall it renders. */
+const heroFn = artEnds => `(() => {
   const img = document.querySelector('.proof__media img');
   if (!img) return { error: 'no hero image' };
   const r = img.getBoundingClientRect();
   const src = (img.currentSrc || img.src).split('/').pop();
-  const end = (${JSON.stringify(lockups)})[src];
-  const lockBottom = (end == null || !img.naturalHeight)
+  const end = (${JSON.stringify(artEnds)})[src];
+  const artBottom = (end == null || !img.naturalHeight)
     ? r.bottom : r.top + r.height * (end / img.naturalHeight);
   return {
     src,
@@ -270,9 +275,9 @@ const heroFn = lockups => `(() => {
     box: { x: Math.round(r.left), y: Math.round(r.top),
            w: Math.round(r.width), h: Math.round(r.height) },
     bottom: Math.round(r.bottom),
-    lockBottom: Math.round(lockBottom),
+    artBottom: Math.round(artBottom),
     viewportH: innerHeight,
-    aboveFold: lockBottom <= innerHeight + 0.5,
+    aboveFold: artBottom <= innerHeight + 0.5,
     linked: img.closest('a') ? img.closest('a').hasAttribute('href') : false,
   };
 })()`;
@@ -390,12 +395,12 @@ async function main() {
     report.checks.overflow[w] = await page.evaluate(OVERFLOW);
   }
 
-  // --- 3. the teaser, baked lockup and all, above the fold ---------------
+  // --- 3. the work inside the teaser, above the fold ---------------------
   report.checks.heroFold = {};
   for (const [w, h] of FOLD) {
     await page.setViewportSize({ width: w, height: h });
     await page.waitForTimeout(320);
-    report.checks.heroFold[`${w}x${h}`] = await page.evaluate(heroFn(LOCKUP_ENDS));
+    report.checks.heroFold[`${w}x${h}`] = await page.evaluate(heroFn(HERO_ART_ENDS));
   }
 
   // --- 5. contrast, 4 phases x 2 widths ----------------------------------
@@ -492,17 +497,16 @@ async function main() {
     (ovf.length ? ovf.map(([w, v]) => `${w}px +${v.overflow}`).join(', ')
                 : Object.keys(c.overflow).join(' / ') + ' all 0px'));
 
-  /* 320x568 is excluded from the verdict, not from the report. The live shop
-   * header is 199px tall at that width (72px bar plus the mobile search row),
-   * and PIM's phone teaser is a 500x667 portrait, which renders 427px tall at
-   * 320 wide. 199 + 427 overruns a 568px viewport by itself, whatever the page
-   * does, so a failure there measures the asset ratio and the shop chrome, not
-   * this layout. Its number is still printed so a regression is visible. */
+  /* Every width is judged, 320x568 included. It used to be exempt: the lockup
+   * baked into the teaser ended low in the file, and at 320 the shop header
+   * (199px: a 72px bar plus the mobile search row) plus a 427px-tall portrait
+   * teaser overran a 568px viewport by themselves. With no type in the asset
+   * the test is the work's own lower edge, which sits far higher, so the
+   * exemption is no longer needed and the stricter check stands. */
   const folds = Object.entries(c.heroFold);
-  const judged = folds.filter(([k]) => Number(k.split('x')[0]) >= 360);
-  line(judged.every(([, v]) => v.aboveFold), 'baked lockup above the fold: ' +
-    folds.map(([k, v]) => `${k} lockup=${v.lockBottom ?? v.bottom}/${v.viewportH}`
-                          + (v.aboveFold ? '' : Number(k.split('x')[0]) >= 360 ? ' OVER' : ' (not judged)'))
+  line(folds.every(([, v]) => v.aboveFold), 'the work above the fold: ' +
+    folds.map(([k, v]) => `${k} work=${v.artBottom ?? v.bottom}/${v.viewportH}`
+                          + (v.aboveFold ? '' : ' OVER'))
          .join(', '));
   const cuts = [...new Set(folds.map(([, v]) => v.src))];
   console.log('    teaser cuts served: ' + cuts.join(', '));
@@ -535,7 +539,7 @@ async function main() {
   Object.entries(c.carousels).forEach(([w, list]) =>
     console.log(`    ${String(w).padStart(4)}px  ` + list.map(l => `${l.name}=${l.perView} (slide ${l.slideWidth}px, gap ${l.gap}px)`).join('  ')));
 
-  console.log('\n  the hero type is in the asset — run check-baked-hero.py for its contrast\n');
+  console.log('\n  the hero carries no type — check-baked-hero.py reports the cuts it serves\n');
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

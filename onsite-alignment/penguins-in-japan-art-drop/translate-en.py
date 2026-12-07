@@ -88,18 +88,9 @@ T = {
     'DER VERKAUF STARTET IN': 'THE SALE STARTS IN',
     'DER DROP ENDET IN': 'THE DROP ENDS IN',
     'DER DROP IST VORBEI': 'THE DROP IS OVER',
-    # The hero lockup is no longer markup: it is baked into the teaser graphic,
-    # so it is translated by swapping the file, not the text. bake-hero.js
-    # renders an -en set; these four lines point the page at it. The alt text
-    # below has to repeat the baked words, because nothing else carries them.
-    'hero-500x667.jpg': 'hero-500x667-en.jpg',
-    'hero-900x506.jpg': 'hero-900x506-en.jpg',
-    'hero-1220x686.jpg': 'hero-1220x686-en.jpg',
-    'hero-1920x850.jpg': 'hero-1920x850-en.jpg',
-    'hero-ende-500x320.jpg': 'hero-ende-500x320-en.jpg',
-    'hero-ende-900x400.jpg': 'hero-ende-900x400-en.jpg',
-    'hero-ende-1220x450.jpg': 'hero-ende-1220x450-en.jpg',
-    'hero-ende-1920x600.jpg': 'hero-ende-1920x600-en.jpg',
+    # The hero carries no type any more, so there is nothing in the graphic to
+    # translate and one set of eight cuts serves both languages. Only the alt
+    # text changes, and that is markup like any other string here.
     '21. und 22. Dezember 2026': '21 and 22 December 2026',
     'Nur am 21. und 22. Dezember, bis 23:59 Uhr.': 'Only on 21 and 22 December, until 23:59.',
     '€ 299, geliefert noch vor Weihnachten. Danach ist Penguins in Japan nicht mehr erhältlich.':
@@ -157,12 +148,12 @@ T = {
     'Glänzendes Acrylglas': 'Glossy acrylic glass',
     'Der fotografische Abzug wird unter glänzendes Acrylglas kaschiert. Die Oberfläche gibt dem Motiv Tiefe und Leuchtkraft, besonders in den Schneeflächen und im Abendhimmel.':
         'The photographic print is laminated under glossy acrylic glass. The surface gives the image depth and luminosity, most of all in the fields of snow and the evening sky.',
-    'Rahmenlos, handgefertigt': 'Frameless, handmade',
-    'Die Edition kommt ohne Rahmen an die Wand. Nichts steht zwischen dem Bild und dem Raum. Das Format bleibt, wie der Künstler es angelegt hat: 80 × 60 cm.':
-        'The edition goes on the wall without a frame. Nothing stands between the image and the room. The format stays as the artist set it: 80 × 60 cm.',
+    'Handsigniert und nummeriert': 'Hand-signed and numbered',
+    'Jedem Exemplar liegt ein Echtheitszertifikat bei. Es trägt die Signatur von Robert Jahns, das LUMAS Hologramm und die Nummer deines Exemplars.':
+        'Every edition comes with a certificate of authenticity. It carries Robert Jahns\'s signature, the LUMAS hologram and the number of your edition.',
     'In Galeriequalität gefertigt': 'Made to gallery quality',
-    'Jedes der 400 Exemplare wird von Hand gefertigt, geprüft und handsigniert. Das beiliegende Echtheitszertifikat nennt die Nummer deines Exemplars.':
-        'Each of the 400 editions is made, checked and hand-signed. The certificate of authenticity that comes with it carries the number of your edition.',
+    'Jedes der 400 Exemplare wird von Hand gefertigt und vor dem Versand geprüft.':
+        'Each of the 400 editions is made by hand and checked before it ships.',
     'ALLE DETAILS ZUM WERK': 'ALL DETAILS ON THE WORK',
 
     # --- voice -----------------------------------------------------------
@@ -256,10 +247,8 @@ T = {
         'aria-label="Penguins in Japan in the room, image gallery"',
 
     # --- alt text ---------------------------------------------------------
-    'Art Drop. Robert Jahns. Nur zwei Tage, 21.–22. Dezember. Penguins in Japan, rahmenlos an einer hellen Wand über einem gedeckten Esstisch.':
-        'Art Drop. Robert Jahns. Only two days, 21–22 December. Penguins in Japan, frameless on a pale wall above a laid dining table.',
-    'Art Drop. Robert Jahns. Penguins in Japan, rahmenlos an einer hellen Wand über einem gedeckten Esstisch.':
-        'Art Drop. Robert Jahns. Penguins in Japan, frameless on a pale wall above a laid dining table.',
+    'Penguins in Japan, rahmenlos an einer hellen Wand über einem gedeckten Esstisch.':
+        'Penguins in Japan, frameless on a pale wall above a laid dining table.',
     'Art Drop: Robert Jahns, Penguins in Japan': 'Art Drop: Robert Jahns, Penguins in Japan',
     'Der Art Drop ist vorbei': 'The Art Drop is over',
     'Penguins in Japan in einer salbeigrünen Küche, darunter eine Anrichte mit Tischleuchte, im Vordergrund Lebkuchen auf einem Blech.':
@@ -276,8 +265,8 @@ T = {
         'The frameless edition is lifted out of its tissue paper under a decorated Christmas tree, its bare edge held in both hands.',
     'Die Oberfläche der Edition im Streiflicht: das glänzende Acrylglas gibt Schnee und Abendhimmel Tiefe.':
         'The surface of the edition in raking light: the glossy acrylic glass gives the snow and the evening sky depth.',
-    'Makroaufnahme der rahmenlosen Kante: das Acrylglas steht frei, ohne Rahmen und ohne Passepartout.':
-        'Macro of the frameless edge: the acrylic glass stands clear, with no frame and no mount.',
+    'Das Echtheitszertifikat der Edition, von Hand signiert, mit LUMAS Hologramm und der Exemplarnummer 01/400.':
+        'The edition\'s certificate of authenticity, signed by hand, with the LUMAS hologram and the edition number 01/400.',
     'Eine Hand im weißen LUMAS Baumwollhandschuh prüft die Oberfläche der fertigen Edition.':
         'A hand in a white LUMAS cotton glove checking the surface of the finished edition.',
     'Penguins in Japan über einem Sideboard aus Nussbaum, daneben eine Tischleuchte mit Papierschirm und eine Messingschale.':

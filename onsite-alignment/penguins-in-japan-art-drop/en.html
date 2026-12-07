@@ -420,6 +420,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .fcard__media{aspect-ratio:3/2}
 .fcard__body{padding:24px;display:flex;flex-direction:column;gap:12px;flex:1}
 .fcard__desc{color:var(--text-secondary);flex:1}
+/* The highlighted card. Tonal, not decorative: charcoal ground, ivory type,
+   no shadow and no scale, so it reads as weight rather than as a badge. The
+   photograph keeps its own white, which is what makes the certificate legible. */
+.fcard--lead{background:var(--surface-inverse);border-color:var(--surface-inverse)}
+.fcard--lead .t-h4{color:var(--text-inverse)}
+.fcard--lead .fcard__desc{color:rgba(244,237,226,.78)}
 .sec-head__cta{margin-top:24px}
 /* the footer pins to the bottom, so every card's CTA lands on the same line */
 .fcard__foot{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:16px}
@@ -874,33 +880,34 @@ a:focus-visible,button:focus-visible,input:focus-visible{
      studio shot of the edition on a plain wall, which is what its band sits
      on. The ended set is landscape at every size, as the live one is. -->
 <section class="proof" data-sec="proof">
-  <!-- The teaser IS the headline, but it is a picture. The baked words live
-       in the alt, where WCAG wants the text of an image of text; the h1
-       names the page more briefly so a screen reader is not read the same
-       four lines twice. -->
+  <!-- The teaser carries no words any more, so the alt describes the picture
+       rather than repeating type that is no longer in it. The h1 stays the
+       page's only headline and stays off-screen: the campaign wording is in
+       the buy box below, and a visible headline over this photograph is the
+       open question the hero text was pulled over. -->
   <h1 class="sr-only">
     <span data-phases="ANNOUNCE PUBLIC">Art Drop: Robert Jahns, Penguins in Japan</span>
     <span data-phases="ENDED">The Art Drop is over</span>
   </h1>
   <a class="proof__media" data-phase-href="PUBLIC">
     <picture data-phases="ANNOUNCE PUBLIC">
-      <source media="(max-width:760px)"  srcset="hero-500x667-en.jpg"  width="500"  height="667">
-      <source media="(max-width:979px)"  srcset="hero-900x506-en.jpg"  width="900"  height="506">
-      <source media="(max-width:1259px)" srcset="hero-1220x686-en.jpg" width="1220" height="686">
-      <img src="hero-1920x850-en.jpg" width="1920" height="850"
+      <source media="(max-width:760px)"  srcset="hero-500x667.jpg"  width="500"  height="667">
+      <source media="(max-width:979px)"  srcset="hero-900x506.jpg"  width="900"  height="506">
+      <source media="(max-width:1259px)" srcset="hero-1220x686.jpg" width="1220" height="686">
+      <img src="hero-1920x850.jpg" width="1920" height="850"
            fetchpriority="high" decoding="async"
-           alt="Art Drop. Robert Jahns. Only two days, 21–22 December. Penguins in Japan, frameless on a pale wall above a laid dining table."
+           alt="Penguins in Japan, frameless on a pale wall above a laid dining table."
            data-fallback="TEASER · ART DROP RJA">
     </picture>
     <picture data-phases="ENDED">
-      <source media="(max-width:760px)"  srcset="hero-ende-500x320-en.jpg"  width="500"  height="320">
-      <source media="(max-width:979px)"  srcset="hero-ende-900x400-en.jpg"  width="900"  height="400">
-      <source media="(max-width:1259px)" srcset="hero-ende-1220x450-en.jpg" width="1220" height="450">
+      <source media="(max-width:760px)"  srcset="hero-ende-500x320.jpg"  width="500"  height="320">
+      <source media="(max-width:979px)"  srcset="hero-ende-900x400.jpg"  width="900"  height="400">
+      <source media="(max-width:1259px)" srcset="hero-ende-1220x450.jpg" width="1220" height="450">
       <!-- Not lazy: it starts hidden, so a lazy load would never fire and
            the asset would go unverified until the drop was actually over. -->
-      <img src="hero-ende-1920x600-en.jpg" width="1920" height="600"
+      <img src="hero-ende-1920x600.jpg" width="1920" height="600"
            decoding="async"
-           alt="Art Drop. Robert Jahns. Penguins in Japan, frameless on a pale wall above a laid dining table."
+           alt="Penguins in Japan, frameless on a pale wall above a laid dining table."
            data-fallback="TEASER · ART DROP RJA · ENDE">
     </picture>
   </a>
@@ -1119,15 +1126,21 @@ a:focus-visible,button:focus-visible,input:focus-visible{
         </div>
       </article>
 
-      <article class="fcard">
+      <!-- The certificate card is the one that is highlighted, on charcoal
+           rather than white. It is the only proof on the page that the
+           edition is numbered and signed by hand, and it is the middle of
+           three, so the weight lands in the centre of the row rather than at
+           an end. The frameless 80 x 60 format it replaces is still stated,
+           in the section's own description above. -->
+      <article class="fcard fcard--lead">
         <div class="fcard__media media">
-          <img src="detail-edge.jpg" width="2337" height="1558" loading="lazy" decoding="async"
-               alt="Macro of the frameless edge: the acrylic glass stands clear, with no frame and no mount."
-               data-fallback="DETAIL · RAHMENLOSE KANTE · 3:2">
+          <img src="detail-certificate.jpg" width="500" height="333" loading="lazy" decoding="async"
+               alt="The edition's certificate of authenticity, signed by hand, with the LUMAS hologram and the edition number 01/400."
+               data-fallback="DETAIL · ZERTIFIKAT · 3:2">
         </div>
         <div class="fcard__body">
-          <h3 class="t-h4">Frameless, handmade</h3>
-          <p class="t-body-s fcard__desc">The edition goes on the wall without a frame. Nothing stands between the image and the room. The format stays as the artist set it: 80 × 60 cm.</p>
+          <h3 class="t-h4">Hand-signed and numbered</h3>
+          <p class="t-body-s fcard__desc">Every edition comes with a certificate of authenticity. It carries Robert Jahns's signature, the LUMAS hologram and the number of your edition.</p>
         </div>
       </article>
 
@@ -1139,7 +1152,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
         </div>
         <div class="fcard__body">
           <h3 class="t-h4">Made to gallery quality</h3>
-          <p class="t-body-s fcard__desc">Each of the 400 editions is made, checked and hand-signed. The certificate of authenticity that comes with it carries the number of your edition.</p>
+          <p class="t-body-s fcard__desc">Each of the 400 editions is made by hand and checked before it ships.</p>
         </div>
       </article>
     </div>
