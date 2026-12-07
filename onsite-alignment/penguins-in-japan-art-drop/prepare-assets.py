@@ -76,7 +76,7 @@ STILL_GLOVES = 'Stills/9.jpg'           # handled in LUMAS cotton gloves
 # the lockup sits bottom-left and is ~365px wide at 1024, and this render puts a
 # cream throw and a burgundy sofa exactly there, where the green library had a
 # dark wall and a bookcase. The work also hangs lower (y 0.285 against 0.210),
-# leaving less wall below it for the scrim. check-hero-scrim.py measures what
+# leaving less wall below it for the scrim. check-baked-hero.py measures what
 # that costs; see the README.
 
 # (output, source, target w, h, crop mode, artwork box or None)
@@ -85,6 +85,8 @@ STILL_GLOVES = 'Stills/9.jpg'           # handled in LUMAS cotton gloves
 # work; 'bottom' = pushed to the bottom of the master, which buys the most wall
 # BELOW the work; 'top' = pushed to the top.
 DERIVED = [
+    # Not used by the page any more: both are the INPUT to bake-hero.js, which
+    # renders the four finished teasers with the lockup baked in.
     ('hero-room.jpg',           HERO_MASTER,      1448, 1086, 'whole',  HERO_ART_BOX),
     # The phone hero is a real photograph, and 'bottom' rather than centred on
     # the work: it puts the maximum amount of plain wall under the piece, which

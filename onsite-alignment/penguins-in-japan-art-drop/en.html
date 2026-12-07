@@ -346,66 +346,25 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .on-inverse .t-h4{color:var(--text-inverse)}
 
 /* ============================================================
-   1 · PROOF — full-bleed room, the first screen is evidence
+   1 · PROOF — the teaser graphic, with the type baked in
    ============================================================
-   The type sits directly on the photograph over a bottom-up scrim.
-   Tuned by measurement, not taste: check-hero-scrim.py samples the actual
-   image pixels behind each line, composites the scrim alpha at that height and
-   reports the resulting ratio, so these numbers are the LIGHTEST ramp that
-   still clears AA on this exact photograph. Re-run it if the hero is swapped.
-   The brand book (Performance Marketing) asks for no darkening layer over an
-   artwork, so above 1024px the ramp is masked to die out horizontally before
-   it reaches the sculpture: the work itself carries no scrim at all. Below
-   that the lockup runs full width and the mask cannot help; the measured alpha
-   that lands on the work is reported rather than hidden.
+   This is the one place the PIM set-up changes the design. The live
+   /artdrop/ block carries a single full-width teaser with NO text drawn over
+   it: the lockup is part of the asset the design team delivers, in four cuts
+   the block swaps at its own breakpoints. So the page no longer draws a
+   lockup over a measured scrim, and all of that CSS and JS is gone — no
+   ::after ramp, no horizontal mask, no object-position crop maths, no
+   viewport-height fit. bake-hero.js produced the four files with the same
+   measured ramp and mask baked in, so the contrast work survives the move;
+   check-baked-hero.py verifies the finished files rather than the page.
+
+   The block is container-width, not full-bleed: in PIM it sits in
+   .row > .col-md-12 inside .container, which is why there is no full-bleed
+   rule and no section background here — the page ground runs to the edges.
+   Breakpoints are the live ended block's own: 760 / 979 / 1259.
    ============================================================ */
-.proof{position:relative;height:92vh;min-height:520px;overflow:hidden;background:var(--surface-sunken)}
-/* The vertical placement of the cover crop is NOT a taste value: it is derived
-   from the sculpture's own bounding box by setHeroCrop() below, so the whole
-   work stays in frame at every viewport shape. A fixed percentage cannot do
-   this — 100% put the darkest floor behind the type but sliced the top off the
-   sculpture on a wide, short window. The 30% here is the static fallback if JS
-   never runs; it keeps the work in frame up to about 2560px wide. */
-.proof__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  object-position:50% var(--hero-pos-y, 30%)}
-/* Solved numerically, not chosen. Given the lockup geometry and the actual
-   pixels behind each line, this is the lightest-looking ramp (lowest peak
-   alpha) that clears AA with 12% to spare while keeping the darkening on any
-   artwork at or under 14%. A shorter, stronger ramp also clears but reads much
-   heavier. The portrait and landscape crops need different ramps because they
-   are different photographs of the same room. */
-.proof::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36%;
-  background:linear-gradient(to top,rgba(20,19,17,.50) 0%,rgba(20,19,17,.44) 70%,rgba(20,19,17,0) 100%);
-  pointer-events:none;z-index:0}
-.proof__wrap{position:relative;z-index:1;height:100%;display:flex;align-items:flex-end;padding-bottom:56px}
-.proof__lockup{color:var(--text-inverse);width:fit-content;max-width:min(100%,42ch)}
-/* Three lines, one lockup: ART DROP / artist / the offer. The label and the
-   third line are the campaign message, not caption furniture, so they run at
-   full strength. Matched size and tracking so they bracket the name as a pair.
-   A fourth line would push the ramp higher and was kept out deliberately: the
-   "price rises afterwards" half of the message lives in the banner above,
-   which is charcoal and needs no scrim at all. */
-/* 700 at >=19px, and that is legibility rather than style: WCAG counts
-   18.66px at weight 700 as large text, so these lines are held to 3:1 instead
-   of 4.5:1. At the old 16px/400 they needed 4.5:1, and the second delivery's
-   hero puts a sunlit window exactly behind them — clearing 4.5:1 there
-   measures at ~80% scrim, which is the opaque plate this design deliberately
-   does not use. Same reason .proof__dates is 700. */
-.proof__eyebrow{color:var(--text-inverse);margin:0 0 18px;font-weight:700;
-  font-size:clamp(19px,1.9vw,24px);letter-spacing:.14em}
-/* Regular, not Light: at Light the name goes delicate against the photograph
-   and the whole lockup reads as a whisper. */
-.proof__title{margin:0;font-weight:400;font-size:clamp(40px,5vw,72px);
-  line-height:1.02;letter-spacing:-0.01em;text-wrap:balance}
-/* Two short lines rather than one long one. Not a style preference: as a single
-   line the offer ran to 44.6% of the container width at 1024px, which is past
-   where the scrim mask has to start fading to stay off the sculpture (it starts
-   at 47.4%). The mask then cut the ramp behind the type to 43% of its value and
-   no ramp could clear AA. Split, the widest line reaches ~34%. */
-.proof__dates{color:var(--text-inverse);margin:18px 0 0;
-  font-family:var(--font-text);font-weight:700;
-  font-size:clamp(19px,1.9vw,24px);letter-spacing:.14em}
-.proof__when{margin-top:4px;color:var(--text-inverse);opacity:.86}
+.proof__media{display:block;width:100%}
+.proof__media img{display:block;width:100%;height:auto}
 
 /* ============================================================
    2 · THE WORK — the sculpture isolated, every essential beside it
@@ -708,7 +667,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{
   .work-block__grid{grid-template-columns:1.18fr 1fr;gap:56px}
   .work-block__art{margin-inline:0;max-width:none}
   .work-block__panel{max-width:none}
-  .proof__wrap{padding-bottom:64px}
   .carousel--works .carousel__slide{flex-basis:calc((100% - 96px) / 4)}
 }
 
@@ -741,79 +699,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 }
 .js .reveal.is-in{opacity:1;transform:none}
 
-/* ============================================================
-   PHONE HERO
-   ============================================================
-   Portrait asset, full-width lockup, hero takes only the height the header
-   leaves. The scrim here is shorter and unmasked: a full-width lockup leaves no
-   room for a horizontal fade, so the ramp is kept below the sculpture's base
-   instead. The portrait asset is used ONLY below 768px — in a 768x735 hero a
-   3:4 crop is cropped vertically, which pushes the work's base to 77% of the
-   container, 3% above the type, and then no ramp can reach the type without
-   darkening the work. Above 767 the landscape asset and its mask do the job. */
-@media (max-width:767px){
-  .proof{height:calc(100vh - var(--above-proof, 0px));
-         height:calc(100svh - var(--above-proof, 0px));
-         min-height:320px}
-  /* 40px, not 24px: it keeps the lockup off the very edge of a phone screen. */
-  .proof__wrap{padding-bottom:40px;align-items:flex-end}
-  /* The review-only phase switch is fixed bottom-right, which on a phone lands
-     straight on the dates line of a bottom-left lockup. Raising the lockup is
-     not an option: it would lift the eyebrow off the scrim band, which is the
-     binding contrast constraint. So on phones it stops being fixed and sits at
-     the top of the hero instead, where the lockup never reaches and where it
-     scrolls away with the rest of the page instead of floating over the copy.
-     Deleted with the rest of the review chrome before launch. */
-  .phase-switch{position:absolute;top:calc(var(--above-proof, 180px) + 12px);
-                bottom:auto;right:16px}
-  .proof__lockup{max-width:none;width:100%}
-  /* 31% is the measured ceiling on a phone: past it the band starts darkening
-     the sculpture's base, and 44% put 49% of scrim across the work. So the
-     band cannot grow — instead the ramp holds its strength to 84% of the band
-     rather than 70%, because the eyebrow sits near the top of it and was
-     taking only 38% of the ramp. check-hero-scrim.py prints the ceiling. */
-  .proof::after{height:31%;
-    background:linear-gradient(to top,rgba(20,19,17,.64) 0%,rgba(20,19,17,.60) 90%,rgba(20,19,17,0) 100%)}
-}
-
-/* From 768 up the hero is the landscape asset, so the scrim can fade out
-   horizontally before the sculpture and the work carries almost no darkening.
-   The hero height comes from here too: 92vh put the hero bottom below the fold
-   and clipped the last lockup line on any window shorter than ~1010px, so it
-   takes the space the header leaves minus a 40px sliver, which also lets the
-   next section peek and read as scrollable. */
-@media (min-width:768px){
-  .proof{height:calc(100vh - var(--above-proof, 0px) - 40px);
-         height:calc(100svh - var(--above-proof, 0px) - 40px);
-         min-height:440px}
-  .proof__wrap{padding-bottom:56px}
-  /* The mask stops are NOT round numbers, they are the measurement.
-     The inherited 40%/50% mask reached clear across the hung work and put 40%
-     darkening on it at 1920, which is the one thing this scrim may not do.
-     Two numbers decide it:
-       - where the lockup ENDS: 32.3% at 768, 29.9% at 1024, 28.6% at 1440,
-         and 33.9% at 1920, where .wrap hits its 1440 cap and the gutter grows;
-       - where the WORK STARTS: 39.0% at 1024 and up (the master fills the hero
-         width exactly there, so the position is constant), and 36.8% at 768,
-         where the hero is height-driven and crops the master horizontally.
-     So below 1800 the mask is full to 33% and gone by 36%, which clears the
-     lockup and stops short of the work at both 768 and 1024+. */
-  .proof::after{height:56%;
-                background:linear-gradient(to top,rgba(20,19,17,.66) 0%,rgba(20,19,17,.60) 70%,rgba(20,19,17,0) 100%);
-                -webkit-mask-image:linear-gradient(to right,#000 0%,#000 33%,rgba(0,0,0,0) 36%);
-                mask-image:linear-gradient(to right,#000 0%,#000 33%,rgba(0,0,0,0) 36%)}
-}
-
-/* From 1800 the growing gutter pushes the lockup's right edge past 33% (33.9%
-   at 1920), so three of the four lines fell into the fade and dropped to
-   2.6-2.9:1. The work still starts at 39.0% here, so the mask can afford to
-   run to 36% and fade by 39% without touching it. Measured crossover: the
-   lockup reaches 33% of the viewport at 1818px. Above about 2500 even this
-   stop is reached by the lockup; the page is not verified beyond 1920. */
-@media (min-width:1800px){
-  .proof::after{-webkit-mask-image:linear-gradient(to right,#000 0%,#000 36%,rgba(0,0,0,0) 39%);
-                mask-image:linear-gradient(to right,#000 0%,#000 36%,rgba(0,0,0,0) 39%)}
-}
 
 /* ============================================================
    MOBILE PASS
@@ -859,10 +744,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{
      the vh line is the fallback. The min-height must stay BELOW that calc on
      the shortest portrait phone (568 - 181 = 387px): 320px does, 440px did
      not. Only the lockup's internal rhythm tightens at this width. */
-  .proof__wrap{padding-bottom:28px}
-  .proof__eyebrow{margin-bottom:12px}
-  .proof__dates{margin-top:12px}
-  .proof__when{margin-top:2px}
 
   /* --- countdown: four segments will not fit a phone at desktop sizes ----
      40px numerals + 24px gaps needed 451px of a 390px screen. Sized to fit
@@ -972,40 +853,53 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 <main id="main">
 
 <!-- ============================ 1 · PROOF ============================
-     Opens on the work already hanging in a room. No object-on-white, no specs:
-     the first screen is evidence.
+     In PIM this is a <picture> in .row > .col-md-12: one teaser asset in four
+     cuts, swapped at 760 / 979 / 1259. No type is drawn over it — the lockup
+     is baked into the file the design team delivers, which is why the alt text
+     has to carry the words. bake-hero.js renders both sets as stand-ins.
 
-     The hero is the walnut-sideboard render, picked by the client on
-     05.12.2026. It is not the one geometry would have chosen: the lockup sits
-     bottom-left and is ~365px wide at 1024, and this render puts a cream throw
-     and a burgundy sofa exactly there. The work also hangs lower than in the
-     library render (top at 28.5% against 21%), leaving less wall below it for
-     the scrim. check-hero-scrim.py measures what that costs.
+     There are two assets, not one, because PIM has two blocks. Block 82
+     (`artdrop`) serves ANNOUNCE and PUBLIC from the same four cuts; its
+     `artdrop` flag only decides whether the teaser is a link. Block 186
+     (`artdrop-ende`) has its own, shorter banner — landscape even on phones —
+     and puts the words "the drop is over" in markup below it rather than in
+     the picture, so the ended lockup is the artist's name only.
 
-     The master is 4:3, not 16:9, so a wide desktop hero crops it hard
-     vertically. setHeroCrop() derives object-position from the measured work
-     box so the work can never be clipped; check-hero-scrim.py asserts it. -->
+     The buy set's phone cut is a different photograph rather than a crop: a
+     studio shot of the edition on a plain wall, which is what its band sits
+     on. The ended set is landscape at every size, as the live one is. -->
 <section class="proof" data-sec="proof">
-  <!-- The phone gets its own photograph rather than a crop of the landscape
-       one: a studio shot of the edition on a plain wall. The crop is pushed to
-       the bottom of that master, which buys the most plain wall under the work,
-       and that is exactly where the lockup and its scrim sit. -->
-  <picture>
-    <source media="(max-width:767px)" srcset="hero-room-portrait.jpg" width="922" height="1229">
-    <img class="proof__img" src="hero-room.jpg" width="1448" height="1086"
-         fetchpriority="high" decoding="async"
-         alt="Penguins in Japan by Robert Jahns, frameless above a walnut sideboard, a burgundy sofa and branches of red berries to the left, a brass lamp and a decorated Christmas tree to the right."
-         data-fallback="ROOM · SIDEBOARD · 4:3">
-  </picture>
-  <div class="wrap proof__wrap">
-    <div class="proof__lockup">
-      <p class="t-eyebrow proof__eyebrow">ART DROP</p>
-      <h1 class="t-display-xl proof__title">Robert Jahns</h1>
-      <p class="proof__dates" data-phases="ANNOUNCE PUBLIC">ONLY TWO DAYS</p>
-      <p class="proof__dates proof__when" data-phases="ANNOUNCE PUBLIC">21–22 DECEMBER</p>
-      <p class="proof__dates" data-phases="ENDED">THE DROP IS OVER</p>
-      <p class="proof__dates proof__when" data-phases="ENDED">NO LONGER AVAILABLE</p>
-    </div>
+  <div class="wrap">
+    <!-- The teaser IS the headline, but it is a picture. The baked words live
+         in the alt, where WCAG wants the text of an image of text; the h1
+         names the page more briefly so a screen reader is not read the same
+         four lines twice. -->
+    <h1 class="sr-only">
+      <span data-phases="ANNOUNCE PUBLIC">Art Drop: Robert Jahns, Penguins in Japan</span>
+      <span data-phases="ENDED">The Art Drop is over</span>
+    </h1>
+    <a class="proof__media" data-phase-href="PUBLIC">
+      <picture data-phases="ANNOUNCE PUBLIC">
+        <source media="(max-width:760px)"  srcset="hero-500x667-en.jpg"  width="500"  height="667">
+        <source media="(max-width:979px)"  srcset="hero-900x506-en.jpg"  width="900"  height="506">
+        <source media="(max-width:1259px)" srcset="hero-1220x686-en.jpg" width="1220" height="686">
+        <img src="hero-1920x850-en.jpg" width="1920" height="850"
+             fetchpriority="high" decoding="async"
+             alt="Art Drop. Robert Jahns. Only two days, 21–22 December. Penguins in Japan, frameless above a walnut sideboard."
+             data-fallback="TEASER · ART DROP RJA">
+      </picture>
+      <picture data-phases="ENDED">
+        <source media="(max-width:760px)"  srcset="hero-ende-500x320-en.jpg"  width="500"  height="320">
+        <source media="(max-width:979px)"  srcset="hero-ende-900x400-en.jpg"  width="900"  height="400">
+        <source media="(max-width:1259px)" srcset="hero-ende-1220x450-en.jpg" width="1220" height="450">
+        <!-- Not lazy: it starts hidden, so a lazy load would never fire and
+             the asset would go unverified until the drop was actually over. -->
+        <img src="hero-ende-1920x600-en.jpg" width="1920" height="600"
+             decoding="async"
+             alt="Art Drop. Robert Jahns. Penguins in Japan, frameless above a walnut sideboard."
+             data-fallback="TEASER · ART DROP RJA · ENDE">
+      </picture>
+    </a>
   </div>
 </section>
 
@@ -1733,6 +1627,14 @@ function applyPhaseVisibility() {
     el.hidden = !el.dataset.phases.split(/\s+/).includes(PHASE);
   });
 
+  // The teaser links to the work only while the drop is buyable, as the live
+  // block's own Twig condition does. No href at all in the other phases, so it
+  // is not a link rather than a link that goes nowhere.
+  $$('[data-phase-href]').forEach(a => {
+    if (a.dataset.phaseHref.split(/\s+/).includes(PHASE)) a.href = PDP_URL;
+    else a.removeAttribute('href');
+  });
+
   $('#topbar-label').textContent = BANNER_LABEL[PHASE];
   const wl = $('#work-cd-label');
   if (wl) wl.textContent = CD_LABEL[PHASE];
@@ -1987,90 +1889,6 @@ $$('[data-carousel]').forEach(root => {
    cropping the work. Both hero crops share these fractions because the portrait
    asset is a horizontal crop of the same master.
    ============================================================ */
-/* The two hero crops are now DIFFERENT photographs, so they carry their own
-   fractions: landscape is the green-library render, portrait is a studio
-   photograph of the edition on a plain wall (Stills/2). Both measured off a
-   5%-grid overlay of their master. Automatic detection was tried and abandoned,
-   as on the previous build: a brightness or warmth mask latches onto the
-   windows, the lamp shades and the candles. */
-const HERO_ART = {
-  landscape: { top: 0.285, bottom: 0.510 },
-  portrait:  { top: 0.106, bottom: 0.522 }
-};
-const heroArt = src => /portrait/.test(src || '') ? HERO_ART.portrait : HERO_ART.landscape;
-const HERO_INSET = 0.02;                          // a sliver of air kept around it
-
-/* Where the work's own centre should sit in the hero, as a fraction of the
-   visible height. 0.5 centres it. The Pillow build effectively used 1.0, the
-   largest value that still kept the sculpture in frame, because it bought the
-   darkest floor behind the lockup; here that left the work pinned to the top
-   of the frame with 468px of sideboard under it. The clamps below still win:
-   the work is never cropped, whatever this asks for. */
-const HERO_ALIGN = 0.5;
-
-(() => {
-  const proof = document.querySelector('.proof');
-  const img = document.querySelector('.proof__img');
-  if (!proof || !img) return;
-
-  const setHeroCrop = () => {
-    const art = heroArt(img.currentSrc || img.src);
-    if (!art) return;
-    const nw = img.naturalWidth, nh = img.naturalHeight;
-    if (!nw || !nh) return;
-    const cw = proof.clientWidth, ch = proof.clientHeight;
-    const scale = Math.max(cw / nw, ch / nh);
-    const visible = Math.min(nh, ch / scale);   // source pixels visible vertically
-    const cropped = nh - visible;               // source pixels discarded
-    let py = 1;
-    if (cropped > 0.5) {
-      const top = (art.top - HERO_INSET) * nh;
-      const bottom = (art.bottom + HERO_INSET) * nh;
-      const upper = Math.min(1, Math.max(0, top / cropped));          // keeps the top in
-      const lower = Math.min(1, Math.max(0, (bottom - visible) / cropped)); // keeps the bottom in
-      // Where HERO_ALIGN asks the work's centre to land, then clamped into the
-      // band that keeps the whole work in frame.
-      const wanted = ((art.top + art.bottom) / 2 * nh - HERO_ALIGN * visible) / cropped;
-      py = upper >= lower ? Math.min(upper, Math.max(lower, wanted))
-        // too wide and short for the work to fit at all: centre it, which at
-        // least crops top and bottom equally instead of beheading it
-        : Math.min(1, Math.max(0, ((top + bottom) / 2 - visible / 2) / cropped));
-    }
-    document.documentElement.style.setProperty('--hero-pos-y', (py * 100).toFixed(2) + '%');
-  };
-
-  setHeroCrop();
-  img.addEventListener('load', setHeroCrop);   // the <picture> source swap
-  window.addEventListener('resize', setHeroCrop);
-  window.addEventListener('orientationchange', setHeroCrop);
-  if (window.ResizeObserver) new ResizeObserver(setHeroCrop).observe(proof);
-})();
-
-/* ============================================================
-   HERO FIT — the lockup must be above the fold on landing
-   ============================================================
-   The header stack (banner + nav row + search row) is ~181px on a phone, and a
-   92vh hero on top of that puts the dates below the fold: you land on a
-   photograph with no message. Publish the header height so the hero takes only
-   the space actually left. Measured rather than hard-coded, because the banner
-   is phase-dependent and the search row wraps at some widths. */
-(() => {
-  const proof = document.querySelector('.proof');
-  if (!proof) return;
-  const setFit = () => {
-    // offsetTop, not getBoundingClientRect().top, so a mid-page resize is not
-    // measured against the current scroll position
-    document.documentElement.style.setProperty('--above-proof', proof.offsetTop + 'px');
-  };
-  setFit();
-  window.addEventListener('resize', setFit);
-  window.addEventListener('orientationchange', setFit);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(setFit);
-  // the banner shows and hides with the phase, which moves .proof down or up
-  const header = proof.previousElementSibling;
-  if (header && window.ResizeObserver) new ResizeObserver(setFit).observe(header);
-})();
-
 /* ============================================================
    DEV SWITCHER
    ============================================================ */

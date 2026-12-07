@@ -5,19 +5,19 @@
  *   node audit.js [http://localhost:8947/penguins-art-drop.html]
  *
  * Playwright comes from the repo's e2e workspace, so there is nothing to
- * install here. Writes audit-report.json beside this file; check-hero-scrim.py
- * consumes the hero geometry from it and does the pixel test on the photograph.
+ * install here. Writes audit-report.json beside this file. The hero is no
+ * longer measured here: its type is baked into the asset, so check-baked-hero.py
+ * measures the finished files instead.
  *
  * What it checks, and why each one is here:
  *   1  every referenced image actually loads
  *   2  zero horizontal overflow at 320 / 390 / 430 / 768 / 1024 / 1440 / 1920
- *   3  hero lockup above the fold, phones and short desktop windows alike
- *   4  hero geometry and per-line lockup rects, for check-hero-scrim.py
+ *   3  the whole teaser, baked lockup included, lands above the fold
+ *   4  (retired: the hero lockup is in the asset — see check-baked-hero.py)
  *   5  AA contrast across 3 phases x {390, 1440} — reveal transitions are
  *      killed first, because a transition still in flight reports every
- *      element at exactly 1:1 and looks like a total failure. The hero lockup
- *      is excluded here and measured by check-hero-scrim.py instead, which
- *      samples the photograph rather than compositing background colours.
+ *      element at exactly 1:1 and looks like a total failure. The hero carries
+ *      no text nodes any more, so nothing has to be excluded.
  *   6  distinct type combinations (family/size/weight) at 390 and 1440
  *   7  countdown numeral width across all 100 digit pairs
  *   8  carousel slides-per-view measured from rendered widths
@@ -48,8 +48,8 @@ const PHASES = ['ANNOUNCE', 'PUBLIC', 'ENDED'];
  * creeping back in is a failure rather than a silent regression. */
 const EXPECTED_STANDINS = [];
 const WIDTHS = [320, 390, 430, 768, 1024, 1440, 1920];
-// Short desktop windows matter too: at 92vh the hero bottom fell below the
-// fold and clipped the last lockup line on anything under ~1010px tall.
+// Short desktop windows matter too: the lockup is in the lower third of the
+// teaser, so a teaser that runs past the fold takes the message with it.
 const FOLD = [[320, 568], [390, 844], [430, 932],
               [768, 700], [1024, 700], [1440, 800], [1920, 900]];
 
@@ -112,11 +112,7 @@ const CONTRAST = `(() => {
     const el = n.parentElement;
     if (!el || seen.has(el)) continue;
     seen.add(el);
-    // .proof__lockup is excluded on purpose: its background is a photograph
-    // plus a gradient scrim, which this walker cannot composite. Those four
-    // lines are measured against the real pixels by check-hero-scrim.py, which
-    // is stricter than this check, not laxer.
-    if (el.closest('.dev, .phase-switch, .sr-only, .skip-link, .proof__lockup')) continue;
+    if (el.closest('.dev, .phase-switch, .sr-only, .skip-link')) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const r = el.getBoundingClientRect();
@@ -243,38 +239,20 @@ const OVERFLOW = `(() => {
 })()`;
 
 const HERO = `(() => {
-  const proof = document.querySelector('.proof');
-  const img = document.querySelector('.proof__img');
-  const lockup = document.querySelector('.proof__lockup');
-  const px = v => parseFloat(v) || 0;
-  // Every visible line, with its own box and type spec: the scrim ramp is a
-  // function of height, so a per-line rect is the only way to know the alpha
-  // that actually lands behind each one.
-  const lines = [...lockup.children].filter(el => !el.hidden && el.offsetParent !== null).map(el => {
-    const r = el.getBoundingClientRect();
-    const cs = getComputedStyle(el);
-    return {
-      text: el.textContent.trim().slice(0, 40),
-      x: r.left, y: r.top, w: r.width, h: r.height,
-      color: cs.color,
-      fontSize: px(cs.fontSize),
-      fontWeight: parseInt(cs.fontWeight, 10) || 400,
-    };
-  });
-  const scrimStyle = getComputedStyle(proof, '::after');
-  const pr = proof.getBoundingClientRect(), lr = lockup.getBoundingClientRect();
+  const img = document.querySelector('.proof__media img');
+  if (!img) return { error: 'no hero image' };
+  const r = img.getBoundingClientRect();
   return {
     src: (img.currentSrc || img.src).split('/').pop(),
     natural: [img.naturalWidth, img.naturalHeight],
-    objectPosition: getComputedStyle(img).objectPosition,
-    container: { x: pr.left, y: pr.top, w: pr.width, h: pr.height },
-    plate: { x: lr.left, y: lr.top, w: lr.width, h: lr.height },
-    scrim: { height: scrimStyle.height, background: scrimStyle.backgroundImage,
-             mask: scrimStyle.maskImage || scrimStyle.webkitMaskImage || 'none' },
-    lines,
+    box: { x: Math.round(r.left), y: Math.round(r.top),
+           w: Math.round(r.width), h: Math.round(r.height) },
+    // The baked lockup sits in the bottom third of every cut, so the whole
+    // teaser has to clear the fold for the message to be on the first screen.
+    bottom: Math.round(r.bottom),
     viewportH: innerHeight,
-    lockupBottom: Math.round(lr.bottom),
-    aboveFold: lr.bottom <= innerHeight + 0.5,
+    aboveFold: r.bottom <= innerHeight + 0.5,
+    linked: img.closest('a') ? img.closest('a').hasAttribute('href') : false,
   };
 })()`;
 
@@ -391,18 +369,12 @@ async function main() {
     report.checks.overflow[w] = await page.evaluate(OVERFLOW);
   }
 
-  // --- 3 + 4. hero fold and plate geometry -------------------------------
+  // --- 3. the teaser, baked lockup and all, above the fold ---------------
   report.checks.heroFold = {};
   for (const [w, h] of FOLD) {
     await page.setViewportSize({ width: w, height: h });
     await page.waitForTimeout(320);
     report.checks.heroFold[`${w}x${h}`] = await page.evaluate(HERO);
-  }
-  report.checks.heroGeometry = {};
-  for (const w of [320, 390, 430, 768, 1024, 1440, 1920]) {
-    await page.setViewportSize({ width: w, height: w < 768 ? 844 : 900 });
-    await page.waitForTimeout(320);
-    report.checks.heroGeometry[w] = await page.evaluate(HERO);
   }
 
   // --- 5. contrast, 4 phases x 2 widths ----------------------------------
@@ -500,8 +472,10 @@ async function main() {
                 : Object.keys(c.overflow).join(' / ') + ' all 0px'));
 
   const folds = Object.entries(c.heroFold);
-  line(folds.every(([, v]) => v.aboveFold), 'hero lockup above the fold: ' +
-    folds.map(([k, v]) => `${k} bottom=${v.lockupBottom}/${v.viewportH}`).join(', '));
+  line(folds.every(([, v]) => v.aboveFold), 'teaser above the fold: ' +
+    folds.map(([k, v]) => `${k} bottom=${v.bottom}/${v.viewportH}`).join(', '));
+  const cuts = [...new Set(folds.map(([, v]) => v.src))];
+  console.log('    teaser cuts served: ' + cuts.join(', '));
 
   const cRows = Object.entries(c.contrast);
   const cFail = cRows.filter(([, v]) => v.failures.length);
@@ -531,7 +505,7 @@ async function main() {
   Object.entries(c.carousels).forEach(([w, list]) =>
     console.log(`    ${String(w).padStart(4)}px  ` + list.map(l => `${l.name}=${l.perView} (slide ${l.slideWidth}px, gap ${l.gap}px)`).join('  ')));
 
-  console.log('\n  hero geometry written to audit-report.json — run check-hero-scrim.py next\n');
+  console.log('\n  the hero type is in the asset — run check-baked-hero.py for its contrast\n');
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

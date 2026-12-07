@@ -87,6 +87,21 @@ const ok=(c,m)=>console.log((c?'  PASS  ':'  FAIL  ')+m);
  const heads=await p.$$eval('h1,h2,h3',es=>es.filter(e=>e.offsetParent!==null).map(e=>e.tagName+' '+e.textContent.trim().slice(0,28)));
  console.log('  heading outline:'); heads.forEach(h=>console.log('    '+h));
 
+ // --- the teaser swaps with the phase ---------------------------------
+ // The lockup is inside the asset now, so a phase that shows the wrong file
+ // shows the wrong words and nothing in the page contradicts it. PIM has two
+ // blocks for exactly this reason; this is the prototype's stand-in for that.
+ const teaser = async () => p.$eval('.proof__media picture:not([hidden]) img',
+   i => (i.currentSrc || i.src).split('/').pop());
+ await p.goto(U+'?phase=ANNOUNCE'); await p.waitForTimeout(500);
+ const tA = await teaser();
+ await p.goto(U+'?phase=PUBLIC'); await p.waitForTimeout(500);
+ const tP = await teaser();
+ await p.goto(U+'?phase=ENDED'); await p.waitForTimeout(500);
+ const tE = await teaser();
+ ok(tA===tP && !/-ende-/.test(tA), `ANNOUNCE and PUBLIC share the buy teaser (${tA} / ${tP})`);
+ ok(/-ende-/.test(tE), `ENDED serves its own teaser (${tE})`);
+
  // --- ENDED must NOT route to the PDP ----------------------------------
  // The inverse of the Pillow build. That drop was a price window, so ENDED kept
  // a live CTA to a work that was still for sale. This one closes for good and

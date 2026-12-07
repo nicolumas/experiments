@@ -90,9 +90,18 @@ T = {
     'DER VERKAUF STARTET IN': 'THE SALE STARTS IN',
     'DER DROP ENDET IN': 'THE DROP ENDS IN',
     'DER DROP IST VORBEI': 'THE DROP IS OVER',
-    '>NUR ZWEI TAGE<': '>ONLY TWO DAYS<',
-    '>21.–22. DEZEMBER<': '>21–22 DECEMBER<',
-    '>NICHT MEHR ERHÄLTLICH<': '>NO LONGER AVAILABLE<',
+    # The hero lockup is no longer markup: it is baked into the teaser graphic,
+    # so it is translated by swapping the file, not the text. bake-hero.js
+    # renders an -en set; these four lines point the page at it. The alt text
+    # below has to repeat the baked words, because nothing else carries them.
+    'hero-500x667.jpg': 'hero-500x667-en.jpg',
+    'hero-900x506.jpg': 'hero-900x506-en.jpg',
+    'hero-1220x686.jpg': 'hero-1220x686-en.jpg',
+    'hero-1920x850.jpg': 'hero-1920x850-en.jpg',
+    'hero-ende-500x320.jpg': 'hero-ende-500x320-en.jpg',
+    'hero-ende-900x400.jpg': 'hero-ende-900x400-en.jpg',
+    'hero-ende-1220x450.jpg': 'hero-ende-1220x450-en.jpg',
+    'hero-ende-1920x600.jpg': 'hero-ende-1920x600-en.jpg',
     '21. und 22. Dezember 2026': '21 and 22 December 2026',
     'Nur am 21. und 22. Dezember, bis 23:59 Uhr.': 'Only on 21 and 22 December, until 23:59.',
     '€ 299, nur am 21. und 22. Dezember bis 23:59 Uhr, geliefert noch vor Weihnachten. Danach ist Penguins in Japan nicht mehr erhältlich.':
@@ -248,8 +257,12 @@ T = {
         'aria-label="Penguins in Japan in the room, image gallery"',
 
     # --- alt text ---------------------------------------------------------
-    'Penguins in Japan von Robert Jahns, rahmenlos über einem Sideboard aus Nussbaum, links ein burgunderrotes Sofa und Zweige mit roten Beeren, rechts eine Messinglampe und ein geschmückter Weihnachtsbaum.':
-        'Penguins in Japan by Robert Jahns, frameless above a walnut sideboard, a burgundy sofa and branches of red berries to the left, a brass lamp and a decorated Christmas tree to the right.',
+    'Art Drop. Robert Jahns. Nur zwei Tage, 21.–22. Dezember. Penguins in Japan, rahmenlos über einem Sideboard aus Nussbaum.':
+        'Art Drop. Robert Jahns. Only two days, 21–22 December. Penguins in Japan, frameless above a walnut sideboard.',
+    'Art Drop. Robert Jahns. Penguins in Japan, rahmenlos über einem Sideboard aus Nussbaum.':
+        'Art Drop. Robert Jahns. Penguins in Japan, frameless above a walnut sideboard.',
+    'Art Drop: Robert Jahns, Penguins in Japan': 'Art Drop: Robert Jahns, Penguins in Japan',
+    'Der Art Drop ist vorbei': 'The Art Drop is over',
     'Penguins in Japan an der Wand einer dunkelgrünen Bibliothek, davor ein Ledersessel mit Decke, rechts Zweige mit roten Beeren und Geschenke.':
         'Penguins in Japan on the wall of a dark green library, a leather armchair and a throw in front of it, branches of red berries and wrapped gifts to the right.',
     'Penguins in Japan über einer Marmorkonsole, links ein grünes Samtsofa und eine Messinglampe, rechts Kerzen und ein geschmückter Weihnachtsbaum.':
