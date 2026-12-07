@@ -57,10 +57,13 @@ ARTWORK_OUT = 'work-penguins.jpg'
 IMAGES = 'images/'
 
 # The hero, 07.12.2026: the work above a burgundy marble sideboard, library
-# through the doorway on the left, tree on the right. It lives in the project
-# folder rather than the design one — it arrived as a download, so copying it
-# in is what makes the build reproducible. Move it into the design folder when
-# the set is finalised and point this at IMAGES again.
+# through the doorway on the left, tree on the right. Copied in from
+# `Refined acrylic artwork in a modern room.png`, the re-rendered version of
+# `Burgundy Cabinet with Holiday Artwork-3.png` — same room, same geometry,
+# cleaner acrylic. It lives in the project folder rather than the design one
+# because it arrived as a download, and copying it in is what makes the build
+# reproducible. Move it into the design folder when the set is finalised and
+# point this at IMAGES again.
 #
 # 1672x941, which is 16:9, so the 1920x850 teaser cut takes a 1672x740 band
 # and the 500x667 phone cut a 705x941 window; the work clears both with room.
