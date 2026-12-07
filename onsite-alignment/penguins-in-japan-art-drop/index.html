@@ -570,6 +570,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
 .gift__inner{max-width:760px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 .gift__eyebrow{color:var(--text-secondary);margin:0}
 .gift__body{color:var(--text-secondary);max-width:60ch}
+.gift__cta{margin-top:16px}
 .gift__figure{margin:0;aspect-ratio:3/2}
 /* The pivot quote sits between the two body paragraphs rather than beside the
    display line: two display sizes stacked competed with each other. t-h4, so it
@@ -932,6 +933,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{
       <p class="t-eyebrow gift__eyebrow">Noch rechtzeitig</p>
       <h2 class="t-h2">Ein letztes Werk schafft es noch unter den Baum.</h2>
       <p class="t-body-l gift__body">Penguins in Japan ist bereits gefertigt und verpackt. Andere Bestellfristen sind vorbei. Dieses Werk geht noch raus und ist vor dem Fest bei dir.</p>
+      <!-- One CTA per phase. In ANNOUNCE the article is not published yet, so
+           the only honest next step is the reminder form in the buy block;
+           functional.js asserts that nothing in ANNOUNCE points at the PDP.
+           The jump carries no goal of its own: the conversion it leads to is
+           the form's submit, which is already drop_submit_newsletter. -->
+      <a class="btn btn--primary gift__cta" href="#hero-nl" target="_self"
+         data-phases="ANNOUNCE">ZUM START ERINNERN LASSEN</a>
+      <a class="btn btn--primary gift__cta" href="#" target="_self"
+         data-phases="PUBLIC" data-buy="gift" data-ablyft-goal="drop_click_buy">WERK SICHERN</a>
     </div>
 
     <figure class="gift__figure media">
