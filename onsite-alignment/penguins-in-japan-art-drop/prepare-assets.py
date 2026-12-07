@@ -41,20 +41,43 @@ STILLS = DESIGN / 'Stills'
 ARTWORK_URL = 'https://img.lumas.com/showimg_rja63_full.jpg'
 ARTWORK_OUT = 'work-penguins.jpg'
 
-# ------------------------------------------------------------- the three hangs
+# ------------------------------------------------------------------ the hangs
 # (file, measured artwork box as fractions of the master: x0, y0, x1, y1)
-# The hero, chosen by the client on 05.12.2026.
-HERO_MASTER = 'Cosy Winter Village Holiday Living Room-1.png'  # walnut sideboard
-HERO_ART_BOX = (0.405, 0.285, 0.645, 0.510)
+#
+# images/ is the second delivery, 07.12.2026, and it replaces every earlier
+# render. These are photographic rather than generated-looking: one light
+# direction per frame, the acrylic reading as acrylic, the Christmas staging
+# present without being the subject. All five are 16:9, which suits the hero
+# better than the 4:3 master it replaces — the 1220x686 teaser cut IS 16:9, so
+# that one needs no vertical crop at all.
+#
+# Every box is measured slightly GENEROUS on purpose. derive() asserts the
+# work survives each crop and the scrim mask has to die before the work's left
+# edge, so erring outwards is the safe direction for both.
+IMAGES = 'images/'
 
-LIBRARY = 'ChatGPT Image Dec 1, 2026, 10_26_07 PM.png'       # green library
-LIBRARY_BOX = (0.390, 0.210, 0.685, 0.480)
+# The hero. Chosen for its geometry as much as its light: the work hangs right
+# of centre and leaves the whole left half as plain wall, which is where the
+# lockup and its scrim go. The previous master put the work at x 0.405 and a
+# burgundy sofa under the type; here the work starts at 0.478.
+HERO_MASTER = IMAGES + 'Penguin village acrylic wall artwork.png'   # dining, star, candles
+HERO_ART_BOX = (0.478, 0.195, 0.785, 0.615)
 
-ROOM_B = 'Cosy Winter-Glow Holiday Lounge-2.png'             # green sofa, marble
-ROOM_B_BOX = (0.455, 0.205, 0.700, 0.465)
+ROOM_KITCHEN = IMAGES + 'Warm winter kitchen with penguin artwork.png'
+ROOM_KITCHEN_BOX = (0.533, 0.116, 0.840, 0.530)
 
-UNWRAP = 'ChatGPT Image Dec 1, 2026, 10_30_09 PM.png'        # under the tree
-UNWRAP_BOX = (0.200, 0.120, 0.950, 0.720)
+ROOM_HALL = IMAGES + 'Seven penguins above the stone bench.png'     # entrance, console
+ROOM_HALL_BOX = (0.306, 0.166, 0.536, 0.493)
+
+# Leaning against the wall beside the opened box: a hanging shot and the gift
+# story at once, so it earns a place in the rail rather than the gift band.
+ROOM_LEANING = IMAGES + 'Warm minimalist Christmas room with snowy window.png'
+ROOM_LEANING_BOX = (0.405, 0.375, 0.652, 0.720)
+
+# The gift band: the work lifted clear of the tissue, two hands on it, ribbon
+# on the floor and the tree behind. The moment, not the aftermath.
+UNWRAP = IMAGES + 'Hands holding a frameless penguin print.png'
+UNWRAP_BOX = (0.237, 0.066, 0.789, 0.803)
 
 PORTRAIT = 'RJA_Portrait 1.jpg'
 PORTRAIT_HEAD = (0.240, 0.030, 0.740, 0.780)
@@ -72,12 +95,6 @@ STILL_GLOSS = 'Stills/5.jpg'            # the acrylic catching the light
 STILL_EDGE = 'Stills/7.jpg'             # macro of the frameless edge
 STILL_GLOVES = 'Stills/9.jpg'           # handled in LUMAS cotton gloves
 
-# The hero is the client's pick. It is not the one geometry would have chosen:
-# the lockup sits bottom-left and is ~365px wide at 1024, and this render puts a
-# cream throw and a burgundy sofa exactly there, where the green library had a
-# dark wall and a bookcase. The work also hangs lower (y 0.285 against 0.210),
-# leaving less wall below it for the scrim. check-baked-hero.py measures what
-# that costs; see the README.
 
 # (output, source, target w, h, crop mode, artwork box or None)
 # crop modes: 'whole' = the master as delivered; 'ratio' = a centred crop to the
@@ -87,15 +104,16 @@ STILL_GLOVES = 'Stills/9.jpg'           # handled in LUMAS cotton gloves
 DERIVED = [
     # Not used by the page any more: both are the INPUT to bake-hero.js, which
     # renders the four finished teasers with the lockup baked in.
-    ('hero-room.jpg',           HERO_MASTER,      1448, 1086, 'whole',  HERO_ART_BOX),
+    ('hero-room.jpg',           HERO_MASTER,      1448,  815, 'whole',  HERO_ART_BOX),
     # The phone hero is a real photograph, and 'bottom' rather than centred on
     # the work: it puts the maximum amount of plain wall under the piece, which
     # is where the lockup and its scrim sit. Centred, the work's lower edge
     # reached into the scrim band.
     ('hero-room-portrait.jpg',  STILL_ROOM_PLAIN,  922, 1229, 'bottom', STILL_ROOM_PLAIN_BOX),
     ('room-01.jpg',             STILL_ROOM_LAMP,   966,  644, 'centre-on-art', STILL_ROOM_LAMP_BOX),
-    ('room-02.jpg',             ROOM_B,           1448,  965, 'ratio',  ROOM_B_BOX),
-    ('room-03.jpg',             LIBRARY,          1448,  965, 'ratio',  LIBRARY_BOX),
+    ('room-02.jpg',             ROOM_KITCHEN,     1448,  965, 'centre-on-art', ROOM_KITCHEN_BOX),
+    ('room-03.jpg',             ROOM_HALL,        1448,  965, 'centre-on-art', ROOM_HALL_BOX),
+    ('room-04.jpg',             ROOM_LEANING,     1448,  965, 'centre-on-art', ROOM_LEANING_BOX),
     # Craft macros of the physical edition. A detail shot of the object is a
     # deliberate treatment, not a crop of the artwork: the work itself is shown
     # complete in the buy box and in every hanging.
@@ -251,7 +269,7 @@ def draw_placeholder(name, w, h, label, dark=False):
     print(f'  {name:28s} {w}x{h}  ratio {w / h:.3f}  {out.stat().st_size // 1024} KB   PLACEHOLDER')
 
 
-RETIRED = ['room-04.jpg', 'room-05.jpg', 'detail-signature.jpg']
+RETIRED = ['room-05.jpg', 'detail-signature.jpg']
 
 
 def main():

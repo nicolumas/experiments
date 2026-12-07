@@ -257,16 +257,18 @@ T = {
         'aria-label="Penguins in Japan in the room, image gallery"',
 
     # --- alt text ---------------------------------------------------------
-    'Art Drop. Robert Jahns. Nur zwei Tage, 21.–22. Dezember. Penguins in Japan, rahmenlos über einem Sideboard aus Nussbaum.':
-        'Art Drop. Robert Jahns. Only two days, 21–22 December. Penguins in Japan, frameless above a walnut sideboard.',
-    'Art Drop. Robert Jahns. Penguins in Japan, rahmenlos über einem Sideboard aus Nussbaum.':
-        'Art Drop. Robert Jahns. Penguins in Japan, frameless above a walnut sideboard.',
+    'Art Drop. Robert Jahns. Nur zwei Tage, 21.–22. Dezember. Penguins in Japan, rahmenlos an einer hellen Wand über einem gedeckten Esstisch.':
+        'Art Drop. Robert Jahns. Only two days, 21–22 December. Penguins in Japan, frameless on a pale wall above a laid dining table.',
+    'Art Drop. Robert Jahns. Penguins in Japan, rahmenlos an einer hellen Wand über einem gedeckten Esstisch.':
+        'Art Drop. Robert Jahns. Penguins in Japan, frameless on a pale wall above a laid dining table.',
     'Art Drop: Robert Jahns, Penguins in Japan': 'Art Drop: Robert Jahns, Penguins in Japan',
     'Der Art Drop ist vorbei': 'The Art Drop is over',
-    'Penguins in Japan an der Wand einer dunkelgrünen Bibliothek, davor ein Ledersessel mit Decke, rechts Zweige mit roten Beeren und Geschenke.':
-        'Penguins in Japan on the wall of a dark green library, a leather armchair and a throw in front of it, branches of red berries and wrapped gifts to the right.',
-    'Penguins in Japan über einer Marmorkonsole, links ein grünes Samtsofa und eine Messinglampe, rechts Kerzen und ein geschmückter Weihnachtsbaum.':
-        'Penguins in Japan above a marble console, a green velvet sofa and a brass lamp to the left, candles and a decorated Christmas tree to the right.',
+    'Penguins in Japan in einer salbeigrünen Küche, darunter eine Anrichte mit Tischleuchte, im Vordergrund Lebkuchen auf einem Blech.':
+        'Penguins in Japan in a sage green kitchen, a sideboard and a table lamp below it, gingerbread on a baking tray in the foreground.',
+    'Penguins in Japan im Flur über einer Steinkonsole, daneben ein Mantel am Haken, eine Kerze und ein verpacktes Geschenk.':
+        'Penguins in Japan in a hallway above a stone console, a coat on a hook beside it, a candle and a wrapped gift.',
+    'Penguins in Japan an die Wand gelehnt, davor der geöffnete Versandkarton mit Seidenpapier und Band, rechts ein geschmückter Weihnachtsbaum.':
+        'Penguins in Japan leaning against the wall, the opened shipping box with tissue paper and ribbon in front of it, a decorated Christmas tree to the right.',
     'Penguins in Japan von Robert Jahns: eine Pinguinfamilie zieht durch ein verschneites japanisches Dorf, dahinter der Fuji vor zartrosa Abendhimmel, warmes Licht in den Fenstern.':
         'Penguins in Japan by Robert Jahns: a family of penguins walks through a snow-covered Japanese village, Mount Fuji behind it against a pale pink evening sky, warm light in the windows.',
     'Nahaufnahme der Kante des glänzenden Acrylglases, unter das der fotografische Abzug kaschiert ist.':
@@ -292,6 +294,9 @@ T = {
     'DETAIL · ACRYLGLAS · 3:2': 'DETAIL · ACRYLIC GLASS · 3:2',
     'DETAIL · HANDARBEIT · 3:2': 'DETAIL · HANDWORK · 3:2',
     'RAUM · SIDEBOARD MIT LEUCHTE · 3:2': 'ROOM · SIDEBOARD AND LAMP · 3:2',
+    'RAUM · KÜCHE · 3:2': 'ROOM · KITCHEN · 3:2',
+    'RAUM · FLUR · 3:2': 'ROOM · HALLWAY · 3:2',
+    'RAUM · ANGELEHNT · 3:2': 'ROOM · LEANING · 3:2',
     'EDITION · AUSGEPACKT · 3:2': 'EDITION · UNWRAPPED · 3:2',
     'PORTRÄT · ROBERT JAHNS': 'PORTRAIT · ROBERT JAHNS',
 

@@ -38,8 +38,8 @@ const SCRATCH = path.join(HERE, '.bake');
 
 /* The measured artwork box of each source, as fractions of it. Same numbers
  * the page's setHeroCrop() used before the type moved into the asset. */
-const LANDSCAPE = { file: 'hero-room.jpg', w: 1448, h: 1086,
-  art: { left: 0.405, top: 0.285, right: 0.645, bottom: 0.510 } };
+const LANDSCAPE = { file: 'hero-room.jpg', w: 1448, h: 815,
+  art: { left: 0.478, top: 0.195, right: 0.785, bottom: 0.615 } };
 const PORTRAIT  = { file: 'hero-room-portrait.jpg', w: 922, h: 1229,
   art: { left: 0.115, top: 0.106, right: 0.855, bottom: 0.522 } };
 
