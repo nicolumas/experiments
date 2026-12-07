@@ -1107,12 +1107,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{
                     data-ablyft-goal="drop_submit_newsletter">SIGN UP FOR THE NEWSLETTER</button>
           </div>
           <p class="t-body-s nl__error" id="err-hero" hidden>Please enter a valid email address.</p>
-          <p class="t-caption nl__consent" data-phases="ANNOUNCE">We will contact you once, on 21 December at 12:00, as soon as the edition is available. LUMAS protects your data (<a href="https://www.lumas.de/datenschutz/" target="_self">Privacy policy</a>).</p>
+          <p class="t-caption nl__consent" data-phases="ANNOUNCE">We will contact you once, on 21 December at 09:00, as soon as the edition is available. LUMAS protects your data (<a href="https://www.lumas.de/datenschutz/" target="_self">Privacy policy</a>).</p>
           <p class="t-caption nl__consent" data-phases="ENDED">LUMAS protects your data (<a href="https://www.lumas.de/datenschutz/" target="_self">Privacy policy</a>).</p>
         </form>
         <div class="nl__success" data-nl-success hidden>
           <p class="t-h4">You are in.</p>
-          <p class="t-body work-block__intro" data-phases="ANNOUNCE">Your reminder reaches you on 21 December at 12:00.</p>
+          <p class="t-body work-block__intro" data-phases="ANNOUNCE">Your reminder reaches you on 21 December at 09:00.</p>
           <p class="t-body work-block__intro" data-phases="ENDED">We will be in touch as soon as the next Art Drop begins.</p>
           <p class="t-body-s"><a class="textlink" href="https://www.lumas.de/artist/robert_jahns/" target="_self">See more by Robert Jahns →</a></p>
         </div>
@@ -1370,7 +1370,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{
     <!-- ANNOUNCE -->
     <div class="close__inner" data-phases="ANNOUNCE" style="padding:0">
       <h2 class="t-h2">Two days. 400 pieces.</h2>
-      <p class="t-body close__body">Sign up and we will remind you on 21 December at 12:00,<br>as soon as the edition is available.</p>
+      <p class="t-body close__body">Sign up and we will remind you on 21 December at 09:00,<br>as soon as the edition is available.</p>
     </div>
 
     <!-- PUBLIC -->
@@ -1622,15 +1622,18 @@ let PHASE = 'ANNOUNCE';   // 'ANNOUNCE' | 'PUBLIC' | 'ENDED'
 
    There is no REVEAL in this drop ("Reveal: X" in the brief) and, as of
    05.12.2026, no EARLY ACCESS either: the brief's 08:00 RJA-customer window was
-   dropped, so the sale opens once, for everyone, at the brief's official sale
-   time. Two phases plus the end state.
+   dropped, so the sale opens once, for everyone. Two phases plus the end state.
+
+   The start is 09:00, not the brief's "official sale 12 noon": PIM Live has
+   artdrop-beginn = 2026-12-21T09:00, set on 07.12. by the colleague configuring
+   the drop, and that key is what drives the countdown on the real page.
 
    ANNOUNCE: the page is live from 20.12. 17:00 with the work shown and the
    dates stated, but nothing is buyable and the PDP does not exist yet, so the
    only action offered is the reminder signup. */
 const SCHEDULE = {
   announce:    '2026-12-20T17:00:00+01:00',
-  publicSale:  '2026-12-21T12:00:00+01:00',
+  publicSale:  '2026-12-21T09:00:00+01:00',
   saleEnd:     '2026-12-22T23:59:00+01:00'
 };
 
@@ -1658,7 +1661,7 @@ const now = () => SIMULATED_NOW !== null ? SIMULATED_NOW : Date.now();
 
 const PHASE_PREVIEW_AT = {
   ANNOUNCE: '2026-12-20T19:00:00+01:00',  // 2h after the page goes live
-  PUBLIC:   '2026-12-21T15:00:00+01:00',  // 3h into the sale
+  PUBLIC:   '2026-12-21T15:00:00+01:00',  // 6h into the sale
   ENDED:    '2026-12-23T10:00:00+01:00'   // the morning after it closed
 };
 

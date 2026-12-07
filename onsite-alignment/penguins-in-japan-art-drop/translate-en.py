@@ -127,19 +127,19 @@ T = {
     'ZUM NEWSLETTER ANMELDEN': 'SIGN UP FOR THE NEWSLETTER',
     'JETZT ANMELDEN': 'SIGN UP NOW',
     'Bitte gib eine gültige E-Mail-Adresse ein.': 'Please enter a valid email address.',
-    'Wir melden uns einmal, am 21. Dezember um 12:00 Uhr, sobald die Edition verfügbar ist. LUMAS schützt deine Daten (':
-        'We will contact you once, on 21 December at 12:00, as soon as the edition is available. LUMAS protects your data (',
+    'Wir melden uns einmal, am 21. Dezember um 09:00 Uhr, sobald die Edition verfügbar ist. LUMAS schützt deine Daten (':
+        'We will contact you once, on 21 December at 09:00, as soon as the edition is available. LUMAS protects your data (',
     'LUMAS schützt deine Daten (': 'LUMAS protects your data (',
     'Datenschutzerklärung': 'Privacy policy',
     'Du bist dabei.': 'You are in.',
-    'Deine Erinnerung erreicht dich am 21. Dezember um 12:00 Uhr.':
-        'Your reminder reaches you on 21 December at 12:00.',
+    'Deine Erinnerung erreicht dich am 21. Dezember um 09:00 Uhr.':
+        'Your reminder reaches you on 21 December at 09:00.',
     'Wir melden uns, sobald der nächste Art Drop startet.':
         'We will be in touch as soon as the next Art Drop begins.',
     'Wir melden uns, sobald es losgeht.': 'We will be in touch as soon as it starts.',
     'Mehr von Robert Jahns ansehen →': 'See more by Robert Jahns →',
-    'Melde dich an und wir erinnern dich am 21. Dezember um 12:00 Uhr,':
-        'Sign up and we will remind you on 21 December at 12:00,',
+    'Melde dich an und wir erinnern dich am 21. Dezember um 09:00 Uhr,':
+        'Sign up and we will remind you on 21 December at 09:00,',
     'sobald die Edition verfügbar ist.': 'as soon as the edition is available.',
 
     # --- the one execution -------------------------------------------------
