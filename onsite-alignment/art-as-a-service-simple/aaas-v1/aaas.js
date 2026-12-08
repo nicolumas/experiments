@@ -928,13 +928,18 @@
   }
 
   function inlineControl(q, renting) {
+    // In buy mode the name is the way into the terms, so it leaves the switch
+    // and follows it as a link: a button inside a button is not markup, and the
+    // name is the only part of the sentence that should open the fly-out.
     return '<button type="button" class="aaas-ms aaas-ms-quiet" role="switch" ' +
       'data-pdptoggle aria-checked="' + renting + '">' +
       '<span class="aaas-ms-track"><span class="aaas-ms-knob"></span></span>' +
       '<span class="aaas-ms-text">' + (renting
         ? 'oder für <b>' + pdpPriceText() + '</b> kaufen'
-        : 'oder ab <b>' + money(q.monthly) + '</b>/Monat mit Art as a Service') +
-      '</span></button>';
+        : 'oder ab <b>' + money(q.monthly) + '</b>/Monat mit') +
+      '</span></button>' +
+      (renting ? '' : '<button type="button" class="aaas-link aaas-ms-link" id="aaas-open">' +
+        'Art as a Service</button>');
   }
 
   function transformBuyBox(q, renting) {
