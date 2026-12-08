@@ -286,6 +286,7 @@ dialog[open] { animation: dlg .45s var(--ease); }
 .picker-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
 .picker-foot .price-l { font: 400 26px/1 var(--display); white-space: nowrap; }
 .picker-foot .btn { white-space: nowrap; padding: 0 18px; }
+.picker-outer { margin: -6px 0 0; font-size: 14px; color: var(--ink-2); }
 @media (max-width: 599px) {
   .picker { position: fixed; inset: auto 0 0 0; margin: 0; width: 100vw; }
   .picker-in { padding: 24px 20px max(20px, env(safe-area-inset-bottom)); }
@@ -476,6 +477,7 @@ body.market-us .lang { display: none; }
   <div class="picker-in">
     <div class="picker-head"><img id="pImg" alt=""><div><p class="artist" id="pArtist"></p><h2 class="display" id="pTitle"></h2></div></div>
     <div class="opts" id="pOpts"></div>
+    <p class="picker-outer" id="pOuter"></p>
     <div class="picker-foot"><span class="price-l" id="pPrice"></span><button class="btn" type="button" id="pAdd"><span class="lbl-long" data-t="pick.add"></span><span class="lbl-short" data-t="pick.addShort"></span></button></div>
   </div>
 </dialog>
@@ -510,6 +512,7 @@ const CURRENCY = MARKET === 'us' ? 'US$' : '€';
 const IS_LIVE = location.pathname.startsWith('/lp/');
 const MAX_PRICE_PER_SIZE = 2000;
 const WORKS = DATA[MARKET] || [];
+const FRAMES = DATA.frames || {};
 const FEATURED_NEW_ARTISTS = ['Carol Muthiga-Oyekunle', 'Claire Denarié-Soffietti', 'Daniel Kordan', 'Stephen Haley'];
 const FEATURED_NEW_WORKS = ['Luc Dratwa', 'Manu Grinspan', 'Marta Contreras Simó', 'Werner Pawlok'];
 
@@ -538,12 +541,10 @@ const T = {
     'tag.new': 'Neu', 'tag.fav': 'Publikumsliebling', 'tag.favShort': 'Beliebt', 'tag.large': 'Großformat verfügbar',
     'card.sizes': '{n} Größen bis {max}', 'price': 'ab {p}',
     'heart.add': 'Zur Auswahl hinzufügen', 'heart.rm': 'Aus der Auswahl entfernen',
-    'detail.sizes': 'Format', 'detail.finish': 'Rahmen / Finish', 'detail.edition': 'Edition', 'detail.year': 'Jahr',
+    'detail.sizes': 'Format', 'detail.finish': 'Rahmen / Finish', 'detail.outer': 'Außenmaß {size}', 'detail.edition': 'Edition', 'detail.year': 'Jahr',
     'detail.ed': 'Limitiert auf {n} Exemplare je Größe', 'detail.edr': 'Limitiert auf {a} bis {b} Exemplare je Größe', 'detail.signed': 'handsigniert',
     'detail.add': 'Zur Auswahl', 'detail.added': 'In deiner Auswahl', 'pick.add': 'Zur Auswahl hinzufügen', 'pick.addShort': 'Hinzufügen', 'detail.link': 'Werk auf {shop} ansehen',
     'detail.work': 'Werk', 'detail.room': 'Im Raum',
-    'fin.A': 'Kaschierung unter Acrylglas', 'fin.L': 'Kaschierung auf Lumabond', 'fin.X': 'LUMAS Artbox', 'fin.S': 'Rahmen Basel mit Schattenfuge', 'fin.B': 'Rahmen Barcelona mit Schattenfuge',
-    'fin.H': 'Rahmen Hamburg mit Passepartout', 'fin.W': 'Rahmen Wien mit Passepartout', 'fin.F': 'Rahmen mit Schattenfuge', 'fin.P': 'Rahmen mit Passepartout',
     'sel.view': 'Auswahl ansehen', 'sel.title': 'Deine Auswahl', 'sel.none': 'Du hast noch keine Werke markiert. Tippe bei einem Werk auf das Herz.',
     'sel.sum': '{n} Werke in deiner Auswahl', 'sel.sum1': '1 Werk in deiner Auswahl', 'sel.hint': 'Screenshot an {mail} schicken',
     'sel.note': 'Mach einen Screenshot, kopier den Link oder schick deine Auswahl mit einem Klick direkt per E-Mail an {mailLink}.', 'sel.mail': 'Per E-Mail senden', 'sel.link': 'Link kopieren', 'sel.rm': 'Entfernen',
@@ -586,12 +587,10 @@ const T = {
     'tag.new': 'New', 'tag.fav': 'Audience favorite', 'tag.favShort': 'Favorite', 'tag.large': 'Large format available',
     'card.sizes': '{n} sizes up to {max}', 'price': 'from {p}',
     'heart.add': 'Add to selection', 'heart.rm': 'Remove from selection',
-    'detail.sizes': 'Size', 'detail.finish': 'Frame / finish', 'detail.edition': 'Edition', 'detail.year': 'Year',
+    'detail.sizes': 'Size', 'detail.finish': 'Frame / finish', 'detail.outer': 'Outer size {size}', 'detail.edition': 'Edition', 'detail.year': 'Year',
     'detail.ed': 'Limited to {n} editions per size', 'detail.edr': 'Limited to {a} to {b} editions per size', 'detail.signed': 'hand-signed',
     'detail.add': 'Add to selection', 'detail.added': 'In your selection', 'pick.add': 'Add to selection', 'pick.addShort': 'Add', 'detail.link': 'View the work on {shop}',
     'detail.work': 'Work', 'detail.room': 'In a room',
-    'fin.A': 'Face-mounted under acrylic glass', 'fin.L': 'Mounted on Lumabond', 'fin.X': 'LUMAS Artbox', 'fin.S': 'Basel frame with shadow gap', 'fin.B': 'Barcelona frame with shadow gap',
-    'fin.H': 'Hamburg frame with passe-partout', 'fin.W': 'Vienna frame with passe-partout', 'fin.F': 'Frame with shadow gap', 'fin.P': 'Frame with passe-partout',
     'sel.view': 'View selection', 'sel.title': 'Your selection', 'sel.none': 'You have not marked any works yet. Tap the heart on a work.',
     'sel.sum': '{n} works in your selection', 'sel.sum1': '1 work in your selection', 'sel.hint': 'Send a screenshot to {mail}',
     'sel.note': 'Take a screenshot, copy the link or click to directly email your selection to {mailLink}.', 'sel.mail': 'Send by email', 'sel.link': 'Copy link', 'sel.rm': 'Remove',
@@ -647,15 +646,21 @@ const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const maxSide = w => Math.max(...w.sizes.map(s => Math.max(s[0], s[1])));
 const ratio = w => w.ratio;
 const inches = cm => (cm / 2.54).toFixed(1);
-const lengthText = cm => MARKET === 'us' ? `${inches(cm)} in` : `${cm} cm`;
-const sizeText = s => MARKET === 'us' ? `${inches(s[0])} × ${inches(s[1])} in` : `${s[0]} × ${s[1]} cm`;
+const cm = n => new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 }).format(n);
+const lengthText = n => MARKET === 'us' ? `${inches(n)} in` : `${cm(n)} cm`;
+const dimText = (w, h) => MARKET === 'us' ? `${inches(w)} × ${inches(h)} in` : `${cm(w)} × ${cm(h)} cm`;
+const sizeText = s => dimText(s[0], s[1]);
+const finishName = key => { const f = FRAMES[key] || {}; return (lang === 'de' ? f.de : f.en) || f.de || f.en || ''; };
 // a choice remembers the size by its SKU, so it survives sizes the live check removes
 function choiceOf(w, source = choices) {
   const c = source[w.id] || {};
   const index = w.sizes.findIndex(s => s[3] === c.k);
-  return { s: index >= 0 ? index : w.sizes.length - 1, f: w.finishes.includes(c.f) ? c.f : w.finishes[0] };
+  const s = index >= 0 ? index : w.sizes.length - 1, finishes = w.sizes[s][4];
+  return { s, f: finishes.some(f => f[0] === c.f) ? c.f : finishes[0][0] };
 }
-const choiceText = (w, source) => { const c = choiceOf(w, source); return [sizeText(w.sizes[c.s]), c.f && t(`fin.${c.f}`)].filter(Boolean).join(', '); };
+const finishOf = (w, c) => w.sizes[c.s][4].find(f => f[0] === c.f);
+const choicePrice = (w, source) => { const c = choiceOf(w, source); return finishOf(w, c)[1]; };
+const choiceText = (w, source) => { const c = choiceOf(w, source); return `${sizeText(w.sizes[c.s])}, ${finishName(c.f)}`; };
 function setChoice(id, patch) {
   const w = BY_ID.get(id), c = { ...choiceOf(w), ...patch };
   choices[id] = { k: w.sizes[c.s][3], f: c.f };
@@ -665,7 +670,7 @@ const tagList = (...labels) => labels.filter(Boolean).map(l => `<span>${l}</span
 const tagsOf = w => tagList(w.fav ? t('tag.favShort') : w.new && t('tag.new'));
 const factsOf = w => {
   const sz = sharedMode ? choiceText(w, sharedChoices) : w.sizes.length > 2 ? t('card.sizes', { n: w.sizes.length, max: lengthText(maxSide(w)) }) : w.sizes.map(sizeText).join(' · ');
-  const price = sharedMode ? money(w.sizes[choiceOf(w, sharedChoices).s][2]) : fromPrice(w);
+  const price = sharedMode ? money(choicePrice(w, sharedChoices)) : fromPrice(w);
   return `<span>${sz}</span><b>${price}</b>`;
 };
 
@@ -951,14 +956,15 @@ function savePicks() { store.set('lc-picks', picks); }
 function optionsHtml(w, withPrices) {
   const c = choiceOf(w);
   const row = (key, items, isOn, attr) => `<div class="opt-group"><span class="label">${t(key)}</span><div class="opt-row">${items.map((label, i) => `<button class="opt" type="button" ${attr}="${i}" aria-pressed="${isOn(i)}">${label}</button>`).join('')}</div></div>`;
-  return row('detail.sizes', w.sizes.map(s => withPrices ? `${sizeText(s)} · ${money(s[2])}` : sizeText(s)), i => i === c.s, 'data-size')
-    + (w.finishes.length ? row('detail.finish', w.finishes.map(f => t(`fin.${f}`)), i => w.finishes[i] === c.f, 'data-finish') : '');
+  const finishes = w.sizes[c.s][4];
+  return row('detail.sizes', w.sizes.map(s => withPrices && s[4].length > 1 ? `${sizeText(s)} · ${t('price', { p: money(s[2]) })}` : withPrices ? `${sizeText(s)} · ${money(s[2])}` : sizeText(s)), i => i === c.s, 'data-size')
+    + row('detail.finish', finishes.map(f => withPrices ? `${finishName(f[0])} · ${money(f[1])}` : finishName(f[0])), i => finishes[i][0] === c.f, 'data-finish');
 }
 function bindOptions(box, w, after) {
   $$('[data-size]', box).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { s: Number(b.dataset.size) }); after(); }));
-  $$('[data-finish]', box).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { f: w.finishes[b.dataset.finish] }); after(); }));
+  $$('[data-finish]', box).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { f: w.sizes[choiceOf(w).s][4][b.dataset.finish][0] }); after(); }));
 }
-const hasChoices = w => w.sizes.length > 1 || w.finishes.length > 1;
+const hasChoices = w => w.sizes.length > 1 || w.sizes.some(s => s[4].length > 1);
 /* the heart: a work with one size and one frame is added at once, any other first opens the picker */
 let pending = null;
 function onHeart(w, fromImg, heartBtn) {
@@ -975,7 +981,9 @@ function fillPicker() {
   $('#pTitle').textContent = w.title;
   $('#pOpts').innerHTML = optionsHtml(w, true);
   bindOptions($('#pOpts'), w, fillPicker);
-  $('#pPrice').textContent = money(w.sizes[c.s][2]);
+  const f = finishOf(w, c);
+  $('#pPrice').textContent = money(f[1]);
+  $('#pOuter').textContent = t('detail.outer', { size: dimText(f[2], f[3]) });
 }
 $('#pAdd').addEventListener('click', () => {
   const p = pending;
@@ -1023,7 +1031,7 @@ function renderSel() {
     const w = BY_ID.get(id);
     const c = choiceOf(w);
     const options = hasChoices(w) ? `<div class="sel-opts" data-opts="${id}">${optionsHtml(w, false)}</div>` : `<div class="a">${choiceText(w)}</div>`;
-    return `<li><img src="${img(w)}" alt=""><div><div class="t">${w.title}</div><div class="a">${w.artist} · ${money(w.sizes[c.s][2])}</div>${options}</div><button class="rm" type="button" data-rm="${id}">${t('sel.rm')}</button></li>`;
+    return `<li><img src="${img(w)}" alt=""><div><div class="t">${w.title}</div><div class="a">${w.artist} · ${money(choicePrice(w))}</div>${options}</div><button class="rm" type="button" data-rm="${id}">${t('sel.rm')}</button></li>`;
   }).join('');
   $$('[data-opts]').forEach(box => bindOptions(box, BY_ID.get(box.dataset.opts), renderSel));
   $$('[data-rm]').forEach(b => b.addEventListener('click', () => togglePick(b.dataset.rm)));
@@ -1073,7 +1081,7 @@ function fillDetail() {
   const c = choiceOf(w);
   $('#dOpts').innerHTML = optionsHtml(w, true);
   bindOptions($('#dOpts'), w, () => { fillDetail(); renderSel(); });
-  $('#dPrice').textContent = money(w.sizes[c.s][2]);
+  $('#dPrice').textContent = money(choicePrice(w));
   $('#dLink').href = link(w);
   const views = $('#dViews');
   views.hidden = !w.room;
@@ -1131,14 +1139,21 @@ async function fetchLive(w) {
   const response = await fetch(`/pictures/${w.path}?format=json`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const { product } = await response.json();
-  return product.product_concrete_collection.map(c => ({ sku: c.sku, buyable: !!c.is_buyable, price: Math.round((c.prices?.artist_price || 0) / 100) }));
+  return product.product_concrete_collection.map(c => ({
+    sku: c.sku, buyable: !!c.is_buyable,
+    prices: Object.fromEntries((c.frontend_configurator_options || []).map(o => [o.frame_key.replace(/-/g, '_'), Math.round(o.price / 100)]))
+  }));
 }
 function applyLive(w, liveSizes) {
   const bySku = new Map(liveSizes.map(c => [c.sku, c]));
-  const sizes = w.sizes
-    .map(s => { const c = bySku.get(s[3]); return c ? [s[0], s[1], c.price, s[3], c.buyable] : [...s, true]; })
-    .filter(s => s[4] && s[2] > 0 && s[2] <= MAX_PRICE_PER_SIZE)
-    .map(s => s.slice(0, 4));
+  const sizes = w.sizes.map(s => {
+    const c = bySku.get(s[3]);
+    if (!c) return s;
+    if (!c.buyable) return null;
+    const finishes = s[4].map(f => c.prices[f[0]] != null ? [f[0], c.prices[f[0]], f[2], f[3]] : f)
+      .filter(f => f[1] > 0 && f[1] <= MAX_PRICE_PER_SIZE).sort((a, b) => a[1] - b[1]);
+    return finishes.length ? [s[0], s[1], finishes[0][1], s[3], finishes] : null;
+  }).filter(Boolean);
   if (!sizes.length) {
     w.gone = true;
     clearTimeout(relayoutTimer); relayoutTimer = setTimeout(() => { buildControls(); update(false); renderSel(); }, 400);
