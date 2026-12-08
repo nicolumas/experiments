@@ -673,7 +673,7 @@ function chip(label, pressed, onClick, count) {
 function buildControls() {
   const views = $('#views'); views.innerHTML = '';
   const viewDefs = [['all', WORKS.length], ['new', WORKS.filter(w => w.new).length], ['fav', WORKS.filter(w => w.fav).length]];
-  viewDefs.forEach(([v, n]) => views.append(chip(t(`view.${v}`), state.view === v, () => { state.view = v; buildControls(); update(true); }, v === 'all' ? null : n)));
+  viewDefs.forEach(([v, n]) => views.append(chip(t(`view.${v}`), state.view === v, () => { if (state.view === v) return; state.view = v; buildControls(); update('shuffle'); }, v === 'all' ? null : n)));
   const facets = $('#facets'); facets.innerHTML = '';
   const groups = $('#fgroups'); groups.innerHTML = '';
   FACETS.forEach(([key, label, opts, lk]) => {
@@ -781,7 +781,7 @@ function layout(animate) {
 }
 function update(animate) {
   visible = WORKS.filter(matches).sort(SORTERS[state.sort]);
-  layout(animate);
+  if (animate === 'shuffle') shuffleLayout(); else layout(animate);
   $('#count').textContent = visible.length === 1 ? t('works.count1') : t('works.count', { n: num(visible.length) });
   $('#empty').classList.toggle('on', visible.length === 0);
   const filtered = state.view !== 'all' || state.fmt.size || state.size.size || state.colour.size || state.q.trim();
@@ -789,6 +789,51 @@ function update(animate) {
   $('#fShow').textContent = t('works.show', { n: visible.length });
   $('#sharedTitle').textContent = sharedIds.length === 1 ? t('shared.title1') : t('shared.title', { n: sharedIds.length });
   if (animate && scrollY > $('#werke').offsetTop) $('#werke').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+}
+/* Switching views shuffles the grid: works that leave shrink away, works that stay glide to their new
+   place, works that arrive rise in. Positions are taken relative to the grid, so a scroll does not skew
+   them, and only cards near the screen animate. */
+const SHUFFLE_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+const nearScreen = r => r.bottom > -200 && r.top < innerHeight + 200;
+function shuffleLayout() {
+  const grid = $('#grid');
+  if (reduced) return layout(false);
+  const g0 = grid.getBoundingClientRect(), before = new Map();
+  $$('.card', grid).forEach(el => {
+    const r = el.getBoundingClientRect();
+    before.set(el.dataset.id, { x: r.left - g0.left, y: r.top - g0.top, near: nearScreen(r) });
+  });
+  const staying = new Set(visible.map(w => w.id));
+  const leaving = [...before].filter(([id, b]) => !staying.has(id) && b.near).map(([id]) => cards.get(id));
+  const settle = () => {
+    layout(false);
+    const g1 = grid.getBoundingClientRect();
+    let arriving = 0;
+    visible.forEach((w, i) => {
+      const el = cards.get(w.id), r = el.getBoundingClientRect();
+      if (!nearScreen(r)) return;
+      const b = before.get(w.id);
+      if (b && b.near) {
+        const dx = b.x - (r.left - g1.left), dy = b.y - (r.top - g1.top);
+        if (Math.abs(dx) + Math.abs(dy) < 1) {
+          // same place in both views: lift and drop it like a re-dealt card, so the switch is still felt
+          el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-22px) scale(0.95)', opacity: 0.35, offset: 0.4 }, { transform: 'none', opacity: 1 }],
+            { duration: 640, easing: SHUFFLE_EASE, delay: Math.min(i, 16) * 45 });
+          return;
+        }
+        el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+          { duration: 700, easing: SHUFFLE_EASE, delay: Math.min(i, 12) * 20 });
+      } else {
+        el.animate([{ opacity: 0, transform: 'translateY(28px) scale(0.92)' }, { opacity: 1, transform: 'none' }],
+          { duration: 560, easing: SHUFFLE_EASE, delay: 160 + Math.min(arriving++, 16) * 35, fill: 'backwards' });
+      }
+    });
+    leaving.forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  };
+  if (!leaving.length) return settle();
+  Promise.all(leaving.map((el, i) => el.animate(
+    [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.9)' }],
+    { duration: 220, easing: 'ease-in', delay: Math.min(i, 8) * 12, fill: 'forwards' }).finished)).then(settle, settle);
 }
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { syncLayout(); layout(false); }, 150); });
 
