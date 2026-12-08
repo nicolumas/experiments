@@ -475,7 +475,7 @@ const T = {
     'fmt.portrait': 'Hochformat', 'fmt.landscape': 'Querformat', 'fmt.square': 'Quadratisch',
     'size.m': '80 bis 130 cm', 'size.l': 'ab 130 cm',
     'col.bw': 'Schwarzweiß', 'col.colour': 'Bunt', 'col.blue': 'Blau', 'col.green': 'Grün', 'col.warm': 'Warme Töne', 'col.violet': 'Violett',
-    'sort.new': 'Neueste zuerst', 'sort.pop': 'Beliebt', 'sort.asc': 'Preis aufsteigend', 'sort.desc': 'Preis absteigend',
+    'sort.new': 'Empfohlen', 'sort.pop': 'Beliebt', 'sort.asc': 'Preis aufsteigend', 'sort.desc': 'Preis absteigend',
     'tag.new': 'Neu', 'tag.fav': 'Publikumsliebling', 'tag.favShort': 'Beliebt', 'tag.large': 'Großformat verfügbar',
     'card.sizes': '{n} Größen bis {max}', 'price': 'ab {p}',
     'heart.add': 'Zur Auswahl hinzufügen', 'heart.rm': 'Aus der Auswahl entfernen',
@@ -524,7 +524,7 @@ const T = {
     'fmt.portrait': 'Portrait', 'fmt.landscape': 'Landscape', 'fmt.square': 'Square',
     'size.m': '80 to 130 cm', 'size.l': '130 cm and up', 'size.m.us': '31 to 51 in', 'size.l.us': '51 in and up',
     'col.bw': 'Black and white', 'col.colour': 'Colorful', 'col.blue': 'Blue', 'col.green': 'Green', 'col.warm': 'Warm tones', 'col.violet': 'Violet',
-    'sort.new': 'Newest first', 'sort.pop': 'Popular', 'sort.asc': 'Price: low to high', 'sort.desc': 'Price: high to low',
+    'sort.new': 'Featured', 'sort.pop': 'Popular', 'sort.asc': 'Price: low to high', 'sort.desc': 'Price: high to low',
     'tag.new': 'New', 'tag.fav': 'Audience favorite', 'tag.favShort': 'Favorite', 'tag.large': 'Large format available',
     'card.sizes': '{n} sizes up to {max}', 'price': 'from {p}',
     'heart.add': 'Add to selection', 'heart.rm': 'Remove from selection',
@@ -571,7 +571,7 @@ const sharedEntries = (location.hash.match(/sel=([\w.-]+)/) || [, ''])[1].split(
 const sharedIds = sharedEntries.map(([id]) => id);
 const sharedChoices = Object.fromEntries(sharedEntries.map(([id, k, f]) => [id, { k, f }]));
 const sharedMode = sharedIds.length > 0;
-const state = { view: sharedMode ? 'shared' : 'all', fmt: new Set(), size: new Set(), colour: new Set(), q: '', sort: 'new' };
+const state = { dealt: 0, view: sharedMode ? 'shared' : 'all', fmt: new Set(), size: new Set(), colour: new Set(), q: '', sort: 'new' };
 let visible = [];
 
 function t(key, vars = {}) {
@@ -666,7 +666,7 @@ function chip(label, pressed, onClick, count) {
 function buildControls() {
   const views = $('#views'); views.innerHTML = '';
   const viewDefs = [['all', WORKS.length], ['new', WORKS.filter(w => w.new).length], ['fav', WORKS.filter(w => w.fav).length]];
-  viewDefs.forEach(([v, n]) => views.append(chip(t(`view.${v}`), state.view === v, () => { if (state.view === v) return; state.view = v; buildControls(); update('shuffle'); }, v === 'all' ? null : n)));
+  viewDefs.forEach(([v, n]) => views.append(chip(t(`view.${v}`), state.view === v, () => { if (state.view === v) return; state.view = v; state.dealt++; buildControls(); update('shuffle'); }, v === 'all' ? null : n)));
   const facets = $('#facets'); facets.innerHTML = '';
   const groups = $('#fgroups'); groups.innerHTML = '';
   FACETS.forEach(([key, label, opts, lk]) => {
@@ -748,6 +748,36 @@ function matches(w) {
   }
   return true;
 }
+/* With the default sort each view has its own order: All mixes new and established works, New starts with
+   the latest releases, Favorites with the most collected. Every switch then re-deals the works inside small
+   groups, so the grid visibly changes while the order stays roughly the same. Price sorts stay exact. */
+const byPop = (a, b) => a.pop - b.pop;
+const VIEW_ORDER = {
+  all: list => {   // alternate new releases and established works, each by popularity
+    const fresh = list.filter(w => w.new).sort(byPop), known = list.filter(w => !w.new).sort(byPop), out = [];
+    while (fresh.length || known.length) { if (fresh.length) out.push(fresh.shift()); if (known.length) out.push(known.shift()); }
+    return out;
+  },
+  new: list => list.sort((a, b) => b.released - a.released || byPop(a, b)),
+  fav: list => list.sort(byPop)
+};
+function seeded(seed) {
+  return () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x ^= x + Math.imul(x ^ (x >>> 7), 61 | x); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+}
+function dealt(list, round, group = 4) {
+  if (!round) return list;
+  const random = seeded(round * 7919), out = [];
+  for (let i = 0; i < list.length; i += group) {
+    const chunk = list.slice(i, i + group);
+    for (let j = chunk.length - 1; j > 0; j--) { const k = Math.floor(random() * (j + 1)); [chunk[j], chunk[k]] = [chunk[k], chunk[j]]; }
+    out.push(...chunk);
+  }
+  return out;
+}
+function ordered(list) {
+  if (state.sort !== 'new' || !VIEW_ORDER[state.view]) return list.sort(SORTERS[state.sort]);
+  return dealt(VIEW_ORDER[state.view](list), state.dealt);
+}
 const SORTERS = {
   new: (a, b) => (b.new - a.new) || (a.pop - b.pop),
   pop: (a, b) => a.pop - b.pop,
@@ -799,7 +829,7 @@ function layout(animate) {
   firstPaint = false;
 }
 function update(animate) {
-  visible = WORKS.filter(matches).sort(SORTERS[state.sort]);
+  visible = ordered(WORKS.filter(matches));
   if (animate === 'shuffle') shuffleLayout(); else layout(animate);
   $('#count').textContent = visible.length === 1 ? t('works.count1') : t('works.count', { n: num(visible.length) });
   $('#empty').classList.toggle('on', visible.length === 0);
