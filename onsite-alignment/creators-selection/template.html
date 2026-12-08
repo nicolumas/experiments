@@ -191,12 +191,12 @@ body.shared :is(.hero, .works-head, .bar) { display: none !important; }
 .tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .tags span { padding: 5px 8px 4px; background: var(--sunken); color: var(--ink); font: 500 13px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .tags:empty { display: none; }
-.artist { grid-column: 1; grid-row: 2; margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
+.artist { grid-column: 1; grid-row: 2; margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
 .title { grid-column: 1 / -1; grid-row: 3; margin: 4px 0 0; font: 400 20px/1.2 var(--display); font-synthesis: none; overflow-wrap: break-word; }
 .title a { text-decoration: none; }
 .title a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.facts { grid-column: 1 / -1; grid-row: 4; margin: 8px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
-.facts b { display: block; margin-top: 2px; color: var(--ink); font-weight: 500; white-space: nowrap; }
+.facts { grid-column: 1 / -1; grid-row: 4; margin: 6px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.facts b { display: block; color: var(--ink); font-weight: 400; white-space: nowrap; }  /* one size and weight under the title: price in ink, the rest grey */
 .heart { grid-row: 2; grid-column: 2; align-self: center; width: 44px; height: 44px; margin: -12px -10px -12px 0; border: 0; background: none; display: grid; place-items: center; }
 .heart svg { width: 22px; height: 22px; transition: transform .35s var(--ease); }
 .heart path { fill: none; stroke: var(--ink); stroke-width: 1.5; transition: fill .2s; }  /* Lucide heart, ISC licence */
@@ -660,6 +660,8 @@ const cm = n => new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-US', { maxim
 const lengthText = n => MARKET === 'us' ? `${inches(n)} in` : `${cm(n)} cm`;
 const dimText = (w, h) => MARKET === 'us' ? `${inches(w)} × ${inches(h)} in` : `${cm(w)} × ${cm(h)} cm`;
 const sizeText = s => dimText(s[0], s[1]);
+// '90 × 90 · 120 × 120 cm': the unit once for the whole list
+const sizesText = sizes => { const unit = MARKET === 'us' ? ' in' : ' cm'; return sizes.map(s => sizeText(s).slice(0, -unit.length)).join(' · ') + unit; };
 const finishName = key => { const f = FRAMES[key] || {}; return (lang === 'de' ? f.de : f.en) || f.de || f.en || ''; };
 // a choice remembers the size by its SKU, so it survives sizes the live check removes
 function choiceOf(w, source = choices) {
@@ -679,7 +681,7 @@ function setChoice(id, patch) {
 const tagList = (...labels) => labels.filter(Boolean).map(l => `<span>${l}</span>`).join('');
 const tagsOf = w => tagList(w.fav ? t('tag.favShort') : w.new && t('tag.new'));
 const factsOf = w => {
-  const sz = sharedMode ? choiceText(w, sharedChoices) : w.sizes.length > 2 ? t('card.sizes', { n: w.sizes.length, max: lengthText(maxSide(w)) }) : w.sizes.map(sizeText).join(' · ');
+  const sz = sharedMode ? choiceText(w, sharedChoices) : w.sizes.length > 2 ? t('card.sizes', { n: w.sizes.length, max: lengthText(maxSide(w)) }) : sizesText(w.sizes);
   const price = sharedMode ? money(choicePrice(w, sharedChoices)) : fromPrice(w);
   return `<span>${sz}</span><b>${price}</b>`;
 };
