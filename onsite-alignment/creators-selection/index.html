@@ -298,7 +298,7 @@ body.market-us .lang { display: none; }
 
 <div class="gate" id="gate">
   <div class="gate-top">
-    <span class="logo" role="img" aria-label="LUMAS"></span>
+    <a class="logo home-link" href="/" aria-label="LUMAS"></a>
     <div class="lang" role="group" aria-label="Sprache"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
   </div>
   <form class="gate-form" id="gateForm" autocomplete="off">
@@ -313,7 +313,7 @@ body.market-us .lang { display: none; }
 </div>
 
 <header class="top">
-  <a class="brand" href="#top" aria-label="LUMAS"><img src="../assets/lumas-logo-black.svg" alt="LUMAS"><span class="label" data-t="nav.label"></span></a>
+  <a class="brand home-link" href="/" aria-label="LUMAS"><img src="../assets/lumas-logo-black.svg" alt="LUMAS"><span class="label" data-t="nav.label"></span></a>
   <div class="top-actions">
     <div class="lang" role="group" aria-label="Sprache"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
     <button class="pick-count" type="button" id="openSel"><span class="word" data-t="nav.selection"></span><span class="n" id="navN">0</span></button>
@@ -1063,6 +1063,8 @@ const liveObserver = IS_LIVE && 'IntersectionObserver' in window ? new Intersect
 document.body.classList.toggle('shared', sharedMode);
 document.body.classList.toggle('market-us', MARKET === 'us');
 $('#shopLink').href = SHOP_ORIGIN; $('#shopLink').textContent = SHOP_NAME;
+// the logo leads to the shop's homepage: on the live page the domain's own, in the preview the market's
+$$('.home-link').forEach(a => { a.href = IS_LIVE ? '/' : `${SHOP_ORIGIN}/`; });
 $('#seeAll').href = location.pathname;
 addEventListener('hashchange', () => { if (/sel=/.test(location.hash)) location.reload(); });
 syncLayout();
