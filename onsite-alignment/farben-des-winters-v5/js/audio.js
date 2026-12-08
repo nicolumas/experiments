@@ -1377,7 +1377,9 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
       try {
-        this.ctx = new AC({ latencyHint: 'interactive' });
+        /* the larger buffers meant for music: with the smaller "interactive" ones an iPhone ran dry and the music cut out
+           (user, 8 Dec 2026) */
+        this.ctx = new AC({ latencyHint: 'playback' });
       } catch (e) {
         try { this.ctx = new AC(); } catch (e2) { return false; }
       }
@@ -1420,7 +1422,7 @@
       this.on = true;
       const go = () => {
         if (!this.on) return;
-        this.fade(1, first && fromBar == null ? 2.4 : 1.2);
+        this.fade(1, first && fromBar == null ? 1 : 1.2);
         if (!this.eng.seq.running && !this.eng.seq.hold) this.eng.startMusic(this.ctx.currentTime + 0.15, first ? (fromBar ?? 0) : null);
         if (!this.timer) this.timer = setInterval(() => { if (this.on) this.eng.tick(); }, 40);
         this.eng.tick();

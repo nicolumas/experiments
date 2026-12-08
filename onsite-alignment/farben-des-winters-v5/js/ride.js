@@ -1611,6 +1611,9 @@
     for (const ev of START_EVENTS) removeEventListener(ev, startMusic, true);
     if (S.muted) return;
     const A = audio();
+    /* the playback session before the context exists: switching it afterwards makes iOS rebuild its output and the
+       first notes come late */
+    if (A.session) A.session('playback');
     try { if (A.init && A.init()) A.ctx && A.ctx.resume && A.ctx.resume(); } catch (e) { /* no sound */ }
     sfx('start', keptMusic && keptMusic.on ? keptMusic.bar : null);
     $('#btnMusic').hidden = false;
@@ -1666,6 +1669,7 @@
     else if (keptMusic && keptMusic.on) {
       /* carry on from where the band was; the first touch still unlocks the sound where the browser asks for one */
       const A = audio();
+      if (A.session) A.session('playback');
       try { if (A.init && A.init()) A.ctx.resume().catch(() => {}); } catch (e) { /* no sound */ }
       sfx('start', keptMusic.bar);
       $('#btnMusic').hidden = false;
