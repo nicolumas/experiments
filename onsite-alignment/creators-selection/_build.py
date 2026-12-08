@@ -187,7 +187,7 @@ def build_work(product, pdp, frames, language, outer_from):
     largest = next(v for v in orderable if v['sku'] == sizes[-1][3])['attributes']
     ratio = largest['height'] / largest['width']
     is_round = bool(attributes.get('is_round'))
-    orientation = 'square' if is_round or 0.87 < ratio < 1.15 else ('landscape' if ratio < 0.87 else 'portrait')
+    orientation = 'round' if is_round else 'square' if 0.87 < ratio < 1.15 else ('landscape' if ratio < 0.87 else 'portrait')
     shown = [v for v in orderable if v['sku'] in {s[3] for s in sizes}]
     sold90 = sum(v['attributes'].get('soldCounter90days') or 0 for v in orderable)
     creation, publication = attributes.get('year_creation'), attributes.get('year_publication')
