@@ -275,6 +275,25 @@ dialog[open] { animation: dlg .45s var(--ease); }
 .opt { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 500 14px/1.2 var(--sans); text-align: left; }
 .opt[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
 .opt:only-child { pointer-events: none; }
+/* picker: opens on the heart when a work has more than one size or frame */
+.picker { width: min(480px, 100vw); max-height: 90dvh; }
+.picker-in { display: grid; gap: 18px; max-height: 90dvh; overflow-y: auto; padding: 28px 28px 24px; }
+.picker-head { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: center; padding-right: 36px; }
+.picker-head img { width: 72px; height: 72px; object-fit: contain; background: var(--raised); }
+.picker-head .artist { margin: 0; font-size: 14px; color: var(--ink-2); }
+.picker-head h2 { margin: 2px 0 0; font-size: 24px; }
+.picker .opts { margin: 0; padding-top: 16px; }
+.picker-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.picker-foot .price-l { font: 400 26px/1 var(--display); white-space: nowrap; }
+.picker-foot .btn { white-space: nowrap; padding: 0 18px; }
+@media (max-width: 599px) {
+  .picker { position: fixed; inset: auto 0 0 0; margin: 0; width: 100vw; }
+  .picker-in { padding: 24px 20px max(20px, env(safe-area-inset-bottom)); }
+}
+/* options per work in the selection drawer */
+.sel-opts { display: grid; gap: 6px; margin-top: 8px; }
+.sel-opts .label { display: none; }
+.sel-opts .opt { min-height: 32px; padding: 0 9px; font-size: 13px; }
 .price-l { font: 400 28px/1 var(--display); margin: 0; }
 .detail-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 @media (min-width: 900px) { .detail-in { grid-template-columns: 7fr 5fr; } }
@@ -295,7 +314,6 @@ dialog[open] { animation: dlg .45s var(--ease); }
 .sheet-note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .sheet-note a { color: var(--ink); overflow-wrap: anywhere; }
 body.market-us .lang { display: none; }
-.sheet-list .c { margin-top: 4px; padding: 0; border: 0; background: none; font-size: 13px; color: var(--ink); text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
 .sheet-list .rm { border: 0; background: none; min-height: 44px; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; color: var(--ink-2); }
 .sheet-foot { padding: 18px 24px max(24px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); display: grid; gap: 14px; }
 .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -453,6 +471,15 @@ body.market-us .lang { display: none; }
   </div>
 </dialog>
 
+<dialog class="picker" id="picker" aria-labelledby="pTitle" tabindex="-1">
+  <button class="x" type="button" data-close aria-label="Schließen"><svg viewBox="0 0 18 18"><path d="M2 2l14 14M16 2L2 16" stroke="#1C1A18" stroke-width="1.5"/></svg></button>
+  <div class="picker-in">
+    <div class="picker-head"><img id="pImg" alt=""><div><p class="artist" id="pArtist"></p><h2 class="display" id="pTitle"></h2></div></div>
+    <div class="opts" id="pOpts"></div>
+    <div class="picker-foot"><span class="price-l" id="pPrice"></span><button class="btn" type="button" id="pAdd"><span class="lbl-long" data-t="pick.add"></span><span class="lbl-short" data-t="pick.addShort"></span></button></div>
+  </div>
+</dialog>
+
 <dialog class="fsheet" id="fsheet" aria-labelledby="fTitle" tabindex="-1">
   <button class="x" type="button" data-close aria-label="Schließen"><svg viewBox="0 0 18 18"><path d="M2 2l14 14M16 2L2 16" stroke="#1C1A18" stroke-width="1.5"/></svg></button>
   <div class="fsheet-in">
@@ -513,11 +540,10 @@ const T = {
     'heart.add': 'Zur Auswahl hinzufügen', 'heart.rm': 'Aus der Auswahl entfernen',
     'detail.sizes': 'Format', 'detail.finish': 'Rahmen / Finish', 'detail.edition': 'Edition', 'detail.year': 'Jahr',
     'detail.ed': 'Limitiert auf {n} Exemplare je Größe', 'detail.edr': 'Limitiert auf {a} bis {b} Exemplare je Größe', 'detail.signed': 'handsigniert',
-    'detail.add': 'Zur Auswahl', 'detail.added': 'In deiner Auswahl', 'detail.link': 'Werk auf {shop} ansehen',
+    'detail.add': 'Zur Auswahl', 'detail.added': 'In deiner Auswahl', 'pick.add': 'Zur Auswahl hinzufügen', 'pick.addShort': 'Hinzufügen', 'detail.link': 'Werk auf {shop} ansehen',
     'detail.work': 'Werk', 'detail.room': 'Im Raum',
     'fin.A': 'Kaschierung unter Acrylglas', 'fin.L': 'Kaschierung auf Lumabond', 'fin.X': 'LUMAS Artbox', 'fin.S': 'Rahmen Basel mit Schattenfuge', 'fin.B': 'Rahmen Barcelona mit Schattenfuge',
     'fin.H': 'Rahmen Hamburg mit Passepartout', 'fin.W': 'Rahmen Wien mit Passepartout', 'fin.F': 'Rahmen mit Schattenfuge', 'fin.P': 'Rahmen mit Passepartout',
-    'sel.change': 'Ändern',
     'sel.view': 'Auswahl ansehen', 'sel.title': 'Deine Auswahl', 'sel.none': 'Du hast noch keine Werke markiert. Tippe bei einem Werk auf das Herz.',
     'sel.sum': '{n} Werke in deiner Auswahl', 'sel.sum1': '1 Werk in deiner Auswahl', 'sel.hint': 'Screenshot an {mail} schicken',
     'sel.note': 'Mach einen Screenshot, kopier den Link oder schick deine Auswahl mit einem Klick direkt per E-Mail an {mailLink}.', 'sel.mail': 'Per E-Mail senden', 'sel.link': 'Link kopieren', 'sel.rm': 'Entfernen',
@@ -562,11 +588,10 @@ const T = {
     'heart.add': 'Add to selection', 'heart.rm': 'Remove from selection',
     'detail.sizes': 'Size', 'detail.finish': 'Frame / finish', 'detail.edition': 'Edition', 'detail.year': 'Year',
     'detail.ed': 'Limited to {n} editions per size', 'detail.edr': 'Limited to {a} to {b} editions per size', 'detail.signed': 'hand-signed',
-    'detail.add': 'Add to selection', 'detail.added': 'In your selection', 'detail.link': 'View the work on {shop}',
+    'detail.add': 'Add to selection', 'detail.added': 'In your selection', 'pick.add': 'Add to selection', 'pick.addShort': 'Add', 'detail.link': 'View the work on {shop}',
     'detail.work': 'Work', 'detail.room': 'In a room',
     'fin.A': 'Face-mounted under acrylic glass', 'fin.L': 'Mounted on Lumabond', 'fin.X': 'LUMAS Artbox', 'fin.S': 'Basel frame with shadow gap', 'fin.B': 'Barcelona frame with shadow gap',
     'fin.H': 'Hamburg frame with passe-partout', 'fin.W': 'Vienna frame with passe-partout', 'fin.F': 'Frame with shadow gap', 'fin.P': 'Frame with passe-partout',
-    'sel.change': 'Change',
     'sel.view': 'View selection', 'sel.title': 'Your selection', 'sel.none': 'You have not marked any works yet. Tap the heart on a work.',
     'sel.sum': '{n} works in your selection', 'sel.sum1': '1 work in your selection', 'sel.hint': 'Send a screenshot to {mail}',
     'sel.note': 'Take a screenshot, copy the link or click to directly email your selection to {mailLink}.', 'sel.mail': 'Send by email', 'sel.link': 'Copy link', 'sel.rm': 'Remove',
@@ -826,7 +851,7 @@ function makeCard(w) {
   el.innerHTML = `<a class="art" href="${link(w)}" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="720" height="${Math.round(720 * r)}" src="${img(w)}" alt=""></a>
     <div class="meta"><p class="tags"></p><p class="artist"></p><h3 class="title"><a target="_blank" rel="noopener"></a></h3><button class="heart" type="button">${HEART}</button><p class="facts"></p></div>`;
   $('img', el).addEventListener('load', e => e.target.classList.add('loaded'), { once: true });
-  $('.heart', el).addEventListener('click', e => togglePick(w.id, $('img', el), e.currentTarget));
+  $('.heart', el).addEventListener('click', e => onHeart(w, $('img', el), e.currentTarget));
   fillCard(el);
   if (liveObserver) liveObserver.observe(el);
   return el;
@@ -923,6 +948,40 @@ let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() 
 
 /* ---------- picks ---------- */
 function savePicks() { store.set('lc-picks', picks); }
+function optionsHtml(w, withPrices) {
+  const c = choiceOf(w);
+  const row = (key, items, isOn, attr) => `<div class="opt-group"><span class="label">${t(key)}</span><div class="opt-row">${items.map((label, i) => `<button class="opt" type="button" ${attr}="${i}" aria-pressed="${isOn(i)}">${label}</button>`).join('')}</div></div>`;
+  return row('detail.sizes', w.sizes.map(s => withPrices ? `${sizeText(s)} · ${money(s[2])}` : sizeText(s)), i => i === c.s, 'data-size')
+    + (w.finishes.length ? row('detail.finish', w.finishes.map(f => t(`fin.${f}`)), i => w.finishes[i] === c.f, 'data-finish') : '');
+}
+function bindOptions(box, w, after) {
+  $$('[data-size]', box).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { s: Number(b.dataset.size) }); after(); }));
+  $$('[data-finish]', box).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { f: w.finishes[b.dataset.finish] }); after(); }));
+}
+const hasChoices = w => w.sizes.length > 1 || w.finishes.length > 1;
+/* the heart: a work with one size and one frame is added at once, any other first opens the picker */
+let pending = null;
+function onHeart(w, fromImg, heartBtn) {
+  if (picks.includes(w.id) || !hasChoices(w)) return togglePick(w.id, fromImg, heartBtn);
+  pending = { id: w.id, fromImg, heartBtn };
+  checkSoon(w.id);
+  fillPicker();
+  openDlg('#picker');
+}
+function fillPicker() {
+  const w = BY_ID.get(pending.id), c = choiceOf(w);
+  $('#pImg').src = img(w, 'mobile');
+  $('#pArtist').textContent = w.artist;
+  $('#pTitle').textContent = w.title;
+  $('#pOpts').innerHTML = optionsHtml(w, true);
+  bindOptions($('#pOpts'), w, fillPicker);
+  $('#pPrice').textContent = money(w.sizes[c.s][2]);
+}
+$('#pAdd').addEventListener('click', () => {
+  const p = pending;
+  $('#picker').close();
+  if (p && !picks.includes(p.id)) togglePick(p.id, p.fromImg, p.heartBtn);
+});
 function togglePick(id, fromImg, heartBtn) {
   const on = !picks.includes(id);
   picks = on ? [...picks, id] : picks.filter(p => p !== id);
@@ -963,10 +1022,11 @@ function renderSel() {
   $('#sList').innerHTML = picks.map(id => {
     const w = BY_ID.get(id);
     const c = choiceOf(w);
-    return `<li><img src="${img(w)}" alt=""><div><div class="t">${w.title}</div><div class="a">${w.artist} · ${money(w.sizes[c.s][2])}</div><button class="c" type="button" data-edit="${id}" aria-label="${t('sel.change')}: ${w.title}">${choiceText(w)}</button></div><button class="rm" type="button" data-rm="${id}">${t('sel.rm')}</button></li>`;
+    const options = hasChoices(w) ? `<div class="sel-opts" data-opts="${id}">${optionsHtml(w, false)}</div>` : `<div class="a">${choiceText(w)}</div>`;
+    return `<li><img src="${img(w)}" alt=""><div><div class="t">${w.title}</div><div class="a">${w.artist} · ${money(w.sizes[c.s][2])}</div>${options}</div><button class="rm" type="button" data-rm="${id}">${t('sel.rm')}</button></li>`;
   }).join('');
+  $$('[data-opts]').forEach(box => bindOptions(box, BY_ID.get(box.dataset.opts), renderSel));
   $$('[data-rm]').forEach(b => b.addEventListener('click', () => togglePick(b.dataset.rm)));
-  $$('[data-edit]').forEach(b => b.addEventListener('click', () => { $('#sheet').close(); openDetail(b.dataset.edit); }));
   $('#sNone').hidden = n > 0; $('#sFoot').hidden = n === 0;
   const mail = mailHref();
   $('#sMail').href = mail;
@@ -1011,11 +1071,8 @@ function fillDetail() {
   ].filter(Boolean);
   $('#dSpec').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   const c = choiceOf(w);
-  const optRow = (key, items, isOn, attr) => `<div><span class="label">${t(key)}</span><div class="opt-row">${items.map((label, i) => `<button class="opt" type="button" ${attr}="${i}" aria-pressed="${isOn(i)}">${label}</button>`).join('')}</div></div>`;
-  $('#dOpts').innerHTML = optRow('detail.sizes', w.sizes.map(s => `${sizeText(s)} · ${money(s[2])}`), i => i === c.s, 'data-size')
-    + (w.finishes.length ? optRow('detail.finish', w.finishes.map(f => t(`fin.${f}`)), i => w.finishes[i] === c.f, 'data-finish') : '');
-  $$('[data-size]', $('#dOpts')).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { s: Number(b.dataset.size) }); fillDetail(); renderSel(); }));
-  $$('[data-finish]', $('#dOpts')).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { f: w.finishes[b.dataset.finish] }); fillDetail(); renderSel(); }));
+  $('#dOpts').innerHTML = optionsHtml(w, true);
+  bindOptions($('#dOpts'), w, () => { fillDetail(); renderSel(); });
   $('#dPrice').textContent = money(w.sizes[c.s][2]);
   $('#dLink').href = link(w);
   const views = $('#dViews');
@@ -1092,6 +1149,7 @@ function applyLive(w, liveSizes) {
   w.large = sizes.some(s => Math.max(s[0], s[1]) >= 130);
   const el = cards.get(w.id); if (el) fillCard(el);
   if ($('#detail').open && current === w.id) fillDetail();
+  if ($('#picker').open && pending && pending.id === w.id) fillPicker();
   if (picks.includes(w.id)) renderSel();
 }
 const liveObserver = IS_LIVE && 'IntersectionObserver' in window ? new IntersectionObserver(entries => entries.forEach(e => {
