@@ -970,6 +970,14 @@ aside .cart-item .campaign-old-price-container {
   color: var(--color-text-secondary);
 }
 
+/* On the live shop .cart-overlay is a <dialog>, so its scrim only ever paints
+ * through ::backdrop, and only while the dialog is open. In this clone it is a
+ * plain div that sits in the DOM from first paint, so the vendored sheet's
+ * .cart-overlay:not(dialog):before painted a fixed full-screen scrim over the
+ * whole page and swallowed every click, add-to-cart included. The drawer
+ * renders its own .backdrop when it opens, which the capture already styles. */
+.cart-overlay:not(dialog)::before { content: none; }
+
 /* The drawer itself is the shop's own cart-overlay.css, vendored unmodified
  * and linked ahead of this file. Nothing here restyles it; the rules below
  * only add the Art as a Service pieces the shop has no markup for. */
