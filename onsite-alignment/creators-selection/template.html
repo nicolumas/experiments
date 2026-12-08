@@ -504,10 +504,9 @@ const T = {
     'works.title': 'Die Auswahl', 'works.search': 'Künstler oder Titel', 'works.filter': 'Filter', 'works.reset': 'Filter zurücksetzen',
     'works.count': '{n} Werke', 'works.count1': '1 Werk', 'works.empty': 'Für diese Filter gibt es keine Werke. Setz die Filter zurück oder such nach einem anderen Namen.', 'works.show': '{n} Werke zeigen',
     'view.all': 'Alle', 'view.new': 'Neu', 'view.fav': 'Publikumslieblinge',
-    'f.format': 'Format', 'f.size': 'Größe', 'f.colour': 'Farbwelt', 'f.sort': 'Sortierung',
+    'f.format': 'Format', 'f.size': 'Größe', 'f.sort': 'Sortierung',
     'fmt.portrait': 'Hochformat', 'fmt.landscape': 'Querformat', 'fmt.square': 'Quadratisch',
     'size.m': '80 bis 130 cm', 'size.l': 'ab 130 cm',
-    'col.bw': 'Schwarzweiß', 'col.colour': 'Bunt', 'col.blue': 'Blau', 'col.green': 'Grün', 'col.warm': 'Warme Töne', 'col.violet': 'Violett',
     'sort.new': 'Empfohlen', 'sort.pop': 'Beliebt', 'sort.asc': 'Preis aufsteigend', 'sort.desc': 'Preis absteigend',
     'tag.new': 'Neu', 'tag.fav': 'Publikumsliebling', 'tag.favShort': 'Beliebt', 'tag.large': 'Großformat verfügbar',
     'card.sizes': '{n} Größen bis {max}', 'price': 'ab {p}',
@@ -554,10 +553,9 @@ const T = {
     'works.title': 'The selection', 'works.search': 'Artist or title', 'works.filter': 'Filters', 'works.reset': 'Clear filters',
     'works.count': '{n} works', 'works.count1': '1 work', 'works.empty': 'No works match these filters. Clear the filters or search for another name.', 'works.show': 'Show {n} works',
     'view.all': 'All', 'view.new': 'New', 'view.fav': 'Audience favorites',
-    'f.format': 'Format', 'f.size': 'Size', 'f.colour': 'Color', 'f.sort': 'Sort',
+    'f.format': 'Format', 'f.size': 'Size', 'f.sort': 'Sort',
     'fmt.portrait': 'Portrait', 'fmt.landscape': 'Landscape', 'fmt.square': 'Square',
     'size.m': '80 to 130 cm', 'size.l': '130 cm and up', 'size.m.us': '31 to 51 in', 'size.l.us': '51 in and up',
-    'col.bw': 'Black and white', 'col.colour': 'Colorful', 'col.blue': 'Blue', 'col.green': 'Green', 'col.warm': 'Warm tones', 'col.violet': 'Violet',
     'sort.new': 'Featured', 'sort.pop': 'Popular', 'sort.asc': 'Price: low to high', 'sort.desc': 'Price: high to low',
     'tag.new': 'New', 'tag.fav': 'Audience favorite', 'tag.favShort': 'Favorite', 'tag.large': 'Large format available',
     'card.sizes': '{n} sizes up to {max}', 'price': 'from {p}',
@@ -605,7 +603,7 @@ const sharedEntries = (location.hash.match(/sel=([\w.-]+)/) || [, ''])[1].split(
 const sharedIds = sharedEntries.map(([id]) => id);
 const sharedChoices = Object.fromEntries(sharedEntries.map(([id, k, f]) => [id, { k, f }]));
 const sharedMode = sharedIds.length > 0;
-const state = { dealt: 0, view: sharedMode ? 'shared' : 'all', fmt: new Set(), size: new Set(), colour: new Set(), q: '', sort: 'new' };
+const state = { dealt: 0, view: sharedMode ? 'shared' : 'all', fmt: new Set(), size: new Set(), q: '', sort: 'new' };
 let visible = [];
 
 function t(key, vars = {}) {
@@ -687,8 +685,7 @@ $$('[data-lang]').forEach(b => b.addEventListener('click', () => { lang = b.data
 /* ---------- controls ---------- */
 const FACETS = [
   ['fmt', 'f.format', ['portrait', 'landscape', 'square'], k => `fmt.${k}`],
-  ['size', 'f.size', ['m', 'l'], k => `size.${k}`],
-  ['colour', 'f.colour', ['bw', 'colour', 'blue', 'green', 'warm', 'violet'], k => `col.${k}`]
+  ['size', 'f.size', ['m', 'l'], k => `size.${k}`]
 ];
 const SORTS = ['new', 'pop', 'asc', 'desc'];
 function chip(label, pressed, onClick, count) {
@@ -721,7 +718,7 @@ function buildControls() {
   SORTS.forEach(s => $('.chips', sortMob).append(chip(t(`sort.${s}`), state.sort === s, () => { state.sort = s; buildControls(); update(true); })));
   groups.append(sortMob);
   renderSort();
-  const active = state.fmt.size + state.size.size + state.colour.size;
+  const active = state.fmt.size + state.size.size;
   $('#fCount').textContent = active ? `(${active})` : '';
 }
 /* sort dropdown: a button and a listbox, keyboard as in a native select */
@@ -756,7 +753,7 @@ $$('.q').forEach(inp => inp.addEventListener('input', e => {
   state.q = e.target.value; $$('.q').forEach(o => { if (o !== e.target) o.value = e.target.value; });
   clearTimeout(inp._t); inp._t = setTimeout(() => update(true), 160);
 }));
-function resetFilters() { state.fmt.clear(); state.size.clear(); state.colour.clear(); state.q = ''; $$('.q').forEach(i => i.value = ''); state.view = 'all'; buildControls(); update(true); }
+function resetFilters() { state.fmt.clear(); state.size.clear(); state.q = ''; $$('.q').forEach(i => i.value = ''); state.view = 'all'; buildControls(); update(true); }
 $('#reset').addEventListener('click', resetFilters);
 $('#fReset').addEventListener('click', resetFilters);
 $('#openFilters').addEventListener('click', () => openDlg('#fsheet'));
@@ -776,7 +773,6 @@ function matches(w) {
     const hasM = w.sizes.some(s => Math.max(s[0], s[1]) < 130), hasL = w.sizes.some(s => Math.max(s[0], s[1]) >= 130);
     if (!((state.size.has('m') && hasM) || (state.size.has('l') && hasL))) return false;
   }
-  if (state.colour.size && !w.colours.some(c => state.colour.has(c))) return false;
   if (state.q.trim()) {
     const hay = fold(`${w.artist} ${w.title} ${w.topics.join(' ')}`);
     if (!fold(state.q).split(/\s+/).filter(Boolean).every(p => hay.includes(p))) return false;
@@ -870,7 +866,7 @@ function update(animate) {
   if (animate === 'shuffle') shuffleLayout(); else layout(animate);
   $('#count').textContent = visible.length === 1 ? t('works.count1') : t('works.count', { n: num(visible.length) });
   $('#empty').classList.toggle('on', visible.length === 0);
-  const filtered = state.view !== 'all' || state.fmt.size || state.size.size || state.colour.size || state.q.trim();
+  const filtered = state.view !== 'all' || state.fmt.size || state.size.size || state.q.trim();
   $('#reset').hidden = !filtered;
   $('#fShow').textContent = t('works.show', { n: visible.length });
   $('#sharedTitle').textContent = sharedIds.length === 1 ? t('shared.title1') : t('shared.title', { n: sharedIds.length });

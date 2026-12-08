@@ -45,10 +45,6 @@ FINISHES = {  # first id of a shop default configuration -> finish code shared w
     '8': 'F',   # frame with shadow gap
     '11': 'X',  # LUMAS Artbox
 }
-COLOUR_GROUPS = {
-    'blackwhite': 'bw', 'colorful': 'colour', 'blue': 'blue', 'sky': 'blue', 'green': 'green',
-    'red': 'warm', 'orange': 'warm', 'yellow': 'warm', 'brown': 'warm', 'purple': 'violet',
-}
 ROMAN_NUMERAL = re.compile(r'^[IVXLC]+$')
 
 
@@ -160,7 +156,6 @@ def build_work(product, lovable_options):
         'finishes': finishes,
         'copies': sorted({v['attributes'].get('copies_total') for v in shown if v['attributes'].get('copies_total')}),
         'signed': all(v['attributes'].get('edition_signature') == 'signatur' for v in shown),
-        'colours': sorted({COLOUR_GROUPS[c] for c in (attributes.get('colors') or []) if c in COLOUR_GROUPS}),
         'topics': [t['translation'][0] for t in (attributes.get('topic') or {}).values() if t.get('translation')],
         'released': released,
         '_rank': sold90,
