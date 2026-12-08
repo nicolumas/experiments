@@ -760,11 +760,7 @@
       line.className = 'aaas-inline';
       // nothing but the switch and, once switched, the link to the terms: the
       // figures the fly-out already carries were only repeating it on the page
-      line.innerHTML = inlineControl(q, renting) +
-        (renting
-          ? '<button type="button" class="aaas-link aaas-inline-link" id="aaas-open">' +
-            'So funktioniert Art as a Service</button>'
-          : '');
+      line.innerHTML = inlineControl(q, renting);
     } else {
       line.className = 'aaas-pdp-b';
       line.innerHTML =
@@ -952,8 +948,18 @@
         // and keeps tracking it across breakpoints. No <b>: the global b rule
         // swaps in archivo-bold, and the shop's price is archivo at 400.
         if (!rent) { rent = el('div', 'price aaas-price-rent'); box.appendChild(rent); }
+        // the terms sit on the price line: the switch below carries the buy
+        // price and nothing else, so the two lines each say one thing
         rent.innerHTML = money(q.monthly) +
-          '<span class="aaas-price-rent-unit">/Monat</span>';
+          '<span class="aaas-price-rent-unit">/Monat</span>' +
+          '<button type="button" class="aaas-link aaas-price-link">' +
+          'So funktioniert Art as a Service</button>';
+        if (!rent.dataset.wired) {
+          rent.dataset.wired = '1';
+          rent.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('.aaas-price-link')) openConditions();
+          });
+        }
       }
       if (rent) rent.hidden = !renting;
       if (shopPrice) shopPrice.classList.toggle('aaas-hidden-by-rent', renting);
