@@ -302,9 +302,8 @@ dialog[open] { animation: dlg .45s var(--ease); }
   .picker-in { padding: 24px 20px max(20px, env(safe-area-inset-bottom)); }
 }
 /* options per work in the selection drawer */
-.sel-opts { display: grid; gap: 6px; margin-top: 8px; }
-.sel-opts .label { display: none; }
-.sel-opts .opt { min-height: 32px; padding: 0 9px; font-size: 13px; }
+.sheet-list .choice { margin-top: 2px; color: var(--ink); }
+.sheet-list .chg { padding: 0; border: 0; background: none; font-size: 13px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 .price-l { font: 400 28px/1 var(--display); margin: 0; }
 .detail-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 @media (min-width: 900px) { .detail-in { grid-template-columns: 7fr 5fr; } }
@@ -553,7 +552,7 @@ const T = {
     'heart.add': 'Zur Auswahl hinzufügen', 'heart.rm': 'Aus der Auswahl entfernen',
     'detail.sizes': 'Format', 'detail.finish': 'Rahmen / Finish', 'detail.outer': 'Außenmaß {size}', 'detail.edition': 'Edition', 'detail.year': 'Jahr',
     'detail.ed': 'Limitiert auf {n} Exemplare je Größe', 'detail.edr': 'Limitiert auf {a} bis {b} Exemplare je Größe', 'detail.signed': 'handsigniert',
-    'detail.add': 'Zur Auswahl', 'detail.added': 'In deiner Auswahl', 'pick.add': 'Zur Auswahl hinzufügen', 'pick.addShort': 'Hinzufügen', 'detail.link': 'Werk auf {shop} ansehen',
+    'detail.add': 'Zur Auswahl', 'detail.added': 'In deiner Auswahl', 'pick.add': 'Zur Auswahl hinzufügen', 'pick.addShort': 'Hinzufügen', 'pick.done': 'Fertig', 'sel.change': 'Ändern', 'detail.link': 'Werk auf {shop} ansehen',
     'detail.work': 'Werk', 'detail.room': 'Im Raum',
     'sel.view': 'Auswahl ansehen', 'sel.title': 'Deine Auswahl', 'sel.none': 'Du hast noch keine Werke markiert. Tippe bei einem Werk auf das Herz.',
     'sel.sum': '{n} Werke in deiner Auswahl', 'sel.sum1': '1 Werk in deiner Auswahl', 'sel.hint': 'Screenshot an {mail} schicken',
@@ -599,7 +598,7 @@ const T = {
     'heart.add': 'Add to selection', 'heart.rm': 'Remove from selection',
     'detail.sizes': 'Size', 'detail.finish': 'Frame / finish', 'detail.outer': 'Outer size {size}', 'detail.edition': 'Edition', 'detail.year': 'Year',
     'detail.ed': 'Limited to {n} editions per size', 'detail.edr': 'Limited to {a} to {b} editions per size', 'detail.signed': 'hand-signed',
-    'detail.add': 'Add to selection', 'detail.added': 'In your selection', 'pick.add': 'Add to selection', 'pick.addShort': 'Add', 'detail.link': 'View the work on {shop}',
+    'detail.add': 'Add to selection', 'detail.added': 'In your selection', 'pick.add': 'Add to selection', 'pick.addShort': 'Add', 'pick.done': 'Done', 'sel.change': 'Change', 'detail.link': 'View the work on {shop}',
     'detail.work': 'Work', 'detail.room': 'In a room',
     'sel.view': 'View selection', 'sel.title': 'Your selection', 'sel.none': 'You have not marked any works yet. Tap the heart on a work.',
     'sel.sum': '{n} works in your selection', 'sel.sum1': '1 work in your selection', 'sel.hint': 'Send a screenshot to {mail}',
@@ -981,6 +980,9 @@ const hasChoices = w => w.sizes.length > 1 || w.sizes.some(s => s[4].length > 1)
 let pending = null;
 function onHeart(w, fromImg, heartBtn) {
   if (picks.includes(w.id) || !hasChoices(w)) return togglePick(w.id, fromImg, heartBtn);
+  openPicker(w, fromImg, heartBtn);
+}
+function openPicker(w, fromImg, heartBtn) {
   pending = { id: w.id, fromImg, heartBtn };
   checkSoon(w.id);
   fillPicker();
@@ -996,7 +998,9 @@ function fillPicker() {
   const f = finishOf(w, c);
   $('#pPrice').textContent = money(f[1]);
   $('#pOuter').textContent = t('detail.outer', { size: dimText(f[2], f[3]) });
+  $('#pAdd').innerHTML = picks.includes(w.id) ? `<span>${t('pick.done')}</span>` : `<span class="lbl-long">${t('pick.add')}</span><span class="lbl-short">${t('pick.addShort')}</span>`;
 }
+$('#picker').addEventListener('close', renderSel);
 $('#pAdd').addEventListener('click', () => {
   const p = pending;
   $('#picker').close();
@@ -1042,10 +1046,10 @@ function renderSel() {
   $('#sList').innerHTML = picks.map(id => {
     const w = BY_ID.get(id);
     const c = choiceOf(w);
-    const options = hasChoices(w) ? `<div class="sel-opts" data-opts="${id}">${optionsHtml(w, false)}</div>` : `<div class="a">${choiceText(w)}</div>`;
+    const options = `<div class="a choice">${choiceText(w)}${hasChoices(w) ? ` <button class="chg" type="button" data-edit="${id}">${t('sel.change')}</button>` : ''}</div>`;
     return `<li><img src="${img(w)}" alt=""><div><div class="t">${w.title}</div><div class="a">${w.artist} · ${money(choicePrice(w))}</div>${options}</div><button class="rm" type="button" data-rm="${id}">${t('sel.rm')}</button></li>`;
   }).join('');
-  $$('[data-opts]').forEach(box => bindOptions(box, BY_ID.get(box.dataset.opts), renderSel));
+  $$('[data-edit]').forEach(b => b.addEventListener('click', () => openPicker(BY_ID.get(b.dataset.edit))));
   $$('[data-rm]').forEach(b => b.addEventListener('click', () => togglePick(b.dataset.rm)));
   $('#sNone').hidden = n > 0; $('#sFoot').hidden = n === 0;
   const mail = mailHref();
