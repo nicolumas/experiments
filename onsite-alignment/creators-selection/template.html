@@ -263,6 +263,9 @@ dialog[open] { animation: dlg .45s var(--ease); }
 .sheet-list img { justify-self: center; height: 56px; width: auto; max-width: 72px; }
 .sheet-list .t { font: 400 18px/1.2 var(--display); font-synthesis: none; }
 .sheet-list .a { font-size: 13px; color: var(--ink-2); }
+.sheet-note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.sheet-note a { color: var(--ink); overflow-wrap: anywhere; }
+body.market-us .lang { display: none; }
 .sheet-list .c { margin-top: 4px; padding: 0; border: 0; background: none; font-size: 13px; color: var(--ink); text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
 .sheet-list .rm { border: 0; background: none; min-height: 44px; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; color: var(--ink-2); }
 .sheet-foot { padding: 18px 24px max(24px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); display: grid; gap: 10px; }
@@ -377,7 +380,7 @@ dialog[open] { animation: dlg .45s var(--ease); }
 </main>
 
 <footer class="foot">
-  <p>LUMAS · <a href="https://www.lumas.de" rel="noopener">lumas.de</a></p>
+  <p>LUMAS · <a id="shopLink" rel="noopener"></a></p>
   <p data-t="foot.prices"></p>
 </footer>
 
@@ -418,7 +421,7 @@ dialog[open] { animation: dlg .45s var(--ease); }
     <ul class="sheet-list" id="sList"></ul>
     <p class="none" id="sNone" data-t="sel.none"></p>
     <div class="sheet-foot" id="sFoot">
-      <a class="btn" id="sMail" data-t="sel.mail"></a>
+      <p class="sheet-note" id="sNote"></p>
       <button class="btn ghost" type="button" id="sLink" data-t="sel.link"></button>
     </div>
   </div>
@@ -435,52 +438,65 @@ dialog[open] { animation: dlg .45s var(--ease); }
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const WORKS = /*__WORKS__*/[];
+const DATA = /*__DATA__*/{};
 const PASSWORD = 'creators';
-const CONTACT = 'jennifer@heilborn-marketing.de';
-const SHOP = 'https://www.lumas.de/pictures/';
+const CONTACT = 'nele.zeitnitz@lumas.com';
 const SOURCE = 'lp-creators';
+// www.lumas.com serves the US page, every other shop domain the German one; ?market=us previews the US page
+const MARKET = (() => {
+  const asked = new URLSearchParams(location.search).get('market');
+  if (asked === 'us' || asked === 'de') return asked;
+  return location.hostname === 'www.lumas.com' ? 'us' : 'de';
+})();
+const SHOP_ORIGIN = MARKET === 'us' ? 'https://www.lumas.com' : 'https://www.lumas.de';
+const SHOP_NAME = MARKET === 'us' ? 'lumas.com' : 'lumas.de';
+const CURRENCY = MARKET === 'us' ? 'US$' : '€';
+// The product JSON only answers on the shop's own domain, so the live check runs on the deployed /lp/ page
+const IS_LIVE = location.pathname.startsWith('/lp/');
+const MAX_PRICE_PER_SIZE = 2000;
+const WORKS = DATA[MARKET] || [];
+const FEATURED_NEW_ARTISTS = ['Carol Muthiga-Oyekunle', 'Claire Denarié-Soffietti', 'Daniel Kordan', 'Stephen Haley'];
+const FEATURED_NEW_WORKS = ['Luc Dratwa', 'Marta Contreras Simó', 'Werner Pawlok'];
 
 const T = {
   de: {
-    'gate.title': 'Die LUMAS Auswahl für Creators',
+    'doc.title': 'LUMAS für Creators', 'gate.title': 'Die LUMAS Auswahl für Creators',
     'gate.text': 'Gib das erhaltene Passwort ein.',
     'gate.ph': 'Passwort', 'gate.open': 'Öffnen', 'gate.err': 'Das Passwort stimmt nicht.',
     'nav.label': 'Für Creators', 'nav.selection': 'Auswahl',
     'hero.eyebrow': 'Kuratiert für Creators', 'hero.title': 'Neue Kunst.\nNeue Ideen für deinen Content.',
-    'hero.l1': '<b>{n} handverlesene Werke</b> aus dem aktuellen LUMAS Programm, mit unseren neuesten Editionen und Künstlern, die neu bei uns sind. Mit dabei: Carol Muthiga-Oyekunle, Claire Denarié-Soffietti, Daniel Kordan und Stephen Haley sowie neue Werke von Luc Dratwa, Marta Contreras Simó und Werner Pawlok.',
+    'hero.l1': '<b>{n} handverlesene Werke</b> aus dem aktuellen LUMAS Programm, mit unseren neuesten Editionen und Künstlern, die neu bei uns sind. Mit dabei: {artists} sowie neue Werke von {works}.',
     'hero.l2': 'Ausdrucksstarke Farben, überraschende Perspektiven und große Formate: Finde die Kunst, die zu dir passt und die du mit deiner Community teilen möchtest.',
     'hero.l3': 'Markiere deine Favoriten und schick uns deine Auswahl. Um den Rest kümmern wir uns.',
     'hero.cta': 'Zu den Werken', 'hero.how': 'So funktioniert es',
     'steps.title': 'So nutzt du diese Seite',
     'steps.1h': 'Favoriten markieren', 'steps.1': 'Tippe auf das Herz, um Werke zu deiner Auswahl hinzuzufügen. Deine Favoriten bleiben gespeichert.',
-    'steps.2h': 'Auswahl teilen', 'steps.2': 'Schick uns deine Liste per E-Mail oder teil sie als Link. Wir melden uns bei dir.',
+    'steps.2h': 'Auswahl teilen', 'steps.2': 'Mach einen Screenshot deiner Auswahl und schick ihn an {mail}. Wir melden uns bei dir.',
     'steps.3h': 'Wir machen den Rest', 'steps.3': 'Verfügbarkeit, Formate, Rahmen, Versand und bei Bedarf Leihgaben für Shootings: Das koordinieren wir für dich.',
     'works.title': 'Die Auswahl', 'works.search': 'Künstler oder Titel', 'works.filter': 'Filter', 'works.reset': 'Filter zurücksetzen',
     'works.count': '{n} Werke', 'works.count1': '1 Werk', 'works.empty': 'Für diese Filter gibt es keine Werke. Setz die Filter zurück oder such nach einem anderen Namen.', 'works.show': '{n} Werke zeigen',
     'view.all': 'Alle', 'view.new': 'Neu', 'view.fav': 'Publikumslieblinge',
     'f.format': 'Format', 'f.size': 'Größe', 'f.colour': 'Farbwelt', 'f.sort': 'Sortierung',
     'fmt.portrait': 'Hochformat', 'fmt.landscape': 'Querformat', 'fmt.square': 'Quadratisch',
-    'size.m': 'bis 130 cm', 'size.l': 'ab 130 cm',
+    'size.m': '80 bis 130 cm', 'size.l': 'ab 130 cm',
     'col.bw': 'Schwarzweiß', 'col.colour': 'Bunt', 'col.blue': 'Blau', 'col.green': 'Grün', 'col.warm': 'Warme Töne', 'col.violet': 'Violett',
     'sort.new': 'Neueste zuerst', 'sort.pop': 'Beliebt', 'sort.asc': 'Preis aufsteigend', 'sort.desc': 'Preis absteigend',
     'tag.new': 'Neu', 'tag.fav': 'Publikumsliebling', 'tag.favShort': 'Beliebt', 'tag.large': 'Großformat verfügbar',
-    'card.sizes': '{n} Größen bis {max} cm', 'card.size': '{w} × {h} cm', 'price': 'ab € {p}',
+    'card.sizes': '{n} Größen bis {max}', 'price': 'ab {p}',
     'heart.add': 'Zur Auswahl hinzufügen', 'heart.rm': 'Aus der Auswahl entfernen',
     'detail.sizes': 'Format', 'detail.finish': 'Rahmen / Finish', 'detail.edition': 'Edition', 'detail.year': 'Jahr',
     'detail.ed': 'Limitiert auf {n} Exemplare je Größe', 'detail.edr': 'Limitiert auf {a} bis {b} Exemplare je Größe', 'detail.signed': 'handsigniert',
-    'detail.add': 'Zur Auswahl', 'detail.added': 'In deiner Auswahl', 'detail.link': 'Werk auf lumas.de ansehen',
+    'detail.add': 'Zur Auswahl', 'detail.added': 'In deiner Auswahl', 'detail.link': 'Werk auf {shop} ansehen',
     'detail.work': 'Werk', 'detail.room': 'Im Raum',
     'fin.A': 'Kaschierung unter Acrylglas', 'fin.L': 'Kaschierung auf Lumabond', 'fin.X': 'LUMAS Artbox', 'fin.S': 'Rahmen Basel mit Schattenfuge', 'fin.B': 'Rahmen Barcelona mit Schattenfuge',
     'fin.H': 'Rahmen Hamburg mit Passepartout', 'fin.W': 'Rahmen Wien mit Passepartout', 'fin.F': 'Rahmen mit Schattenfuge', 'fin.P': 'Rahmen mit Passepartout',
-    'sel.change': 'Ändern', 'mail.choice': 'Format: {size}, {finish}',
+    'sel.change': 'Ändern',
     'sel.view': 'Auswahl ansehen', 'sel.title': 'Deine Auswahl', 'sel.none': 'Du hast noch keine Werke markiert. Tippe bei einem Werk auf das Herz.',
-    'sel.sum': '{n} Werke in deiner Auswahl', 'sel.sum1': '1 Werk in deiner Auswahl', 'sel.hint': 'Schick sie uns, wenn du so weit bist.',
-    'sel.mail': 'Per E-Mail senden', 'sel.link': 'Link zum Teilen kopieren', 'sel.rm': 'Entfernen',
+    'sel.sum': '{n} Werke in deiner Auswahl', 'sel.sum1': '1 Werk in deiner Auswahl', 'sel.hint': 'Screenshot an {mail} schicken',
+    'sel.note': 'Mach einen Screenshot deiner Auswahl und schick ihn an {mailLink}.', 'sel.link': 'Link zum Teilen kopieren', 'sel.rm': 'Entfernen',
     'sel.linked': 'Link kopiert. Wer ihn öffnet, sieht deine Auswahl.',
-    'mail.subject': 'Meine LUMAS Auswahl für Creators', 'mail.intro': 'Hallo LUMAS Team, das ist meine Auswahl:', 'mail.link': 'Link zur Auswahl:',
     'shared.eyebrow': 'Geteilte Auswahl', 'shared.title': 'Eine Auswahl mit {n} Werken', 'shared.title1': 'Eine Auswahl mit einem Werk',
-    'shared.text': 'Zusammengestellt auf LUMAS für Creators. Tippe auf ein Werk, um es auf lumas.de zu sehen.',
+    'shared.text': 'Zusammengestellt auf LUMAS für Creators. Tippe auf ein Werk, um es auf {shop} zu sehen.',
     'shared.adopt': 'In meine Auswahl übernehmen', 'shared.done': 'Übernommen', 'shared.all': 'Alle Werke ansehen',
     'about.eyebrow': 'Über LUMAS', 'about.title': 'Kunst, die im Raum wirkt.',
     'about.text': 'LUMAS ist eine internationale Galerie für zeitgenössische Fotografie und Editionskunst. Seit 2004 arbeiten wir mit über 500 etablierten und aufstrebenden Künstlern aus aller Welt und veröffentlichen ihre Werke als handsignierte, limitierte Editionen. Zugänglich, aber museal in Qualität und Anspruch.',
@@ -490,48 +506,47 @@ const T = {
     'consult.text': 'Du bist unsicher, was zu deinem Raum oder deiner Bildsprache passt? Wir beraten dich gern, von der Motivauswahl über Formate und Rahmen bis zu Hängung und Logistik.',
     'consult.cta': 'Beratung anfragen', 'consult.subject': 'Beratungsanfrage LUMAS Creators',
     'contact.eyebrow': 'Kontakt für Creators', 'contact.title': 'Bereit, deine Auswahl zu besprechen?',
-    'contact.text': 'Schreib uns mit deinem Konzept, deiner Plattform und deinen Lieblingswerken. Wir antworten innerhalb von zwei Werktagen.',
+    'contact.text': 'Mach einen Screenshot deiner Auswahl und schick ihn uns, gern mit deinem Konzept und deiner Plattform. Wir antworten innerhalb von zwei Werktagen.',
     'foot.prices': 'Preise für Deutschland inkl. MwSt., zzgl. Versand.'
   },
   en: {
-    'gate.title': 'The LUMAS selection for creators',
+    'doc.title': 'LUMAS for Creators', 'gate.title': 'The LUMAS selection for creators',
     'gate.text': 'Enter the password you received.',
     'gate.ph': 'Password', 'gate.open': 'Open', 'gate.err': 'That password is not right.',
     'nav.label': 'For creators', 'nav.selection': 'Selection',
     'hero.eyebrow': 'Curated for creators', 'hero.title': 'New art.\nNew ideas for your content.',
-    'hero.l1': '<b>{n} hand-picked works</b> from the current LUMAS programme, with our latest editions and artists who are new to LUMAS. Featuring Carol Muthiga-Oyekunle, Claire Denarié-Soffietti, Daniel Kordan and Stephen Haley, plus new works by Luc Dratwa, Marta Contreras Simó and Werner Pawlok.',
+    'hero.l1': '<b>{n} hand-picked works</b> from the current LUMAS programme, with our latest editions and artists who are new to LUMAS. Featuring {artists}, plus new works by {works}.',
     'hero.l2': 'Bold colours, surprising perspectives and large formats: find the art that suits you and that you want to share with your community.',
     'hero.l3': 'Mark your favourites and send us your selection. We take care of the rest.',
     'hero.cta': 'View the works', 'hero.how': 'How it works',
     'steps.title': 'How to use this page',
     'steps.1h': 'Mark your favourites', 'steps.1': 'Tap the heart to add works to your selection. Your favourites stay saved.',
-    'steps.2h': 'Share your selection', 'steps.2': 'Send us your list by email or share it as a link. We get back to you.',
+    'steps.2h': 'Share your selection', 'steps.2': 'Take a screenshot of your selection and send it to {mail}. We get back to you.',
     'steps.3h': 'We do the rest', 'steps.3': 'Availability, sizes, frames, shipping and, if needed, loans for shoots: we coordinate it all for you.',
     'works.title': 'The selection', 'works.search': 'Artist or title', 'works.filter': 'Filters', 'works.reset': 'Clear filters',
     'works.count': '{n} works', 'works.count1': '1 work', 'works.empty': 'No works match these filters. Clear the filters or search for another name.', 'works.show': 'Show {n} works',
     'view.all': 'All', 'view.new': 'New', 'view.fav': 'Audience favourites',
     'f.format': 'Format', 'f.size': 'Size', 'f.colour': 'Colour', 'f.sort': 'Sort',
     'fmt.portrait': 'Portrait', 'fmt.landscape': 'Landscape', 'fmt.square': 'Square',
-    'size.m': 'up to 130 cm', 'size.l': '130 cm and up',
+    'size.m': '80 to 130 cm', 'size.l': '130 cm and up', 'size.m.us': '31 to 51 in', 'size.l.us': '51 in and up',
     'col.bw': 'Black and white', 'col.colour': 'Colourful', 'col.blue': 'Blue', 'col.green': 'Green', 'col.warm': 'Warm tones', 'col.violet': 'Violet',
     'sort.new': 'Newest first', 'sort.pop': 'Popular', 'sort.asc': 'Price: low to high', 'sort.desc': 'Price: high to low',
     'tag.new': 'New', 'tag.fav': 'Audience favourite', 'tag.favShort': 'Favourite', 'tag.large': 'Large format available',
-    'card.sizes': '{n} sizes up to {max} cm', 'card.size': '{w} × {h} cm', 'price': 'from € {p}',
+    'card.sizes': '{n} sizes up to {max}', 'price': 'from {p}',
     'heart.add': 'Add to selection', 'heart.rm': 'Remove from selection',
     'detail.sizes': 'Size', 'detail.finish': 'Frame / finish', 'detail.edition': 'Edition', 'detail.year': 'Year',
     'detail.ed': 'Limited to {n} editions per size', 'detail.edr': 'Limited to {a} to {b} editions per size', 'detail.signed': 'hand-signed',
-    'detail.add': 'Add to selection', 'detail.added': 'In your selection', 'detail.link': 'View the work on lumas.de',
+    'detail.add': 'Add to selection', 'detail.added': 'In your selection', 'detail.link': 'View the work on {shop}',
     'detail.work': 'Work', 'detail.room': 'In a room',
     'fin.A': 'Face-mounted under acrylic glass', 'fin.L': 'Mounted on Lumabond', 'fin.X': 'LUMAS Artbox', 'fin.S': 'Basel frame with shadow gap', 'fin.B': 'Barcelona frame with shadow gap',
     'fin.H': 'Hamburg frame with passe-partout', 'fin.W': 'Vienna frame with passe-partout', 'fin.F': 'Frame with shadow gap', 'fin.P': 'Frame with passe-partout',
-    'sel.change': 'Change', 'mail.choice': 'Size: {size}, {finish}',
+    'sel.change': 'Change',
     'sel.view': 'View selection', 'sel.title': 'Your selection', 'sel.none': 'You have not marked any works yet. Tap the heart on a work.',
-    'sel.sum': '{n} works in your selection', 'sel.sum1': '1 work in your selection', 'sel.hint': 'Send it to us when you are ready.',
-    'sel.mail': 'Send by email', 'sel.link': 'Copy share link', 'sel.rm': 'Remove',
+    'sel.sum': '{n} works in your selection', 'sel.sum1': '1 work in your selection', 'sel.hint': 'Send a screenshot to {mail}',
+    'sel.note': 'Take a screenshot of your selection and send it to {mailLink}.', 'sel.link': 'Copy share link', 'sel.rm': 'Remove',
     'sel.linked': 'Link copied. Anyone who opens it sees your selection.',
-    'mail.subject': 'My LUMAS selection for creators', 'mail.intro': 'Hello LUMAS team, this is my selection:', 'mail.link': 'Link to the selection:',
     'shared.eyebrow': 'Shared selection', 'shared.title': 'A selection of {n} works', 'shared.title1': 'A selection of one work',
-    'shared.text': 'Put together on LUMAS for Creators. Tap a work to see it on lumas.de.',
+    'shared.text': 'Put together on LUMAS for Creators. Tap a work to see it on {shop}.',
     'shared.adopt': 'Add to my selection', 'shared.done': 'Added', 'shared.all': 'See all works',
     'about.eyebrow': 'About LUMAS', 'about.title': 'Art that works in a room.',
     'about.text': 'LUMAS is an international gallery for contemporary photography and edition art. Since 2004 we have worked with more than 500 established and emerging artists from around the world and publish their works as hand-signed, limited editions. Accessible, yet museum-grade in quality and ambition.',
@@ -541,8 +556,8 @@ const T = {
     'consult.text': 'Not sure what fits your space or your visual language? We are happy to advise you, from choosing the motif to sizes and frames, hanging and logistics.',
     'consult.cta': 'Request advice', 'consult.subject': 'Advice request LUMAS creators',
     'contact.eyebrow': 'Contact for creators', 'contact.title': 'Ready to talk about your selection?',
-    'contact.text': 'Write to us with your concept, your platform and your favourite works. We reply within two working days.',
-    'foot.prices': 'Prices for Germany, including VAT, plus shipping.'
+    'contact.text': 'Take a screenshot of your selection and send it to us, ideally with your concept and your platform. We reply within two working days.',
+    'foot.prices': 'Prices for Germany, including VAT, plus shipping.', 'foot.prices.us': 'Prices in US dollars, plus sales tax and shipping.'
   }
 };
 
@@ -555,38 +570,52 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const BY_ID = new Map(WORKS.map(w => [w.id, w]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let lang = store.get('lc-lang', (navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en');
+let lang = MARKET === 'us' ? 'en' : store.get('lc-lang', (navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en');
 let picks = store.get('lc-picks', []).filter(id => BY_ID.has(id));
 const choices = store.get('lc-choices', {});
 const sharedEntries = (location.hash.match(/sel=([\w.-]+)/) || [, ''])[1].split('.').map(e => e.split('-')).filter(([id]) => BY_ID.has(id));
 const sharedIds = sharedEntries.map(([id]) => id);
-const sharedChoices = Object.fromEntries(sharedEntries.map(([id, s, f]) => [id, { s: Number(s), f }]));
+const sharedChoices = Object.fromEntries(sharedEntries.map(([id, k, f]) => [id, { k, f }]));
 const sharedMode = sharedIds.length > 0;
 const state = { view: sharedMode ? 'shared' : 'all', fmt: new Set(), size: new Set(), colour: new Set(), q: '', sort: 'new' };
 let visible = [];
 
 function t(key, vars = {}) {
-  const s = (T[lang][key] ?? T.de[key] ?? key);
-  return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+  const s = (MARKET === 'us' && T[lang][`${key}.us`]) || (T[lang][key] ?? T.de[key] ?? key);
+  const all = { shop: SHOP_NAME, mail: CONTACT, mailLink: `<a href="mailto:${CONTACT}">${CONTACT}</a>`, ...vars };
+  return s.replace(/\{(\w+)\}/g, (_, k) => all[k] ?? '');
 }
-const num = n => new Intl.NumberFormat(lang === 'de' ? 'de-DE' : 'en-GB').format(n);
+const num = n => new Intl.NumberFormat(lang === 'de' ? 'de-DE' : MARKET === 'us' ? 'en-US' : 'en-GB').format(n);
+const money = p => `${CURRENCY}\u00a0${num(p)}`;  // no-break space keeps the currency with the number
+const fromPrice = w => t('price', { p: money(w.from) });
 const img = (w, size = 'desktop') => `https://img.lumas.com/showimg_${w.img}_${size}.jpg`;
-const link = w => `${SHOP}${w.path}?source=${SOURCE}`;
+const link = w => `${IS_LIVE ? '' : SHOP_ORIGIN}/pictures/${w.path}?source=${SOURCE}`;
+const listOf = names => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${lang === 'de' ? 'und' : 'and'} ${names[names.length - 1]}`;
+const featured = names => listOf(names.filter(name => WORKS.some(w => w.artist === name)));
 const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const maxSide = w => Math.max(...w.sizes.map(s => Math.max(s[0], s[1])));
 const ratio = w => w.ratio;
-const sizeText = s => `${s[0]} × ${s[1]} cm`;
+const inches = cm => (cm / 2.54).toFixed(1);
+const lengthText = cm => MARKET === 'us' ? `${inches(cm)} in` : `${cm} cm`;
+const sizeText = s => MARKET === 'us' ? `${inches(s[0])} × ${inches(s[1])} in` : `${s[0]} × ${s[1]} cm`;
+// a choice remembers the size by its SKU, so it survives sizes the live check removes
 function choiceOf(w, source = choices) {
   const c = source[w.id] || {};
-  return { s: w.sizes[c.s] ? c.s : w.sizes.length - 1, f: w.finishes.includes(c.f) ? c.f : w.finishes[0] };
+  const index = w.sizes.findIndex(s => s[3] === c.k);
+  return { s: index >= 0 ? index : w.sizes.length - 1, f: w.finishes.includes(c.f) ? c.f : w.finishes[0] };
 }
 const choiceText = (w, source) => { const c = choiceOf(w, source); return [sizeText(w.sizes[c.s]), c.f && t(`fin.${c.f}`)].filter(Boolean).join(', '); };
-function setChoice(id, patch) { choices[id] = { ...choiceOf(BY_ID.get(id)), ...patch }; store.set('lc-choices', choices); }
+function setChoice(id, patch) {
+  const w = BY_ID.get(id), c = { ...choiceOf(w), ...patch };
+  choices[id] = { k: w.sizes[c.s][3], f: c.f };
+  store.set('lc-choices', choices);
+}
 const tagList = (...labels) => labels.filter(Boolean).map(l => `<span>${l}</span>`).join('');
 const tagsOf = w => tagList(w.fav ? t('tag.favShort') : w.new && t('tag.new'));
 const factsOf = w => {
-  const sz = sharedMode ? choiceText(w, sharedChoices) : w.sizes.length > 2 ? t('card.sizes', { n: w.sizes.length, max: maxSide(w) }) : w.sizes.map(sizeText).join(' · ');
-  return `<span>${sz}</span><b>${t('price', { p: num(w.from) })}</b>`;
+  const sz = sharedMode ? choiceText(w, sharedChoices) : w.sizes.length > 2 ? t('card.sizes', { n: w.sizes.length, max: lengthText(maxSide(w)) }) : w.sizes.map(sizeText).join(' · ');
+  const price = sharedMode ? money(w.sizes[choiceOf(w, sharedChoices).s][2]) : fromPrice(w);
+  return `<span>${sz}</span><b>${price}</b>`;
 };
 
 /* ---------- gate ---------- */
@@ -608,10 +637,13 @@ function initGate() {
 /* ---------- language ---------- */
 function applyLang() {
   document.documentElement.lang = lang;
+  document.title = t('doc.title');
   $$('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   $$('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
   $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-  $('#heroLede').innerHTML = ['hero.l1', 'hero.l2', 'hero.l3'].map(k => `<p>${t(k, { n: WORKS.length })}</p>`).join('');
+  const lede = { n: WORKS.filter(w => !w.gone).length, artists: featured(FEATURED_NEW_ARTISTS), works: featured(FEATURED_NEW_WORKS) };
+  $('#heroLede').innerHTML = ['hero.l1', 'hero.l2', 'hero.l3'].map(k => `<p>${t(k, lede)}</p>`).join('');
+  $('#sNote').innerHTML = t('sel.note');
   const consult = `mailto:${CONTACT}?subject=${encodeURIComponent(t('consult.subject'))}`;
   $('#consultBtn').href = consult;
   $('#mailLink').href = `mailto:${CONTACT}`; $('#mailLink').textContent = CONTACT;
@@ -681,12 +713,13 @@ function syncLayout() {
 
 /* ---------- filtering ---------- */
 function matches(w) {
+  if (w.gone) return false;
   if (state.view === 'new' && !w.new) return false;
   if (state.view === 'fav' && !w.fav) return false;
   if (state.view === 'shared' && !sharedIds.includes(w.id)) return false;
   if (state.fmt.size && !state.fmt.has(w.orientation)) return false;
   if (state.size.size) {
-    const hasM = w.sizes.some(s => Math.max(...s) < 130), hasL = w.sizes.some(s => Math.max(...s) >= 130);
+    const hasM = w.sizes.some(s => Math.max(s[0], s[1]) < 130), hasL = w.sizes.some(s => Math.max(s[0], s[1]) >= 130);
     if (!((state.size.has('m') && hasM) || (state.size.has('l') && hasL))) return false;
   }
   if (state.colour.size && !w.colours.some(c => state.colour.has(c))) return false;
@@ -715,6 +748,7 @@ function makeCard(w) {
   $('img', el).addEventListener('load', e => e.target.classList.add('loaded'), { once: true });
   $('.heart', el).addEventListener('click', e => togglePick(w.id, $('img', el), e.currentTarget));
   fillCard(el);
+  if (liveObserver) liveObserver.observe(el);
   return el;
 }
 function fillCard(el) {
@@ -796,11 +830,10 @@ function flyTo(fromImg) {
     };
   });
 }
-function selText() {
-  const lines = picks.map((id, i) => { const w = BY_ID.get(id); const c = choiceOf(w); return `${i + 1}. ${w.artist}: ${w.title} (${w.year}), ${t('price', { p: num(w.from) })}\n   ${t('mail.choice', { size: sizeText(w.sizes[c.s]), finish: c.f ? t(`fin.${c.f}`) : '' })}\n   ${link(w)}`; });
-  return `${t('mail.intro')}\n\n${lines.join('\n')}\n\n${t('mail.link')}\n${shareUrl()}`;
+function shareUrl() {
+  const entries = picks.map(id => { const w = BY_ID.get(id), c = choiceOf(w); return [id, w.sizes[c.s][3], c.f].filter(Boolean).join('-'); });
+  return `${location.origin}${location.pathname}${location.search}#sel=${entries.join('.')}`;
 }
-function shareUrl() { return `${location.origin}${location.pathname}#sel=${picks.map(id => { const c = choiceOf(BY_ID.get(id)); return [id, c.s, c.f].filter(v => v !== undefined).join('-'); }).join('.')}`; }
 function renderSel() {
   const n = picks.length;
   $('#navN').textContent = n;
@@ -809,12 +842,12 @@ function renderSel() {
   $('#selSum').innerHTML = `<span class="long">${n === 1 ? t('sel.sum1') : t('sel.sum', { n })}<br><small>${t('sel.hint')}</small></span><span class="short">${n === 1 ? t('works.count1') : t('works.count', { n })}</span>`;
   $('#sList').innerHTML = picks.map(id => {
     const w = BY_ID.get(id);
-    return `<li><img src="${img(w)}" alt=""><div><div class="t">${w.title}</div><div class="a">${w.artist} · ${t('price', { p: num(w.from) })}</div><button class="c" type="button" data-edit="${id}" aria-label="${t('sel.change')}: ${w.title}">${choiceText(w)}</button></div><button class="rm" type="button" data-rm="${id}">${t('sel.rm')}</button></li>`;
+    const c = choiceOf(w);
+    return `<li><img src="${img(w)}" alt=""><div><div class="t">${w.title}</div><div class="a">${w.artist} · ${money(w.sizes[c.s][2])}</div><button class="c" type="button" data-edit="${id}" aria-label="${t('sel.change')}: ${w.title}">${choiceText(w)}</button></div><button class="rm" type="button" data-rm="${id}">${t('sel.rm')}</button></li>`;
   }).join('');
   $$('[data-rm]').forEach(b => b.addEventListener('click', () => togglePick(b.dataset.rm)));
   $$('[data-edit]').forEach(b => b.addEventListener('click', () => { $('#sheet').close(); openDetail(b.dataset.edit); }));
   $('#sNone').hidden = n > 0; $('#sFoot').hidden = n === 0;
-  $('#sMail').href = `mailto:${CONTACT}?subject=${encodeURIComponent(t('mail.subject'))}&body=${encodeURIComponent(selText())}`;
 }
 async function copy(text, msg) {
   try { await navigator.clipboard.writeText(text); }
@@ -824,16 +857,16 @@ async function copy(text, msg) {
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
 $('#sLink').addEventListener('click', () => copy(shareUrl(), t('sel.linked')));
 function openDlg(sel) { const d = $(sel); d.showModal(); d.focus(); }
-['#openSel', '#openSel2'].forEach(s => $(s).addEventListener('click', () => openDlg('#sheet')));
+['#openSel', '#openSel2'].forEach(s => $(s).addEventListener('click', () => { picks.forEach(checkSoon); openDlg('#sheet'); }));
 $('#adopt').addEventListener('click', () => {
-  sharedIds.forEach(id => { if (!choices[id]) setChoice(id, choiceOf(BY_ID.get(id), sharedChoices)); });
+  sharedIds.forEach(id => { if (!choices[id]) { const w = BY_ID.get(id); setChoice(id, choiceOf(w, sharedChoices)); } });
   picks = [...new Set([...picks, ...sharedIds])]; savePicks(); $$('.card').forEach(fillCard); renderSel(); toast(t('shared.done'));
 });
 
 /* ---------- detail ---------- */
 let current = null, roomView = false;
 function openDetail(id) {
-  current = id; roomView = false; fillDetail();
+  current = id; roomView = false; checkSoon(id); fillDetail();
   if (!$('#detail').open) { $('#detail').showModal(); $('#detail').focus(); }
 }
 function fillDetail() {
@@ -853,11 +886,11 @@ function fillDetail() {
   $('#dSpec').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   const c = choiceOf(w);
   const optRow = (key, items, isOn, attr) => `<div><span class="label">${t(key)}</span><div class="opt-row">${items.map((label, i) => `<button class="opt" type="button" ${attr}="${i}" aria-pressed="${isOn(i)}">${label}</button>`).join('')}</div></div>`;
-  $('#dOpts').innerHTML = optRow('detail.sizes', w.sizes.map(sizeText), i => i === c.s, 'data-size')
+  $('#dOpts').innerHTML = optRow('detail.sizes', w.sizes.map(s => `${sizeText(s)} · ${money(s[2])}`), i => i === c.s, 'data-size')
     + (w.finishes.length ? optRow('detail.finish', w.finishes.map(f => t(`fin.${f}`)), i => w.finishes[i] === c.f, 'data-finish') : '');
   $$('[data-size]', $('#dOpts')).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { s: Number(b.dataset.size) }); fillDetail(); renderSel(); }));
   $$('[data-finish]', $('#dOpts')).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { f: w.finishes[b.dataset.finish] }); fillDetail(); renderSel(); }));
-  $('#dPrice').textContent = t('price', { p: num(w.from) });
+  $('#dPrice').textContent = money(w.sizes[c.s][2]);
   $('#dLink').href = link(w);
   const views = $('#dViews');
   views.hidden = !w.room;
@@ -881,8 +914,70 @@ $$('dialog').forEach(d => {
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
 });
 
+/* ---------- live check ----------
+   On the deployed /lp/ page every work is re-checked against its product page's JSON (same domain, so
+   the market's own prices) once it comes near the screen: sizes that are no longer buyable or now cost
+   more than the cap are dropped, and a work without sizes disappears. If a call fails the built data stays. */
+const LIVE_KEY = `lc-live-${MARKET}`, LIVE_TTL = 10 * 60 * 1000, LIVE_PARALLEL = 4;
+const liveCache = (() => { try { return JSON.parse(sessionStorage.getItem(LIVE_KEY)) || {}; } catch (e) { return {}; } })();
+const liveQueue = [], liveQueued = new Set();
+let liveRunning = 0, relayoutTimer;
+function checkSoon(id) {
+  if (!IS_LIVE || liveQueued.has(id)) return;
+  liveQueued.add(id);
+  const cached = liveCache[id];
+  if (cached && Date.now() - cached.at < LIVE_TTL) return applyLive(BY_ID.get(id), cached.sizes);
+  liveQueue.push(id);
+  pumpLive();
+}
+function pumpLive() {
+  while (liveRunning < LIVE_PARALLEL && liveQueue.length) {
+    const w = BY_ID.get(liveQueue.shift());
+    liveRunning++;
+    fetchLive(w)
+      .then(sizes => {
+        liveCache[w.id] = { at: Date.now(), sizes };
+        try { sessionStorage.setItem(LIVE_KEY, JSON.stringify(liveCache)); } catch (e) { /* storage full or blocked */ }
+        applyLive(w, sizes);
+      })
+      .catch(() => { /* keep the built sizes and prices */ })
+      .finally(() => { liveRunning--; pumpLive(); });
+  }
+}
+async function fetchLive(w) {
+  const response = await fetch(`/pictures/${w.path}?format=json`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const { product } = await response.json();
+  return product.product_concrete_collection.map(c => ({ sku: c.sku, buyable: !!c.is_buyable, price: Math.round((c.prices?.artist_price || 0) / 100) }));
+}
+function applyLive(w, liveSizes) {
+  const bySku = new Map(liveSizes.map(c => [c.sku, c]));
+  const sizes = w.sizes
+    .map(s => { const c = bySku.get(s[3]); return c ? [s[0], s[1], c.price, s[3], c.buyable] : [...s, true]; })
+    .filter(s => s[4] && s[2] > 0 && s[2] <= MAX_PRICE_PER_SIZE)
+    .map(s => s.slice(0, 4));
+  if (!sizes.length) {
+    w.gone = true;
+    clearTimeout(relayoutTimer); relayoutTimer = setTimeout(() => { buildControls(); update(false); renderSel(); }, 400);
+    return;
+  }
+  w.sizes = sizes;
+  w.from = Math.min(...sizes.map(s => s[2]));
+  w.large = sizes.some(s => Math.max(s[0], s[1]) >= 130);
+  const el = cards.get(w.id); if (el) fillCard(el);
+  if ($('#detail').open && current === w.id) fillDetail();
+  if (picks.includes(w.id)) renderSel();
+}
+const liveObserver = IS_LIVE && 'IntersectionObserver' in window ? new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  liveObserver.unobserve(e.target);
+  checkSoon(e.target.dataset.id);
+}), { rootMargin: '800px 0px' }) : null;
+
 /* ---------- boot ---------- */
 document.body.classList.toggle('shared', sharedMode);
+document.body.classList.toggle('market-us', MARKET === 'us');
+$('#shopLink').href = SHOP_ORIGIN; $('#shopLink').textContent = SHOP_NAME;
 $('#seeAll').href = location.pathname;
 addEventListener('hashchange', () => { if (/sel=/.test(location.hash)) location.reload(); });
 syncLayout();
