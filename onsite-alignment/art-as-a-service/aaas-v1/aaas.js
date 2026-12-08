@@ -375,20 +375,28 @@
    * Injected into the shop's own empty .cart-overlay shell so the shop's CSS
    * styles it, rather than inventing a look for it. */
 
+  /* The shop's variant-b totals: label and shipping note stacked on the left,
+   * the amount on the right. Renting keeps the breakdown above it and swaps the
+   * label, because what is charged today is not the price of the work. */
   function cartTotals(q, renting) {
-    if (!renting) {
-      return '<div class="price-to-pay"><div>Gesamtpreis inkl. MwSt.</div><div>' +
-               money(q.gross + q.shipping) + '</div></div>' +
-             '<div class="shipping-added">Der Betrag beinhaltet lokale Versandkosten.</div>';
-    }
-    return '<div class="aaas-cart-figures">' +
-             figure('Monatlich', '<b>' + money(q.monthly) + '</b>') +
-             figure('Bereitstellungsentgelt', '<b>' + money(q.provisioning) + '</b>', 'einmalig') +
-             figure('Versand', '<b>' + money(q.shipping) + '</b>', 'einmalig') +
-           '</div>' +
-           '<div class="price-to-pay"><div>Heute fällig</div><div>' + money(q.dueToday) + '</div></div>' +
-           '<div class="shipping-added">Danach ' + money(q.monthly) + ' im Monat, ' +
-             'Mindestlaufzeit ' + TERMS.months + ' Monate.</div>';
+    var label = renting ? 'Heute fällig' : 'Gesamtpreis inkl. MwSt.';
+    var note = renting
+      ? 'Danach ' + money(q.monthly) + ' im Monat, Mindestlaufzeit ' + TERMS.months + ' Monate.'
+      : 'Der Betrag beinhaltet lokale Versandkosten.';
+    var amount = renting ? q.dueToday : round2(q.gross + q.shipping);
+
+    return (renting
+      ? '<div class="aaas-cart-figures">' +
+          figure('Monatlich', '<b>' + money(q.monthly) + '</b>') +
+          figure('Bereitstellungsentgelt', '<b>' + money(q.provisioning) + '</b>', 'einmalig') +
+          figure('Versand', '<b>' + money(q.shipping) + '</b>', 'einmalig') +
+        '</div>'
+      : '') +
+      '<div class="price-to-pay">' +
+        '<div><div class="price-to-pay-label">' + label + '</div>' +
+          '<div class="shipping-added">' + note + '</div></div>' +
+        '<div class="price-to-pay-amount">' + money(amount) + '</div>' +
+      '</div>';
   }
 
   /* The shop's own campaign markup: the price being charged, then the old one
@@ -427,38 +435,68 @@
     if (!lines.length && p) lines = addToCart(p);
     q = cartQuote();
 
+    /* The shop's current drawer, cart-overlay-variant-b.twig on releases: exit
+     * bar, reassurance band, items, three USPs, then the money with the CTA and
+     * express below an "oder" rule. Rebuilt here rather than restyled, because
+     * the September capture this clone is built on predates the redesign. */
     shell.innerHTML =
       '<div class="backdrop"></div>' +
       '<div class="arrow-up"></div>' +
-      // has-payment-options also drives the drawer's own grid sizing, so it stays on
-      // in both modes; the express block is hidden rather than removed
-      '<div class="cart-overlay-container has-payment-options">' +
-        // no .continue-shopping: it lands on the same line as .title and collides
-        // with it. The close button already provides the way out.
-        '<button class="icon-close" aria-label="Schließen"></button>' +
-        '<div class="title">Warenkorb</div>' +
+      '<div class="cart-overlay-container has-payment-options has-totals variant-b"' +
+        ' data-layout="express">' +
+        '<div class="overlay-exit-bar">' +
+          '<div class="title" id="cart-overlay-title">Warenkorb</div>' +
+          '<button type="button" class="continue-shopping">Weiter einkaufen</button>' +
+          '<button class="icon-close" aria-label="Schließen"></button>' +
+        '</div>' +
+
+        '<div class="cart-overlay-reassurance">' +
+          '<p><strong>Liebe auf den ersten Blick</strong> oder 60 Tage Rückgaberecht.</p>' +
+        '</div>' +
+
+        // one scrolling body, so the exit bar and the money stay put
+        '<div class="cart-overlay-scroll">' +
         '<div class="items">' +
           lines.map(function (l) { return cartLineMarkup(l, q, renting); }).join('') +
         '</div>' +
-        // the switch sits with the money, not stranded in the void between the
-        // items and the pinned bottom: one coherent decision block
+
+        '<ul class="cart-overlay-usps">' +
+          '<li>Limitierte Auflage mit Echtheitszertifikat</li>' +
+          '<li>Sichere, verschlüsselte Zahlung</li>' +
+          '<li>Persönliche Beratung in unseren Galerien</li>' +
+        '</ul>' +
+
+        // the decision sits with the money it changes, above the totals
+        '<div class="aaas-cart-mode">' +
+          '<div class="aaas-label">Kauf oder Art as a Service</div>' +
+          switchControl(q, renting, 'data-mode="' + (renting ? 'buy' : 'rent') + '"') +
+          '<p class="aaas-scope' + (lines.length > 1 ? '' : ' aaas-scope-single') + '">' +
+            (renting
+              ? 'Art as a Service gilt für deine ganze Bestellung.'
+              : 'Art as a Service gilt immer für die ganze Bestellung, nicht für einzelne Werke.') +
+            ' <button type="button" class="aaas-link" data-aaas-info>So funktioniert Art as a Service</button>' +
+          '</p>' +
+        '</div>' +
+        '</div>' +
+
         '<div class="cart-overlay-bottom">' +
-          '<div class="aaas-cart-mode">' +
-            '<div class="aaas-label">Kauf oder Art as a Service</div>' +
-            switchControl(q, renting, 'data-mode="' + (renting ? 'buy' : 'rent') + '"') +
-            // the rule stated where it applies, not buried in terms
-            '<p class="aaas-scope' + (lines.length > 1 ? '' : ' aaas-scope-single') + '">' +
-              (renting
-                ? 'Art as a Service gilt für deine ganze Bestellung.'
-                : 'Art as a Service gilt immer für die ganze Bestellung, nicht für einzelne Werke.') +
-              ' <button type="button" class="aaas-link" data-aaas-info>So funktioniert Art as a Service</button>' +
-            '</p>' +
-          '</div>' +
-          // express checkout is left out of the drawer entirely for now. It also
-          // cannot carry a recurring SEPA mandate, so it never applied to renting.
           '<div class="cart-totals">' +
             cartTotals(q, renting) +
-            '<div class="button"><a href="checkout.html" class="btn">Zur Kasse</a></div>' +
+            '<div class="button"><a href="checkout.html" class="btn">Kunstwerk sichern</a></div>' +
+          '</div>' +
+
+          /* Express cannot carry a recurring mandate, so in Art as a Service it
+           * stays in place, dimmed and inert, with the reason in its own rule,
+           * the same treatment as on both checkouts. */
+          '<div class="express-payment-divider' + (renting ? ' aaas-express-off' : '') + '"><span>' +
+            (renting ? 'Express-Zahlarten sind für Art as a Service nicht verfügbar' : 'oder') +
+          '</span></div>' +
+          '<div class="express-payment' + (renting ? ' aaas-express-off' : '') + '"' +
+            (renting ? ' inert' : '') + '>' +
+            '<button type="button" class="aaas-express-btn" data-brand="apple-pay" aria-label="Apple Pay">' +
+              '<span class="aaas-express-word">&#63743; Pay</span></button>' +
+            '<button type="button" class="aaas-express-btn" data-brand="paypal" aria-label="PayPal">' +
+              '<span class="aaas-express-word">PayPal</span></button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -470,6 +508,8 @@
     if (toCheckout) toCheckout.addEventListener('click', function () { setStep(1); });
 
     shell.querySelector('.icon-close').addEventListener('click', closeCart);
+    // variant-b puts a second way out in the exit bar
+    shell.querySelector('.continue-shopping').addEventListener('click', closeCart);
     shell.querySelector('.backdrop').addEventListener('click', closeCart);
     shell.addEventListener('click', function (e) {
       if (!e.target.closest) return;
