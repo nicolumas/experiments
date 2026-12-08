@@ -196,9 +196,8 @@ body.shared :is(.hero, .works-head, .bar) { display: none !important; }
 .foot { background: var(--ink); color: var(--ivory); padding: clamp(48px, 6vw, 80px) var(--pad) 128px; display: grid; gap: 28px; }
 .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; }
 .foot-logo { display: block; }
-.foot-logo img { display: block; height: clamp(20px, 2vw, 26px); width: auto; }
+.foot-logo img { display: block; height: clamp(30px, 4vw, 56px); width: auto; max-width: 100%; }
 .foot-site { color: var(--ivory); font: 400 clamp(18px, 1.6vw, 22px)/1.2 var(--display); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
-.foot-note { margin: 0; font-size: 13px; color: rgba(244, 237, 226, .7); }
 
 /* selection bar */
 .selbar { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 50; transform: translate(-50%, 140%); width: min(720px, calc(100% - 24px)); display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 14px; background: var(--ink); color: var(--ivory); box-shadow: 0 18px 50px -14px rgba(28,26,24,.55); transition: transform .55s var(--ease); }
@@ -383,7 +382,6 @@ body.market-us .lang { display: none; }
     <a class="foot-logo home-link" href="/" aria-label="LUMAS"><img src="assets/lumas-claim-and-logo-white.png" alt="LUMAS, liberation of arts" width="2308" height="294"></a>
     <a class="foot-site" id="shopLink" rel="noopener"></a>
   </div>
-  <p class="foot-note" data-t="foot.prices"></p>
 </footer>
 
 <div class="selbar" id="selbar" aria-live="polite">
@@ -507,8 +505,7 @@ const T = {
     'consult.text': 'Du bist unsicher, was zu deinem Raum oder deiner Bildsprache passt? Wir beraten dich gern, von der Motivauswahl über Formate und Rahmen bis zu Hängung und Logistik.',
     'consult.cta': 'Beratung anfragen', 'consult.subject': 'Beratungsanfrage LUMAS Creators',
     'contact.eyebrow': 'Kontakt für Creators', 'contact.title': 'Bereit, deine Auswahl zu besprechen?',
-    'contact.text': 'Mach einen Screenshot deiner Auswahl und schick ihn uns, gern mit deinem Konzept und deiner Plattform. Wir antworten innerhalb von zwei Werktagen.',
-    'foot.prices': 'Preise für Deutschland inkl. MwSt., zzgl. Versand.'
+    'contact.text': 'Mach einen Screenshot deiner Auswahl und schick ihn uns, gern mit deinem Konzept und deiner Plattform. Wir antworten innerhalb von zwei Werktagen.'
   },
   en: {
     'doc.title': 'LUMAS for Creators', 'gate.title': 'The LUMAS selection for creators',
@@ -556,8 +553,7 @@ const T = {
     'consult.text': 'Not sure what fits your space or your visual language? We are happy to advise you, from choosing the motif to sizes and frames, hanging and logistics.',
     'consult.cta': 'Request advice', 'consult.subject': 'Advice request LUMAS creators',
     'contact.eyebrow': 'Contact for creators', 'contact.title': 'Ready to talk about your selection?',
-    'contact.text': 'Take a screenshot of your selection and send it to us, ideally with your concept and your platform. We reply within two working days.',
-    'foot.prices': 'Prices for Germany, including VAT, plus shipping.', 'foot.prices.us': 'Prices in US dollars, plus sales tax and shipping.'
+    'contact.text': 'Take a screenshot of your selection and send it to us, ideally with your concept and your platform. We reply within two working days.'
   }
 };
 
@@ -820,7 +816,9 @@ function fillCard(el) {
 }
 function columns() { const w = innerWidth; return w < 600 ? 2 : w < 1000 ? 3 : w < 1500 ? 4 : 5; }
 let firstPaint = true;
+const stopShuffle = () => cards.forEach(el => el.getAnimations().forEach(a => a.cancel()));
 function layout(animate) {
+  stopShuffle();
   const grid = $('#grid'); const n = sharedMode ? Math.min(columns(), Math.max(2, visible.length)) : columns();
   const cols = Array.from({ length: n }, () => { const c = document.createElement('div'); c.className = 'col'; return c; });
   const heights = new Array(n).fill(0);
@@ -850,9 +848,11 @@ function update(animate) {
    them, and only cards near the screen animate. */
 const SHUFFLE_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 const nearScreen = r => r.bottom > -200 && r.top < innerHeight + 200;
+let shuffleRun = 0;
 function shuffleLayout() {
-  const grid = $('#grid');
+  const grid = $('#grid'), run = ++shuffleRun;
   if (reduced) return layout(false);
+  stopShuffle();   // measure from where the cards really are, not from a half-finished move
   const g0 = grid.getBoundingClientRect(), before = new Map();
   $$('.card', grid).forEach(el => {
     const r = el.getBoundingClientRect();
@@ -861,6 +861,7 @@ function shuffleLayout() {
   const staying = new Set(visible.map(w => w.id));
   const leaving = [...before].filter(([id, b]) => !staying.has(id) && b.near).map(([id]) => cards.get(id));
   const settle = () => {
+    if (run !== shuffleRun) return;   // a newer switch has taken over
     layout(false);
     const g1 = grid.getBoundingClientRect();
     let arriving = 0;
@@ -883,7 +884,6 @@ function shuffleLayout() {
           { duration: 560, easing: SHUFFLE_EASE, delay: 160 + Math.min(arriving++, 16) * 35, fill: 'backwards' });
       }
     });
-    leaving.forEach(el => el.getAnimations().forEach(a => a.cancel()));
   };
   if (!leaving.length) return settle();
   Promise.all(leaving.map((el, i) => el.animate(
