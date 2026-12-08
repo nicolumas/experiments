@@ -74,27 +74,15 @@ a { color: inherit; }
 @media (max-width: 600px) { .brand .label { display: none; } .pick-count .word { display: none; } }
 
 /* hero */
-.hero { display: grid; gap: 40px; padding: clamp(36px, 6vw, 88px) var(--pad) clamp(40px, 6vw, 96px); align-items: end; }
-.hero-copy { display: flex; flex-direction: column; gap: 22px; max-width: 620px; }
+.hero { padding: clamp(48px, 8vw, 112px) var(--pad) clamp(48px, 7vw, 104px); }
+.hero-copy { display: flex; flex-direction: column; align-items: center; gap: 22px; max-width: 1040px; margin: 0 auto; text-align: center; }
 .hero h1 { font-size: clamp(38px, 9vw, 64px); white-space: pre-line; text-wrap: balance; }
-.hero .lede { display: grid; gap: 12px; font-size: clamp(16px, 1.15vw, 18px); color: var(--ink-2); max-width: 56ch; }
+.hero .lede { display: grid; gap: 12px; font-size: clamp(16px, 1.15vw, 18px); color: var(--ink-2); max-width: 60ch; text-wrap: pretty; }
 .hero .lede p { margin: 0; }
 .hero .lede b { color: var(--ink); font-weight: 600; }
-.hero-cta { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 6px; }
-.hang { display: flex; align-items: flex-end; gap: clamp(16px, 2.4vw, 40px); overflow-x: auto; scrollbar-width: none; padding: 0 0 28px; margin: 0 calc(var(--pad) * -1); padding-left: var(--pad); padding-right: var(--pad); }
-.hang::-webkit-scrollbar { display: none; }
-.hang figure { margin: 0; flex: 0 0 auto; }
-.hang a { display: block; }
-.hang img { height: var(--h, 260px); width: auto; box-shadow: var(--lift); transition: transform .5s var(--ease); }
-.hang a:hover img { transform: translateY(-6px); }
-.hang figcaption { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--ink-2); max-width: 100%; }
-.hang figcaption b { display: block; font-weight: 600; color: var(--ink); }
+.hero-cta { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 6px; }
 @media (min-width: 1000px) {
-  .hero { grid-template-columns: minmax(420px, 5fr) 7fr; }
-  .hero h1 { font-size: clamp(44px, 4.2vw, 68px); }
-  .hang { margin: 0; padding-left: 0; padding-right: 0; justify-content: flex-end; overflow: visible; min-width: 0; }
-  .hang figure { flex: 0 1 auto; min-width: 0; }
-  .hang img { height: auto; max-height: var(--h); max-width: 100%; }
+  .hero h1 { font-size: clamp(48px, 4.6vw, 72px); }
 }
 
 /* steps */
@@ -324,10 +312,8 @@ body.market-us .lang { display: none; }
       <div class="lede" id="heroLede"></div>
       <div class="hero-cta">
         <a class="btn" href="#werke" data-t="hero.cta"></a>
-        <a class="textlink" href="#so-gehts" data-t="hero.how"></a>
       </div>
     </div>
-    <div class="hang" id="hang"></div>
   </section>
 
   <section class="steps" id="so-gehts">
@@ -468,7 +454,7 @@ const T = {
     'hero.l1': '<b>{n} handverlesene Werke</b> aus dem aktuellen LUMAS Programm, mit unseren neuesten Editionen und Künstlern, die neu bei uns sind. Mit dabei: {artists} sowie neue Werke von {works}.',
     'hero.l2': 'Ausdrucksstarke Farben, überraschende Perspektiven und große Formate: Finde die Kunst, die zu dir passt und die du mit deiner Community teilen möchtest.',
     'hero.l3': 'Markiere deine Favoriten und schick uns deine Auswahl. Um den Rest kümmern wir uns.',
-    'hero.cta': 'Zu den Werken', 'hero.how': 'So funktioniert es',
+    'hero.cta': 'Zu den Werken',
     'steps.title': 'So nutzt du diese Seite',
     'steps.1h': 'Favoriten markieren', 'steps.1': 'Tippe auf das Herz, um Werke zu deiner Auswahl hinzuzufügen. Deine Favoriten bleiben gespeichert.',
     'steps.2h': 'Auswahl teilen', 'steps.2': 'Mach einen Screenshot deiner Auswahl und schick ihn an {mail}. Wir melden uns bei dir.',
@@ -493,7 +479,7 @@ const T = {
     'sel.change': 'Ändern',
     'sel.view': 'Auswahl ansehen', 'sel.title': 'Deine Auswahl', 'sel.none': 'Du hast noch keine Werke markiert. Tippe bei einem Werk auf das Herz.',
     'sel.sum': '{n} Werke in deiner Auswahl', 'sel.sum1': '1 Werk in deiner Auswahl', 'sel.hint': 'Screenshot an {mail} schicken',
-    'sel.note': 'Mach einen Screenshot deiner Auswahl und schick ihn an {mailLink}.', 'sel.link': 'Link zum Teilen kopieren', 'sel.rm': 'Entfernen',
+    'sel.note': 'Mach einen Screenshot deiner Auswahl oder kopier den Link unten und schick ihn an {mailLink}.', 'sel.link': 'Link zum Teilen kopieren', 'sel.rm': 'Entfernen',
     'sel.linked': 'Link kopiert. Wer ihn öffnet, sieht deine Auswahl.',
     'shared.eyebrow': 'Geteilte Auswahl', 'shared.title': 'Eine Auswahl mit {n} Werken', 'shared.title1': 'Eine Auswahl mit einem Werk',
     'shared.text': 'Zusammengestellt auf LUMAS für Creators. Tippe auf ein Werk, um es auf {shop} zu sehen.',
@@ -518,7 +504,7 @@ const T = {
     'hero.l1': '<b>{n} hand-picked works</b> from the current LUMAS programme, with our latest editions and artists who are new to LUMAS. Featuring {artists}, plus new works by {works}.',
     'hero.l2': 'Bold colours, surprising perspectives and large formats: find the art that suits you and that you want to share with your community.',
     'hero.l3': 'Mark your favourites and send us your selection. We take care of the rest.',
-    'hero.cta': 'View the works', 'hero.how': 'How it works',
+    'hero.cta': 'View the works',
     'steps.title': 'How to use this page',
     'steps.1h': 'Mark your favourites', 'steps.1': 'Tap the heart to add works to your selection. Your favourites stay saved.',
     'steps.2h': 'Share your selection', 'steps.2': 'Take a screenshot of your selection and send it to {mail}. We get back to you.',
@@ -543,7 +529,7 @@ const T = {
     'sel.change': 'Change',
     'sel.view': 'View selection', 'sel.title': 'Your selection', 'sel.none': 'You have not marked any works yet. Tap the heart on a work.',
     'sel.sum': '{n} works in your selection', 'sel.sum1': '1 work in your selection', 'sel.hint': 'Send a screenshot to {mail}',
-    'sel.note': 'Take a screenshot of your selection and send it to {mailLink}.', 'sel.link': 'Copy share link', 'sel.rm': 'Remove',
+    'sel.note': 'Take a screenshot of your selection or copy the link below and send it to {mailLink}.', 'sel.link': 'Copy share link', 'sel.rm': 'Remove',
     'sel.linked': 'Link copied. Anyone who opens it sees your selection.',
     'shared.eyebrow': 'Shared selection', 'shared.title': 'A selection of {n} works', 'shared.title1': 'A selection of one work',
     'shared.text': 'Put together on LUMAS for Creators. Tap a work to see it on {shop}.',
@@ -650,7 +636,6 @@ function applyLang() {
   if ($('#gateErr').textContent) $('#gateErr').textContent = t('gate.err');
   buildControls();
   $$('.card').forEach(fillCard);
-  renderHang();
   update();
   renderSel();
 }
@@ -836,15 +821,6 @@ function shuffleLayout() {
     { duration: 220, easing: 'ease-in', delay: Math.min(i, 8) * 12, fill: 'forwards' }).finished)).then(settle, settle);
 }
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { syncLayout(); layout(false); }, 150); });
-
-/* ---------- hero + why art ---------- */
-function pickArt(n, filter) { return [...WORKS].filter(filter).sort((a, b) => a.pop - b.pop).slice(0, n); }
-function renderHang() {
-  const wide = innerWidth >= 1000;
-  const art = pickArt(wide ? 3 : 4, w => w.new && w.fav && w.orientation !== 'landscape' && w.colours.length && !w.colours.every(c => c === 'bw'));
-  const heights = wide ? [380, 480, 420] : [220, 280, 200, 250];
-  $('#hang').innerHTML = art.map((w, i) => `<figure><a href="${link(w)}" target="_blank" rel="noopener" aria-label="${w.artist}: ${w.title}"><img src="${img(w)}" alt="" style="--h:${heights[i]}px"></a><figcaption><b>${w.title}</b>${w.artist}</figcaption></figure>`).join('');
-}
 
 /* ---------- picks ---------- */
 function savePicks() { store.set('lc-picks', picks); }
