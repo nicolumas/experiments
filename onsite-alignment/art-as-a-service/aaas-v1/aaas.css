@@ -978,6 +978,14 @@ aside .cart-item .campaign-old-price-container {
  * renders its own .backdrop when it opens, which the capture already styles. */
 .cart-overlay:not(dialog)::before { content: none; }
 
+/* With the express buttons gone in Art as a Service, the vendored sheet's
+ * :not(:has(+ .express-payment .btn-express-payment:not(.disabled))) rule
+ * would hide the line carrying the reason along with them. !important rather
+ * than out-weighing it: the :has() argument's three classes put that selector
+ * at a specificity this file cannot match without repeating classes. */
+.cart-overlay .cart-overlay-container.has-totals.variant-b
+  .express-payment-divider.aaas-express-off { display: flex !important; }
+
 /* The drawer itself is the shop's own cart-overlay.css, vendored unmodified
  * and linked ahead of this file. Nothing here restyles it; the rules below
  * only add the Art as a Service pieces the shop has no markup for. */

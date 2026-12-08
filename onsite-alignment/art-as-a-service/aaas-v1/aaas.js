@@ -482,19 +482,20 @@
             '<div class="button"><a href="checkout.html" class="btn">Kunstwerk sichern</a></div>' +
           '</div>' +
 
-          /* Express cannot carry a recurring mandate, so in Art as a Service it
-           * stays in place, dimmed and inert, with the reason in its own rule,
-           * the same treatment as on both checkouts. */
+          /* Express cannot carry a recurring mandate, so in Art as a Service
+           * the buttons go altogether and only the reason is left standing in
+           * the rule. The vendored sheet hides that rule unless a live
+           * .btn-express-payment follows it, so aaas.css keeps this one on. */
           '<div class="express-payment-divider' + (renting ? ' aaas-express-off' : '') + '"><span>' +
             (renting ? 'Express-Zahlarten sind für Art as a Service nicht verfügbar' : 'oder') +
           '</span></div>' +
-          '<div class="express-payment' + (renting ? ' aaas-express-off' : '') + '"' +
-            (renting ? ' inert' : '') + '>' +
-            '<button type="button" class="aaas-express-btn btn-express-payment" data-brand="apple-pay" aria-label="Apple Pay">' +
-              '<span class="aaas-express-word">&#63743; Pay</span></button>' +
-            '<button type="button" class="aaas-express-btn btn-express-payment" data-brand="paypal" aria-label="PayPal">' +
-              '<span class="aaas-express-word">PayPal</span></button>' +
-          '</div>' +
+          (renting ? '' :
+            '<div class="express-payment">' +
+              '<button type="button" class="aaas-express-btn btn-express-payment" data-brand="apple-pay" aria-label="Apple Pay">' +
+                '<span class="aaas-express-word">&#63743; Pay</span></button>' +
+              '<button type="button" class="aaas-express-btn btn-express-payment" data-brand="paypal" aria-label="PayPal">' +
+                '<span class="aaas-express-word">PayPal</span></button>' +
+            '</div>') +
         '</div>' +
       '</div>';
 
