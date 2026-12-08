@@ -758,7 +758,13 @@
 
     if (inline) {
       line.className = 'aaas-inline';
-      line.innerHTML = inlineControl(q, renting) + (renting ? inlineDetail(q) : '');
+      // nothing but the switch and, once switched, the link to the terms: the
+      // figures the fly-out already carries were only repeating it on the page
+      line.innerHTML = inlineControl(q, renting) +
+        (renting
+          ? '<button type="button" class="aaas-link aaas-inline-link" id="aaas-open">' +
+            'So funktioniert Art as a Service</button>'
+          : '');
     } else {
       line.className = 'aaas-pdp-b';
       line.innerHTML =
@@ -935,45 +941,6 @@
       '</span></button>';
   }
 
-  function fact(label, value, sub, major) {
-    return '<div' + (major ? ' class="aaas-fact-major"' : '') + '><dt>' + label +
-      (sub ? '<small>' + sub + '</small>' : '') + '</dt><dd>' + value + '</dd></div>';
-  }
-
-  // everything the 21 Aug checklist asks for on the PDP, in place of the panel
-  function inlineDetail(q) {
-    return '<div class="aaas-inline-detail">' +
-      '<dl class="aaas-facts">' +
-        fact('Monatlich', money(q.monthly), 'Mindestlaufzeit ' + TERMS.months + ' Monate') +
-        fact('Bereitstellungsentgelt', money(q.provisioning),
-             'einmalig, entspricht einem Monatsbetrag') +
-        fact('Versand', money(q.shipping), 'einmalig') +
-        fact('Heute fällig', money(q.dueToday), null, true) +
-        fact('Ab Monat 2 monatlich', money(q.monthly)) +
-      '</dl>' +
-      '<p class="aaas-note">Übernehmen kannst du jederzeit. ' +
-        Math.round(TERMS.credit * 100) + ' % deiner gezahlten Beträge werden angerechnet, ' +
-        'das Bereitstellungsentgelt nicht. Ab dem ' + q.ownedFromMonth + '. Monat liegt der ' +
-        'Übernahmepreis bei ' + money(0) + '.</p>' +
-      '<p class="aaas-note">Tauschen und zurückgeben kannst du ab Monat ' + TERMS.months +
-        ', ein früherer Tausch kostet ' + Math.round(TERMS.exchangeEarlyShare * 100) +
-        ' % des Kaufpreises. Kündigungsfrist ' + TERMS.noticeDays + ' Tage zum Monatsende.</p>' +
-      '<p class="aaas-note">Widerruf ' + TERMS.withdrawalDays + ' Tage ab Lieferung, dabei ' +
-        'trägst du den Rückversand und die Beträge für die Nutzungsdauer. Das Werk bleibt bis ' +
-        'zur Übernahme Eigentum von LUMAS.</p>' +
-      '<p class="aaas-note"><button type="button" class="aaas-link" data-tip="damage">' +
-        'Was passiert bei Beschädigung?</button></p>' +
-      // deliberately makes no insurance promise: that decision is still open
-      '<div class="aaas-tip" hidden>Normale Gebrauchsspuren sind kein Problem. Bei einem ' +
-        'Schaden melde dich bei uns, wir klären Reparatur und Kosten gemeinsam.</div>' +
-    '</div>';
-  }
-
-  /* The buy box itself turns over: the shop's price element is swapped for the
-   * monthly and the add-to-cart label becomes the rent one. Both are restored
-   * from what was captured, never rebuilt, so buy mode is byte-identical to the
-   * page as shipped. The shop's <pdp-price> is hidden rather than rewritten,
-   * which also keeps pdpGross() reading the real price underneath. */
   function transformBuyBox(q, renting) {
     var box = document.querySelector('.pdp-price-container');
     if (box) {
