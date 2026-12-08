@@ -274,7 +274,9 @@ dialog[open] { animation: dlg .45s var(--ease); }
 body.market-us .lang { display: none; }
 .sheet-list .c { margin-top: 4px; padding: 0; border: 0; background: none; font-size: 13px; color: var(--ink); text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
 .sheet-list .rm { border: 0; background: none; min-height: 44px; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; color: var(--ink-2); }
-.sheet-foot { padding: 18px 24px max(24px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); display: grid; gap: 10px; }
+.sheet-foot { padding: 18px 24px max(24px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); display: grid; gap: 14px; }
+.sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sheet-actions .btn { padding: 0 12px; text-align: center; }
 .sheet .none { padding: 40px 24px; color: var(--ink-2); }
 
 .fsheet { position: fixed; inset: auto 0 0 0; margin: 0; width: 100vw; max-height: 86dvh; }
@@ -422,7 +424,10 @@ body.market-us .lang { display: none; }
     <p class="none" id="sNone" data-t="sel.none"></p>
     <div class="sheet-foot" id="sFoot">
       <p class="sheet-note" id="sNote"></p>
-      <button class="btn ghost" type="button" id="sLink" data-t="sel.link"></button>
+      <div class="sheet-actions">
+        <a class="btn" id="sMail" data-t="sel.mail"></a>
+        <button class="btn ghost" type="button" id="sLink" data-t="sel.link"></button>
+      </div>
     </div>
   </div>
 </dialog>
@@ -470,7 +475,7 @@ const T = {
     'hero.l3': 'Markiere deine Favoriten und schick uns deine Auswahl. Um den Rest kümmern wir uns.',
     'steps.title': 'So nutzt du diese Seite',
     'steps.1h': 'Favoriten markieren', 'steps.1': 'Tippe auf das Herz, um Werke zu deiner Auswahl hinzuzufügen. Deine Favoriten bleiben gespeichert.',
-    'steps.2h': 'Auswahl teilen', 'steps.2': 'Mach einen Screenshot deiner Auswahl oder kopier den Link und schick ihn an {mail}. Wir melden uns bei dir.',
+    'steps.2h': 'Auswahl teilen', 'steps.2': 'Mach einen Screenshot, kopier den Link oder schick deine Auswahl direkt per E-Mail an {mail}. Wir melden uns bei dir.',
     'steps.3h': 'Wir machen den Rest', 'steps.3': 'Verfügbarkeit, Formate, Rahmen, Versand und bei Bedarf Leihgaben für Shootings: Das koordinieren wir für dich.',
     'works.title': 'Die Auswahl', 'works.search': 'Künstler oder Titel', 'works.filter': 'Filter', 'works.reset': 'Filter zurücksetzen',
     'works.count': '{n} Werke', 'works.count1': '1 Werk', 'works.empty': 'Für diese Filter gibt es keine Werke. Setz die Filter zurück oder such nach einem anderen Namen.', 'works.show': '{n} Werke zeigen',
@@ -492,7 +497,8 @@ const T = {
     'sel.change': 'Ändern',
     'sel.view': 'Auswahl ansehen', 'sel.title': 'Deine Auswahl', 'sel.none': 'Du hast noch keine Werke markiert. Tippe bei einem Werk auf das Herz.',
     'sel.sum': '{n} Werke in deiner Auswahl', 'sel.sum1': '1 Werk in deiner Auswahl', 'sel.hint': 'Screenshot an {mail} schicken',
-    'sel.note': 'Mach einen Screenshot deiner Auswahl oder kopier den Link unten und schick ihn an {mailLink}.', 'sel.link': 'Link zum Teilen kopieren', 'sel.rm': 'Entfernen',
+    'sel.note': 'Mach einen Screenshot, kopier den Link oder schick deine Auswahl mit einem Klick direkt per E-Mail an {mailLink}.', 'sel.mail': 'Per E-Mail senden', 'sel.link': 'Link kopieren', 'sel.rm': 'Entfernen',
+    'mail.subject': 'Meine LUMAS Auswahl', 'mail.body': 'Hallo LUMAS Team,\n\nhier ist meine Auswahl:\n{link}\n\nIch freue mich auf eure Beratung.',
     'sel.linked': 'Link kopiert. Wer ihn öffnet, sieht deine Auswahl.',
     'shared.eyebrow': 'Geteilte Auswahl', 'shared.title': 'Eine Auswahl mit {n} Werken', 'shared.title1': 'Eine Auswahl mit einem Werk',
     'shared.text': 'Zusammengestellt auf LUMAS für Creators. Tippe auf ein Werk, um es auf {shop} zu sehen.',
@@ -518,7 +524,7 @@ const T = {
     'hero.l3': 'Mark your favorites and send us your selection. We take care of the rest.',
     'steps.title': 'How to use this page',
     'steps.1h': 'Mark your favorites', 'steps.1': 'Tap the heart to add works to your selection. Your favorites stay saved.',
-    'steps.2h': 'Share your selection', 'steps.2': 'Take a screenshot of your selection or copy the link and send it to {mail}. We get back to you.',
+    'steps.2h': 'Share your selection', 'steps.2': 'Take a screenshot, copy the link or email your selection directly to {mail}. We get back to you.',
     'steps.3h': 'We do the rest', 'steps.3': 'Availability, sizes, frames, shipping and, if needed, loans for shoots: we coordinate it all for you.',
     'works.title': 'The selection', 'works.search': 'Artist or title', 'works.filter': 'Filters', 'works.reset': 'Clear filters',
     'works.count': '{n} works', 'works.count1': '1 work', 'works.empty': 'No works match these filters. Clear the filters or search for another name.', 'works.show': 'Show {n} works',
@@ -540,7 +546,8 @@ const T = {
     'sel.change': 'Change',
     'sel.view': 'View selection', 'sel.title': 'Your selection', 'sel.none': 'You have not marked any works yet. Tap the heart on a work.',
     'sel.sum': '{n} works in your selection', 'sel.sum1': '1 work in your selection', 'sel.hint': 'Send a screenshot to {mail}',
-    'sel.note': 'Take a screenshot of your selection or copy the link below and send it to {mailLink}.', 'sel.link': 'Copy share link', 'sel.rm': 'Remove',
+    'sel.note': 'Take a screenshot, copy the link or click to directly email your selection to {mailLink}.', 'sel.mail': 'Send by email', 'sel.link': 'Copy link', 'sel.rm': 'Remove',
+    'mail.subject': 'My LUMAS selection', 'mail.body': 'Hello LUMAS team,\n\nhere is my selection:\n{link}\n\nI look forward to your advice.',
     'sel.linked': 'Link copied. Anyone who opens it sees your selection.',
     'shared.eyebrow': 'Shared selection', 'shared.title': 'A selection of {n} works', 'shared.title1': 'A selection of one work',
     'shared.text': 'Put together on LUMAS for Creators. Tap a work to see it on {shop}.',
@@ -640,6 +647,7 @@ function applyLang() {
   const lede = { n: WORKS.filter(w => !w.gone).length, artists: featured(FEATURED_NEW_ARTISTS), works: featured(FEATURED_NEW_WORKS) };
   $('#heroLede').innerHTML = ['hero.l1', 'hero.l2', 'hero.l3'].map(k => `<p>${t(k, lede)}</p>`).join('');
   $('#sNote').innerHTML = t('sel.note');
+  $$('#sNote a').forEach(a => { a.href = mailHref(); });
   const consult = `mailto:${CONTACT}?subject=${encodeURIComponent(t('consult.subject'))}`;
   $('#consultBtn').href = consult;
   $('#mailLink').href = `mailto:${CONTACT}`; $('#mailLink').textContent = CONTACT;
@@ -939,6 +947,12 @@ function renderSel() {
   $$('[data-rm]').forEach(b => b.addEventListener('click', () => togglePick(b.dataset.rm)));
   $$('[data-edit]').forEach(b => b.addEventListener('click', () => { $('#sheet').close(); openDetail(b.dataset.edit); }));
   $('#sNone').hidden = n > 0; $('#sFoot').hidden = n === 0;
+  const mail = mailHref();
+  $('#sMail').href = mail;
+  $$('#sNote a').forEach(a => { a.href = mail; });
+}
+function mailHref() {
+  return `mailto:${CONTACT}?subject=${encodeURIComponent(t('mail.subject'))}&body=${encodeURIComponent(t('mail.body', { link: shareUrl() }))}`;
 }
 async function copy(text, msg) {
   try { await navigator.clipboard.writeText(text); }
