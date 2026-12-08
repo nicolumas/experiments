@@ -274,8 +274,16 @@ dialog[open] { animation: dlg .45s var(--ease); }
 .opts { display: grid; gap: 16px; margin: 6px 0 0; padding: 18px 0 4px; border-top: 1px solid var(--line-soft); }
 .opts .label { display: block; margin-bottom: 8px; color: var(--ink-2); }
 .opt-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.opt { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 500 14px/1.2 var(--sans); text-align: left; }
-.opt[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+.opt { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: 400 14px/1.2 var(--sans); color: var(--ink); text-align: left; transition: border-color .15s, box-shadow .15s; }
+.opt:hover { border-color: var(--ink-2); }
+.opt[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 500; }
+/* finishes with prices: a light list, name left, price right */
+.opt-row.list { flex-direction: column; flex-wrap: nowrap; }
+.opt-row.list .opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px; }
+.opt-row.list .opt::before { content: ''; flex: none; width: 14px; height: 14px; border: 1px solid var(--ink-2); border-radius: 50%; }
+.opt-row.list .opt[aria-pressed="true"]::before { border-color: var(--ink); background: radial-gradient(var(--ink) 0 3.5px, transparent 4px); }
+.opt-row.list .opt .n { flex: 1; min-width: 0; }
+.opt-row.list .opt .p { color: var(--ink-2); white-space: nowrap; font-weight: 400; }
 .opt:only-child { pointer-events: none; }
 /* picker: opens on the heart when a work has more than one size or frame */
 .picker { width: min(480px, 100vw); max-height: 90dvh; }
@@ -957,10 +965,10 @@ let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() 
 function savePicks() { store.set('lc-picks', picks); }
 function optionsHtml(w, withPrices) {
   const c = choiceOf(w);
-  const row = (key, items, isOn, attr) => `<div class="opt-group"><span class="label">${t(key)}</span><div class="opt-row">${items.map((label, i) => `<button class="opt" type="button" ${attr}="${i}" aria-pressed="${isOn(i)}">${label}</button>`).join('')}</div></div>`;
+  const row = (key, items, isOn, attr, list) => `<div class="opt-group"><span class="label">${t(key)}</span><div class="opt-row${list ? ' list' : ''}">${items.map((label, i) => `<button class="opt" type="button" ${attr}="${i}" aria-pressed="${isOn(i)}">${label}</button>`).join('')}</div></div>`;
   const finishes = w.sizes[c.s][4];
-  return row('detail.sizes', w.sizes.map(s => withPrices && s[4].length > 1 ? `${sizeText(s)} · ${t('price', { p: money(s[2]) })}` : withPrices ? `${sizeText(s)} · ${money(s[2])}` : sizeText(s)), i => i === c.s, 'data-size')
-    + row('detail.finish', finishes.map(f => withPrices ? `${finishName(f[0])} · ${money(f[1])}` : finishName(f[0])), i => finishes[i][0] === c.f, 'data-finish');
+  return row('detail.sizes', w.sizes.map(sizeText), i => i === c.s, 'data-size')
+    + row('detail.finish', finishes.map(f => withPrices ? `<span class="n">${finishName(f[0])}</span><span class="p">${money(f[1])}</span>` : finishName(f[0])), i => finishes[i][0] === c.f, 'data-finish', withPrices);
 }
 function bindOptions(box, w, after) {
   $$('[data-size]', box).forEach(b => b.addEventListener('click', () => { setChoice(w.id, { s: Number(b.dataset.size) }); after(); }));
