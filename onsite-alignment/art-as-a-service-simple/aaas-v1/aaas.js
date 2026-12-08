@@ -810,6 +810,10 @@
    * mode nothing is added to the page but one line of text. */
 
   function pdpPriceText() {
+    // what buying actually costs right now: in an Art Week that is the sale
+    // price, which the shop's own element never holds
+    var gross = pdpGross();
+    if (gross) return priceLabel(saleOn() ? salePrice(gross) : gross);
     var p = document.querySelector('.pdp-price-container pdp-price');
     return p ? p.textContent.trim() : '';
   }
@@ -986,6 +990,10 @@
       }
       if (rent) rent.hidden = !renting;
       if (shopPrice) shopPrice.classList.toggle('aaas-hidden-by-rent', renting);
+      // the Art Week block is a second price element beside the shop's own, so
+      // hiding only pdp-price left the sale price standing next to the monthly
+      var sale = box.querySelector('.aaas-sale-price');
+      if (sale) sale.hidden = renting;
     }
 
     var cta = document.querySelector('[data-aaas-cta]');
