@@ -104,9 +104,19 @@ def preload_artwork(soup):
 
 
 def inject_layer(soup):
-    for old in soup.select('link[href^="aaas.css"], script[src^="aaas.js"]'):
+    for old in soup.select('link[href^="aaas.css"], script[src^="aaas.js"],'
+                           ' link[href^="cart-overlay.css"]'):
         old.decompose()
     if soup.head:
+        # The shop's own cart drawer stylesheet, taken unmodified from
+        # cdn.lumas.de (cart-overlay.<hash>.css). The September capture this
+        # clone is built on predates the variant-b drawer, so its CSS has no
+        # rules for it at all. Vendored rather than rewritten: every size,
+        # clamp and token then matches live exactly, and aaas.css only has to
+        # add the Art as a Service pieces on top.
+        soup.head.append(soup.new_tag(
+            "link", rel="stylesheet",
+            href="cart-overlay.css?v=%d" % _ver("cart-overlay.css")))
         soup.head.append(soup.new_tag(
             "link", rel="stylesheet", href="aaas.css?v=%d" % _ver("aaas.css")))
     if soup.body:

@@ -403,9 +403,10 @@
    * struck on its own row beneath it. Same class the live cart uses, so the
    * shop's CSS styles it rather than a second set of ours. */
   function withOldPrice(now, was) {
-    return now + (saleOn() && was !== now
-      ? '<div class="campaign-old-price-container">' + was + '</div>'
-      : '');
+    if (!saleOn() || was === now) return now;
+    return '<div class="campaign-new-price">' + now + '</div>' +
+      '<div class="campaign-old-price-container">statt ' +
+        '<span class="campaign-old-price">' + was + '</span></div>';
   }
 
   function cartLineMarkup(l, q, renting) {
@@ -442,8 +443,7 @@
     shell.innerHTML =
       '<div class="backdrop"></div>' +
       '<div class="arrow-up"></div>' +
-      '<div class="cart-overlay-container has-payment-options has-totals variant-b"' +
-        ' data-layout="express">' +
+      '<div class="cart-overlay-container has-totals variant-b" data-layout="express">' +
         '<div class="overlay-exit-bar">' +
           '<div class="title" id="cart-overlay-title">Warenkorb</div>' +
           '<button type="button" class="continue-shopping">Weiter einkaufen</button>' +
@@ -454,8 +454,6 @@
           '<p><strong>Liebe auf den ersten Blick</strong> oder 60 Tage Rückgaberecht.</p>' +
         '</div>' +
 
-        // one scrolling body, so the exit bar and the money stay put
-        '<div class="cart-overlay-scroll">' +
         '<div class="items">' +
           lines.map(function (l) { return cartLineMarkup(l, q, renting); }).join('') +
         '</div>' +
@@ -466,20 +464,19 @@
           '<li>Persönliche Beratung in unseren Galerien</li>' +
         '</ul>' +
 
-        // the decision sits with the money it changes, above the totals
-        '<div class="aaas-cart-mode">' +
-          '<div class="aaas-label">Kauf oder Art as a Service</div>' +
-          switchControl(q, renting, 'data-mode="' + (renting ? 'buy' : 'rent') + '"') +
-          '<p class="aaas-scope' + (lines.length > 1 ? '' : ' aaas-scope-single') + '">' +
-            (renting
-              ? 'Art as a Service gilt für deine ganze Bestellung.'
-              : 'Art as a Service gilt immer für die ganze Bestellung, nicht für einzelne Werke.') +
-            ' <button type="button" class="aaas-link" data-aaas-info>So funktioniert Art as a Service</button>' +
-          '</p>' +
-        '</div>' +
-        '</div>' +
-
         '<div class="cart-overlay-bottom">' +
+          // the choice sits with the money it changes, above the totals
+          '<div class="aaas-cart-mode">' +
+            '<div class="aaas-label">Kauf oder Art as a Service</div>' +
+            switchControl(q, renting, 'data-mode="' + (renting ? 'buy' : 'rent') + '"') +
+            '<p class="aaas-scope' + (lines.length > 1 ? '' : ' aaas-scope-single') + '">' +
+              (renting
+                ? 'Art as a Service gilt für deine ganze Bestellung.'
+                : 'Art as a Service gilt immer für die ganze Bestellung, nicht für einzelne Werke.') +
+              ' <button type="button" class="aaas-link" data-aaas-info>So funktioniert Art as a Service</button>' +
+            '</p>' +
+          '</div>' +
+
           '<div class="cart-totals">' +
             cartTotals(q, renting) +
             '<div class="button"><a href="checkout.html" class="btn">Kunstwerk sichern</a></div>' +
@@ -493,9 +490,9 @@
           '</span></div>' +
           '<div class="express-payment' + (renting ? ' aaas-express-off' : '') + '"' +
             (renting ? ' inert' : '') + '>' +
-            '<button type="button" class="aaas-express-btn" data-brand="apple-pay" aria-label="Apple Pay">' +
+            '<button type="button" class="aaas-express-btn btn-express-payment" data-brand="apple-pay" aria-label="Apple Pay">' +
               '<span class="aaas-express-word">&#63743; Pay</span></button>' +
-            '<button type="button" class="aaas-express-btn" data-brand="paypal" aria-label="PayPal">' +
+            '<button type="button" class="aaas-express-btn btn-express-payment" data-brand="paypal" aria-label="PayPal">' +
               '<span class="aaas-express-word">PayPal</span></button>' +
           '</div>' +
         '</div>' +
