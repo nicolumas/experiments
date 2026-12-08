@@ -1406,8 +1406,15 @@
       else { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); }
       g.linearRampToValueAtTime(to, now + sec);
     },
+    /* iPhone Safari mutes Web Audio while the phone is on silent: the music asks for the playback session, as a video
+       does (user, 8 Dec 2026: "Yes, play on silent"; other audio on the phone pauses meanwhile), and hands it back
+       when switched off. navigator.audioSession: Safari 17 and later */
+    session(type) {
+      try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* older browsers */ }
+    },
     /* fromBar: carry on from that bar of the song (after the page has reloaded), instead of starting at the intro */
     start(fromBar = null) {
+      this.session('playback');
       if (!this.init()) return;
       const first = !this.eng.seq.started;
       this.on = true;
@@ -1424,6 +1431,7 @@
     stop() {
       if (!this.ctx || !this.eng) return;
       this.on = false;
+      this.session('auto');
       this.fade(0, 0.7);
       setTimeout(() => {
         if (this.on) return;

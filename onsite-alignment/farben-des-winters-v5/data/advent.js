@@ -15,7 +15,7 @@
         "pct": 20
       },
       "pdpBase": "https://www.lumas.de",
-      "pageUrl": "https://www.lumas.de/lp/adventskalender/",
+      "pageUrl": "https://www.lumas.de/lp/advents-kalender/",
       "giftcardUrl": {
         "de": "https://www.lumas.de/geschenke/gutscheine/",
         "en": "https://www.lumas.de/en/gifts/gift-voucher/"

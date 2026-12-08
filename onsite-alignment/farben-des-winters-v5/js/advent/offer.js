@@ -157,7 +157,7 @@
       h('label', { for: 'notifyEmail' }, t('notifyOffer')),
       h('div', { class: 'row' }, input, btn),
       msg,
-      h('p', { class: 'fine' }, `${t('notifyTerms')} ${t('notifyFine')}`, privacy ? ['\u00a0', h('a', { class: 'link', href: privacy }, t('privacy')), '.'] : null));
+      h('p', { class: 'fine' }, t('notifyFine'), privacy ? ['\u00a0', h('a', { class: 'link', href: privacy }, t('privacy')), '.'] : null));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = input.value.trim().toLowerCase();
