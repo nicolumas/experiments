@@ -455,9 +455,9 @@
            * answer what is still open once the price and the ways to pay have
            * been read, so they sit under the express block, not above it. */
           '<ul class="cart-overlay-usps">' +
-            '<li>Signiert &amp; limitiert, mit Zertifikat</li>' +
-            '<li>Liebe es oder gib es zurück, 60 Tage lang</li>' +
-            '<li>Versichert versandt in der Art Security Box</li>' +
+            '<li data-icon="certificate">Signiert &amp; limitiert, mit Zertifikat</li>' +
+            '<li data-icon="return">Liebe es oder gib es zurück, 60 Tage lang</li>' +
+            '<li data-icon="box">Versichert versandt in der Art Security Box</li>' +
           '</ul>' +
         '</div>' +
       '</div>';
