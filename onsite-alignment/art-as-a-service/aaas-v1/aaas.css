@@ -806,8 +806,11 @@ aside .cart-item .campaign-old-price-container {
    to grow into it before anything has to move. */
 .aaas-drawer-inner {
   display: grid;
-  grid-template-columns: 30rem minmax(0, 1fr);
-  min-height: min(50rem, 82vh);
+  /* The picture is 1086x1264, so a column of 320x420 asks it to give up 40px
+     of width; at 300x500 it was giving up 130, which is what made the crop
+     read as arbitrary. Shorter and a little wider is closer to the photo. */
+  grid-template-columns: 32rem minmax(0, 1fr);
+  min-height: min(42rem, 76vh);
   max-height: 90vh;
 }
 
