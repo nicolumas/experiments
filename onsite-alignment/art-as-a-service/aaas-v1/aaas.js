@@ -1889,17 +1889,9 @@
     var q = quote((acctItem && acctItem.gross) || parseFloat(host.getAttribute('data-gross')),
                   (acctItem && acctItem.shipping) || FALLBACK_SHIPPING);
     // the fixture says 14 months paid, which is impossible on spec B's 12-month
-    // term, so clamp it and derive the end date from the term rather than a fixture
+    // term, so clamp it
     var paid = Math.min(parseInt(host.getAttribute('data-months-paid'), 10) || 0, TERMS.months);
     var pct = Math.min(100, Math.round(paid / TERMS.months * 100));
-
-    var forward = function (s, n) {
-      var p = String(s).split('.').map(Number);
-      var d = new Date(p[2], p[1] - 1 + n, p[0]);
-      var pad = function (v) { return (v < 10 ? '0' : '') + v; };
-      return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear();
-    };
-    var endDate = forward(host.getAttribute('data-start'), TERMS.months);
 
     var stat = function (l, v) {
       return '<div><div class="aaas-stat-label">' + l + '</div><div class="aaas-stat-value">' + v + '</div></div>';
@@ -1985,31 +1977,6 @@
             '<table class="aaas-orders"><thead><tr><th>Rate</th><th>Datum</th>' +
               '<th>Status</th><th>Betrag</th></tr></thead><tbody>' + rows + '</tbody></table>' +
 
-            '<div class="aaas-label" style="margin-top:var(--sp-6)">Zum Laufzeitende</div>' +
-            '<div class="aaas-options">' +
-              '<div class="aaas-option"><h4>Übernehmen</h4>Jederzeit möglich. ' +
-                Math.round(TERMS.credit * 100) + ' % deiner Zahlungen werden angerechnet, ' +
-                'das Bereitstellungsentgelt nicht. Aktuell ' + money(buyoutAt(q, paid)) +
-                '.</div>' +
-              '<div class="aaas-option" data-locked><h4>Tauschen</h4>Ab Monat ' + TERMS.months +
-                ' kostenlos, es fallen ein neuer Monatsbetrag und ein neues ' +
-                'Bereitstellungsentgelt an. Vorher jederzeit gegen ' +
-                Math.round(TERMS.exchangeEarlyShare * 100) + ' % des Kaufpreises.</div>' +
-              '<div class="aaas-option" data-locked><h4>Zurückgeben</h4>Ab Monat ' + TERMS.months +
-                '. Das Werk muss in verkaufsfähigem Zustand sein, der Echtheitsnachweis muss ' +
-                'beiliegen. Den Rückversand übernehmen wir.</div>' +
-            '</div>' +
-            '<div id="aaas-eot"></div>' +
-
-            // GLOB-2053: CS and Finance handle end-of-term manually in the pilot
-            '<div class="aaas-panel aaas-cs"><div class="aaas-panel-inner">' +
-              '<h2 class="aaas-card-title">Kündigung oder Ankauf besprechen</h2>' +
-              '<p class="aaas-note">Ruf uns an unter 030 30 30 69 69 oder schreib uns über ' +
-                'das <a href="#">Kontaktformular</a>. Wir wickeln Übernahme, Tausch und ' +
-                'Rückgabe persönlich mit dir ab.</p>' +
-              '<p class="aaas-note">Mindestlaufzeit endet ' + endDate + '. ' +
-                'Kündigungsfrist ' + TERMS.noticeDays + ' Tage zum Monatsende.</p>' +
-            '</div></div>' +
           '</div>' +
         '</div>' +
       '</div>';
