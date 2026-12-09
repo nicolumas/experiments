@@ -801,6 +801,25 @@ html.embed { --chrome-h: 0px; }
 .embed-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .embed-close:hover { background: var(--ivory); }
 @media (max-width: 899px) { .embed-close { top: 10px; right: 10px; } }
+
+/* Round works: no white square behind a tondo */
+img.is-round { border-radius: 50%; }
+.piece.round, .piece.round .mount, .piece.round .mount::after, .piece.round::before { border-radius: 50%; }
+.piece.round { background: transparent; }
+
+/* Hide the right side entirely */
+.panel-hide, .panel-show { display: none; }
+@media (min-width: 900px) {
+  .panel-hide { display: grid; place-items: center; position: absolute; top: 24px; right: 18px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--charcoal-700); cursor: pointer; }
+  .panel-hide:hover { background: var(--muted); color: var(--charcoal); }
+  .panel-hide svg, .panel-show svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .studio.panel-hidden { grid-template-columns: minmax(0, 1fr) 0px; }
+  .studio.panel-hidden .panel { visibility: hidden; border-left: 0; }
+  .panel-show:not([hidden]) { display: inline-flex; align-items: center; gap: 10px; top: 14px; right: 16px; height: 40px; padding: 0 12px 0 16px; border: 0; border-radius: 999px; background: #fff; color: var(--charcoal); font: 500 14px/1 var(--font-text); box-shadow: 0 4px 14px -4px rgba(28,26,24,.35); cursor: pointer; }
+  .panel-show-meta { font-weight: 400; color: var(--charcoal-700); }
+  .panel-show-meta:empty { display: none; }
+  html.embed .panel-show { right: 66px; }
+}
 </style>
 
 <header class="chrome">
@@ -834,6 +853,7 @@ html.embed { --chrome-h: 0px; }
       </div>
     </div>
     <div id="pieces"></div>
+    <button type="button" class="stage-ui panel-show" id="panelShow" aria-label="Seitenleiste einblenden" hidden><span>Deine Wand</span><span class="panel-show-meta" id="panelShowMeta"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M11 9l-3 3 3 3"/></svg></button>
 
     <div class="stage-ui tidy pill" id="tidyWrap" role="toolbar" aria-label="Wand">
       <button type="button" class="ui-btn" id="surprise">
@@ -887,6 +907,7 @@ html.embed { --chrome-h: 0px; }
     <div class="panel-scroll">
       <div class="panel-head">
         <h1 class="panel-title">Deine Wand</h1>
+        <button type="button" class="panel-hide" id="panelHide" aria-label="Seitenleiste ausblenden" title="Ausblenden"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M8 9l3 3-3 3"/></svg></button>
         <p class="summary" id="wallSummary"></p>
         <button type="button" class="sheet-close" id="sheetClose">Fertig</button>
         <div class="wall-mini" id="wallMini"></div>
@@ -1448,6 +1469,7 @@ const SETS = {
   'use strict';
 
   const WORK = Object.fromEntries(WORKS.map(work => [work.id, work]));
+  WORKS.forEach(work => { work.round = /^Tondo\b/.test(work.title); });
   const PHOTO_ROOMS = Object.fromEntries(ROOMS.map(room => [room.id, room]));
   HANG.addPlans(EXTRA_ROOM_PLANS);
   const PHOTO_IDS = ROOMS.map(room => room.id);
@@ -1497,6 +1519,7 @@ const SETS = {
     camera: { s: 1, tx: 0, ty: 0, W: 0, H: 0 },
     collection: null,
     panelOpen: false,
+    panelHidden: false,
     liked: new Set(),
     passed: new Set()
   };
@@ -1561,7 +1584,7 @@ const SETS = {
       const style = `--fr:${option.draw.hex};--fw:${(option.draw.profile / option.ow) * 100}%;--mx:${(((option.ow - option.iw) / 2 - option.draw.profile) / inner) * 100}%;--my:${(((option.oh - option.ih) / 2 - option.draw.profile) / inner) * 100}%`;
       return `<span class="drawn${thumb ? ' is-thumb' : ''}" style="${style};aspect-ratio:${option.ow}/${option.oh}"><span class="mat"><img alt="" draggable="false" src="${work.img}"></span></span>`;
     }
-    return `<img alt="" draggable="false" src="${work.img}">`;
+    return `<img alt="" draggable="false"${work.round ? ' class="is-round"' : ''} src="${work.img}">`;
   }
   function previewOption(work) {
     const framed = state.items.length ? optionOf(state.items[0]).framed : undefined;
@@ -2082,6 +2105,9 @@ const SETS = {
   }
   function renderPanelMode() {
     const collapsed = !isPhone() && !state.panelOpen;
+    const hidden = !isPhone() && state.panelHidden;
+    $('#studio').classList.toggle('panel-hidden', hidden);
+    $('#panelShow').hidden = !hidden;
     $('#studio').classList.toggle('panel-collapsed', collapsed);
     $('#panelToggle').setAttribute('aria-expanded', String(!collapsed));
     $('#panelToggleText').textContent = collapsed ? 'Liste und Raum' : 'Weniger anzeigen';
@@ -2235,6 +2261,7 @@ const SETS = {
         node.setAttribute('aria-label', `${work.title}, ${work.artist}, ${cmText(option.ow)} × ${cmText(option.oh)} cm. Entfernen-Taste nimmt die Edition ab.`);
       }
       node.classList.toggle('selected', state.selected === item.uid);
+      node.classList.toggle('round', Boolean(work.round && !option.framed && !option.draw));
       const dims = outerOf(item);
       setBox(node, tx + (item.x - dims.w / 2) * s, ty + (item.y - dims.h / 2) * s, dims.w * s, dims.h * s);
     });
@@ -2724,6 +2751,7 @@ const SETS = {
     const deal = dealFor();
     const total = subtotal - (deal ? deal.saving : 0);
     $('#total').textContent = euro(total);
+    $('#panelShowMeta').textContent = state.items.length ? euro(total) : '';
     $('#deal').hidden = !deal;
     if (!deal) $('#deal').innerHTML = '';
     if (deal) $('#deal').innerHTML = deal.deals.map(item => `<p>${dealLine(item)}</p>`).join('');
@@ -2935,6 +2963,8 @@ const SETS = {
     $('#wallBtn').addEventListener('click', () => setListOpen(!$('#studio').classList.contains('list-open')));
     $('#sheetClose').addEventListener('click', () => setListOpen(false));
     $('#panelToggle').addEventListener('click', () => setPanelOpen(!state.panelOpen));
+    $('#panelHide').addEventListener('click', () => { state.panelHidden = true; render(); $('#panelShow').focus(); });
+    $('#panelShow').addEventListener('click', () => { state.panelHidden = false; render(); $('#panelHide').focus(); });
     $('#sbSmaller').addEventListener('click', () => stepSize(-1));
     $('#sbBigger').addEventListener('click', () => stepSize(1));
     $('#sbClose').addEventListener('click', () => select(null));
