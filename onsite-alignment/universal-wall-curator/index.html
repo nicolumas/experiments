@@ -779,9 +779,7 @@ html.embed { --chrome-h: 0px; }
   .suggest-next { width: 40px; justify-content: center; padding: 0; }
 }
 
-/* Round 4: three options for the collapsed right side */
-.chrome-side { margin-left: 0; align-items: center; }
-.chrome-side .chrome-title { margin-right: 6px; }
+/* Round 4: suggestion in the collapsed right side */
 .panel-suggest[hidden] { display: none; }
 @media (min-width: 900px) {
   .panel-suggest { margin: 4px 28px 0; padding-top: 22px; border-top: 1px solid var(--bone-subtle); display: flex; flex-direction: column; gap: 2px; }
@@ -795,49 +793,13 @@ html.embed { --chrome-h: 0px; }
   .ps-actions { display: flex; gap: 8px; margin-top: 14px; }
   .ps-actions .suggest-hang { flex: 1; min-height: 42px; }
   .ps-actions .suggest-next { min-height: 42px; padding: 0 14px; }
-  .ps-next-label { margin: 22px 0 8px; font: 700 10px/1.3 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--charcoal-700); }
-  .ps-queue { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .ps-thumb { aspect-ratio: 1; padding: 8px; border: 0; background: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .ps-thumb > img, .ps-thumb > .drawn { max-width: 100%; max-height: 100%; }
-  .ps-thumb > .drawn.is-thumb { height: 100%; }
-  .ps-thumb:hover { outline: 1px solid var(--charcoal); }
-  .side-a .panel-head, .side-b .panel-head { padding-bottom: 16px; }
-  .panel-collapsed.side-a .wall-mini .mini, .panel-collapsed.side-b .wall-mini .mini { width: 48px; height: 48px; }
-
-  /* C: no column; the checkout floats over the wall and the list opens as a drawer */
-  .studio.side-c, .studio.side-c.panel-collapsed { grid-template-columns: minmax(0, 1fr); position: relative; }
-  .side-c .panel { position: absolute; z-index: 9; right: 0; top: 0; bottom: 0; width: 380px; box-shadow: -18px 0 40px rgba(28,26,24,.16); }
-  .side-c.panel-collapsed .panel { top: auto; bottom: auto; right: 16px; top: 16px; width: 300px; border: 0; box-shadow: 0 12px 32px -12px rgba(28,26,24,.4), 0 1px 3px rgba(28,26,24,.12); }
-  .side-c.panel-collapsed .panel-scroll { flex: none; overflow: visible; }
-  .side-c.panel-collapsed .panel-head { padding: 16px 18px 4px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; }
-  .side-c.panel-collapsed .panel-title { font-size: 20px; margin: 0; }
-  .side-c.panel-collapsed .summary { grid-column: 1; margin: 0; font-size: 13px; }
-  .side-c.panel-collapsed .wall-mini { display: none; }
-  .side-c.panel-collapsed .panel-toggle { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; font-size: 13px; }
-  .side-c.panel-collapsed .foot { padding: 12px 18px 16px; border-top: 0; }
-  .side-c.panel-collapsed .total-label { font-size: 13px; }
-  .side-c.panel-collapsed .total { font-size: 22px; }
-  .side-c.panel-collapsed .cta { min-height: 48px; }
-  .side-c.panel-collapsed .shipping { display: none; }
-  .side-c.panel-collapsed .deal p { font-size: 12px; }
+  .panel-collapsed .panel-head { padding-bottom: 16px; }
+  .panel-collapsed .wall-mini .mini { width: 48px; height: 48px; }
 }
-@media (min-width: 900px) {
-  .side-b .panel-suggest { padding-top: 18px; }
-  .side-b .ps-label { margin-bottom: 8px; }
-  .side-b .ps-img { height: clamp(120px, 17vh, 170px); padding: 16px; margin-bottom: 10px; }
-  .side-b .ps-actions { margin-top: 12px; }
-  .side-b .ps-next-label { margin: 18px 0 8px; }
-}
-@media (max-width: 899px) { .chrome-side { display: none; } }
 </style>
 
 <header class="chrome">
-  <nav class="chrome-switch chrome-side" aria-label="Rechte Seite">
-    <span class="chrome-title">Rechte Seite</span>
-    <button type="button" data-side="a" aria-pressed="false">A · Vorschlag</button>
-    <button type="button" data-side="b" aria-pressed="true">B · Vorschlag + Nächste</button>
-    <button type="button" data-side="c" aria-pressed="false">C · Schwebend</button>
-  </nav>
+  <span class="chrome-title">Wall Curator · Prototyp · Einstieg</span>
   <nav class="chrome-switch" aria-label="Einstieg">
     <button type="button" data-scenario="product" aria-pressed="true">Eine Edition</button>
     <button type="button" data-scenario="xxl" aria-pressed="false">XXL</button>
@@ -1529,7 +1491,6 @@ const SETS = {
     camera: { s: 1, tx: 0, ty: 0, W: 0, H: 0 },
     collection: null,
     panelOpen: false,
-    side: 'b',
     deck: []
   };
 
@@ -2110,7 +2071,6 @@ const SETS = {
   function renderPanelMode() {
     const collapsed = !isPhone() && !state.panelOpen;
     $('#studio').classList.toggle('panel-collapsed', collapsed);
-    ['a', 'b', 'c'].forEach(side => $('#studio').classList.toggle(`side-${side}`, state.side === side));
     $('#panelToggle').setAttribute('aria-expanded', String(!collapsed));
     $('#panelToggleText').textContent = collapsed ? 'Liste und Raum' : 'Weniger anzeigen';
     const mini = $('#wallMini');
@@ -2152,24 +2112,6 @@ const SETS = {
     next.setAttribute('aria-label', 'Anderen Vorschlag zeigen');
     next.addEventListener('click', () => nextSuggestion(list));
     box.querySelector('.ps-actions').append(hang, next);
-    if (state.side !== 'b' || deck.length < 2) return;
-    box.appendChild(el('p', 'ps-next-label', 'Als Nächstes'));
-    const queue = el('div', 'ps-queue');
-    deck.slice(1, 5).forEach(entry => {
-      const thumb = el('button', 'ps-thumb', mediaHtml(entry.work, previewOption(entry.work), true));
-      thumb.type = 'button';
-      thumb.title = `${entry.work.title}, ${entry.work.artist}`;
-      thumb.setAttribute('aria-label', `${entry.work.title} als Vorschlag zeigen`);
-      thumb.addEventListener('click', () => promoteSuggestion(entry.work.id));
-      queue.appendChild(thumb);
-    });
-    box.appendChild(queue);
-  }
-  function setSide(side) {
-    state.side = side;
-    state.panelOpen = false;
-    document.querySelectorAll('[data-side]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.side === side)));
-    render();
   }
   function setPanelOpen(open) {
     state.panelOpen = open;
@@ -2349,7 +2291,7 @@ const SETS = {
     if (pick && !panelSuggestVisible()) row.appendChild(suggestionCard(pick, list));
     if (!list.length) row.appendChild(el('p', 'strip-empty', state.collection && !state.query.trim() ? COLLECTIONS[state.collection].complete : 'Keine Edition gefunden.'));
     const full = state.items.length >= MAX_WORKS;
-    list.filter(entry => entry !== pick).forEach(({ work }) => {
+    list.forEach(({ work }) => {
       const option = previewOption(work);
       const card = el('button', 'strip-card');
       card.type = 'button';
@@ -2375,24 +2317,18 @@ const SETS = {
   function suggestionFrom(list) {
     return suggestionDeck(list)[0] || null;
   }
-  function renderSuggestions() {
-    renderStrip();
-    renderPanelSuggest();
-  }
   function nextSuggestion(list) {
     const deck = suggestionDeck(list);
     if (deck.length < 2) return;
     state.deck = [...state.deck.slice(1), state.deck[0]];
-    renderSuggestions();
+    renderPanelSuggest();
+    const stripCard = $('#stripRow .suggest-card');
+    if (stripCard) stripCard.replaceWith(suggestionCard(suggestionFrom(list), list));
     const next = suggestionFrom(list);
     announce(`Vorschlag: ${next.work.title} von ${next.work.artist}.`);
   }
-  function promoteSuggestion(workId) {
-    state.deck = [workId, ...state.deck.filter(id => id !== workId)];
-    renderSuggestions();
-  }
   function panelSuggestVisible() {
-    return !isPhone() && !state.panelOpen && (state.side === 'a' || state.side === 'b');
+    return !isPhone() && !state.panelOpen;
   }
   function suggestedSize(work) {
     if (!state.items.length || work.set) return null;
@@ -2912,7 +2848,6 @@ const SETS = {
     $('#wallBtn').addEventListener('click', () => setListOpen(!$('#studio').classList.contains('list-open')));
     $('#sheetClose').addEventListener('click', () => setListOpen(false));
     $('#panelToggle').addEventListener('click', () => setPanelOpen(!state.panelOpen));
-    document.querySelectorAll('[data-side]').forEach(button => button.addEventListener('click', () => setSide(button.dataset.side)));
     $('#sbSmaller').addEventListener('click', () => stepSize(-1));
     $('#sbBigger').addEventListener('click', () => stepSize(1));
     $('#sbClose').addEventListener('click', () => select(null));
@@ -2968,11 +2903,6 @@ const SETS = {
   window.wallCurator = { state, addWork, removeItem, changeSize, chooseRoom, loadScenario, rowWorks, WORK };
   bind();
   if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
-  const requestedSide = new URLSearchParams(location.search).get('side') || location.hash.replace('#side-', '');
-  if (['a', 'b', 'c'].includes(requestedSide)) {
-    state.side = requestedSide;
-    document.querySelectorAll('[data-side]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.side === requestedSide)));
-  }
   const requested = new URLSearchParams(location.search).get('start');
   loadScenario(SCENARIOS[requested] || SCENARIO_ALIASES[requested] ? requested : 'product');
 })();
