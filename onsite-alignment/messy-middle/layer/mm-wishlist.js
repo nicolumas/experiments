@@ -83,7 +83,7 @@
 
   const wallRow = (note, works) => `<div class="mm-wl-intro">
       <p class="mm-wl-note">${note}</p>
-      <a class="btn btn-secondary mm-wl-curator" href="${B.esc(curator(works))}" target="_blank" rel="noopener">Auf meiner Wand ansehen</a>
+      <a class="btn btn-secondary mm-wl-curator" href="${B.esc(curator(works))}" target="_blank" rel="noopener">Deine Wand kuratieren</a>
     </div>`;
 
   function panel() {
@@ -95,7 +95,7 @@
     }
     const kept = B.wish();
     if (!kept.length) return '<p class="mm-wl-empty">Deine Wunschliste ist leer. Mit dem Herz an einem Werk merkst du es dir hier.</p>';
-    return `${wallRow('Deine gemerkten Werke maßstabsgetreu an deiner Wand, nebeneinander.', kept)}
+    return `${wallRow('Stell aus deinen gemerkten Werken eine Wand zusammen, maßstabsgetreu nebeneinander.', kept)}
       <section class="wishlist">${kept.map((c, i) => card(c, i, 'list')).join('')}</section>${ADVISOR}`;
   }
 
