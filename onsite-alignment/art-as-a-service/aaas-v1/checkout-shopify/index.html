@@ -345,7 +345,6 @@
 
   /* ---------- Trust badges ---------- */
   .badges{display:flex;justify-content:space-between;gap:8px;max-width:420px;}
-  .col-right .badges{border-top:1px solid var(--bone-200);padding-top:24px;}
   .trustItem{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;}
   .trustItem .ic{width:26px;height:26px;color:var(--charcoal-700);}
   .trustItem .bl{font-size:10px;line-height:1.25;color:var(--text-secondary);letter-spacing:-.1px;}
@@ -368,10 +367,6 @@
   .obar .amt{font-size:18px;font-weight:700;}
 
   /* ---------- Desktop two-column layout ---------- */
-  .checkout{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:500px 1fr;align-items:stretch;background:#fff;}
-  .col-left{padding:24px 32px 40px 32px;display:flex;flex-direction:column;gap:24px;}
-  .col-right{position:relative;background:var(--bone-300);padding:24px 24px 40px 40px;display:flex;flex-direction:column;gap:24px;}
-  .col-right::after{content:'';position:absolute;top:0;bottom:0;left:100%;width:100vw;background:var(--bone-300);}
 
   /* ---------- Mobile single-column layout ---------- */
   .mwrap{width:390px;max-width:100%;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.14);border-radius:22px;overflow:hidden;}
@@ -383,10 +378,14 @@
   .mExpanded .obarTop .l{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;letter-spacing:-.4px;}
   .mExpanded .obarTop .l svg{width:18px;height:18px;}
 
-  @media(max-width:1024px){
-    .checkout{grid-template-columns:1fr;max-width:560px;}
-    .col-right{display:none;}
+  /* On a phone the frame is the phone: the prop around it only steals width,
+     and the dev bar's label and footnote steal a third of the first screen. */
+  @media(max-width:760px){
+    .stage.mobileStage{padding:0;background:#fff;}
+    .mwrap{width:100%;border-radius:0;box-shadow:none;}
+    .switcher .brand, .switcher .note{display:none;}
   }
+
 </style>
 <style>
 /* Utile Display, self-hosted (300 normal, 300 italic, 400 normal). The stack must not
@@ -418,8 +417,6 @@
 
 <div class="switcher">
   <span class="brand">LUMAS · Checkout V2</span>
-  <button data-v="dv1" class="active">Desktop</button>
-  <button data-v="mv1">Mobile</button>
   <button data-act="toStandard">← Shop-Checkout</button>
   <button data-act="toggleAaas" class="demo">Art as a Service</button>
   <button data-act="toggleSale" class="demo">Art Week</button>
@@ -481,7 +478,6 @@ const initialState = {
   shipASAP:true,
 };
 let state = JSON.parse(JSON.stringify(initialState));
-let currentView = 'dv1';
 
 const savedAddresses = [
   {id:'a1', name:'Anna Berger', street:'Sophienstraße 21', zip:'10178', city:'Berlin', country:'Deutschland', standard:true},
@@ -572,7 +568,7 @@ function toast(msg){
   toast._t=setTimeout(()=>t.classList.remove('show'),2400);
 }
 
-function rerender(){ show(currentView); }
+function rerender(){ show(); }
 
 const KNOWN_EMAILS = ['anna.berger@example.com'];
 function onContactEmailInput(el){
@@ -1058,24 +1054,7 @@ function orderExpandedMobile(){
   </div>`;
 }
 
-/* ---------------- Variant compositions ---------------- */
-function renderDesktopV1(){
-  return `${promoBar()}${header()}
-  <div class="checkout">
-    <div class="col-left">
-      ${ratingCompact()}
-      ${express()}
-      ${oder()}
-      ${contact()}${delivery()}${shipping()}${payment()}${billing()}${phoneSave()}
-      ${termsNote()}
-      ${buy()}
-      ${footer()}
-    </div>
-    <div class="col-right">
-      ${product()}${aaasChoice()}${discount()}${totals()}${badges()}${fragen()}
-    </div>
-  </div>${aaasInfoDialog()}`;
-}
+/* ---------------- Variant composition ---------------- */
 function renderMobileV1(){
   return `<div class="mwrap">
     ${promoBar()}${header()}
@@ -1095,21 +1074,12 @@ function renderMobileV1(){
     </div>
   </div>${aaasInfoDialog()}`;
 }
-const views={
-  dv1:{fn:renderDesktopV1,mobile:false},
-  mv1:{fn:renderMobileV1,mobile:true},
-};
+/* The phone is the only view this prototype serves. */
 const stage=document.getElementById('stage');
-function show(v){
-  currentView=v;
-  const cfg=views[v];
-  stage.className='stage'+(cfg.mobile?' mobileStage':'');
-  stage.innerHTML=cfg.fn();
-  document.querySelectorAll('.switcher button[data-v]').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+function show(){
+  stage.className='stage mobileStage';
+  stage.innerHTML=renderMobileV1();
 }
-document.querySelectorAll('.switcher button[data-v]').forEach(b=>{
-  b.addEventListener('click',()=>show(b.dataset.v));
-});
 
 /* ---------------- Interaction wiring (event delegation) ---------------- */
 document.addEventListener('click', (e)=>{
@@ -1277,7 +1247,7 @@ document.addEventListener('click', (e)=>{
 
 document.querySelector('[data-act="toggleAaas"]').classList.toggle('active', state.aaas);
 document.querySelector('[data-act="toggleSale"]').classList.toggle('active', state.saleDemo);
-show('dv1');
+show();
 </script>
 </body>
 </html>
