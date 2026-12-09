@@ -713,6 +713,70 @@ html.embed { --chrome-h: 0px; }
   .edit-remove svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
   .edit-done { padding: 0 14px; }
 }
+
+/* Round 3: calm panel, sizes on the wall, one suggestion with shuffle */
+.panel-toggle, .wall-mini { display: none; }
+#tidyWrap.is-covered { display: none; }
+.wall-hint { display: block; top: 14px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 8px 14px; background: rgba(28,26,24,.82); color: #fff; font-size: 13px; border-radius: 999px; pointer-events: none; }
+.wall-hint[hidden] { display: none; }
+.size-bar { bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); box-sizing: border-box; padding: 6px 6px 6px 16px; background: #fff; box-shadow: 0 8px 24px -8px rgba(28,26,24,.35), 0 1px 3px rgba(28,26,24,.12); border-radius: 2px; white-space: nowrap; }
+.size-bar[hidden] { display: none; }
+.sb-title { font: 400 16px/1.2 var(--font-display); max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+.sb-step { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--bone); border-radius: 999px; padding: 3px; }
+.sb-btn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--charcoal); display: grid; place-items: center; cursor: pointer; }
+.sb-btn svg { width: 16px; height: 16px; fill: none; stroke: var(--ivory); stroke-width: 2; stroke-linecap: round; }
+.sb-btn:disabled { background: var(--muted); cursor: not-allowed; }
+.sb-btn:disabled svg { stroke: var(--charcoal-300); }
+.sb-size { min-width: 112px; text-align: center; font: 500 14px/1 var(--font-text); font-variant-numeric: tabular-nums; }
+.single-size .sb-btn { display: none; }
+.single-size .sb-step { border-color: transparent; }
+.sb-price { font-size: 14px; color: var(--charcoal-700); font-variant-numeric: tabular-nums; }
+.sb-link { border: 0; background: none; padding: 8px 2px; font: 400 14px/1 var(--font-text); color: var(--charcoal); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sb-link[hidden] { display: none; }
+.sb-close { width: 38px; height: 38px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
+.sb-close:hover { background: var(--raised); }
+.sb-close svg { width: 16px; height: 16px; fill: none; stroke: var(--charcoal); stroke-width: 1.6; }
+
+.suggest-card { flex: 0 0 312px; display: flex; gap: 12px; padding: 8px; box-sizing: border-box; background: #fff; border: 1px solid var(--bone); scroll-snap-align: start; }
+.suggest-card .strip-img { flex: 0 0 112px; height: auto; min-height: 104px; margin: 0; align-items: center; }
+.suggest-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.suggest-label { font: 700 9px/1.3 var(--font-text); letter-spacing: .12em; text-transform: uppercase; color: var(--charcoal-700); margin-bottom: 3px; }
+.suggest-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
+.suggest-hang { min-height: 36px; padding: 0 12px; border: 0; background: var(--charcoal); color: var(--ivory); font: 700 11px/1 var(--font-text); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+.suggest-hang:disabled { opacity: .4; cursor: not-allowed; }
+.suggest-next { min-height: 36px; padding: 0 10px; border: 1px solid var(--charcoal-300); background: #fff; display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--font-text); color: var(--charcoal); cursor: pointer; }
+.suggest-next:hover { border-color: var(--charcoal); }
+.suggest-next:disabled { display: none; }
+.suggest-next svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (min-width: 900px) {
+  .studio { transition: grid-template-columns .45s var(--ease); }
+  .studio.panel-collapsed { grid-template-columns: minmax(0, 1fr) 340px; }
+  .panel-collapsed .panel-more { display: none; }
+  .wall-mini { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .studio:not(.panel-collapsed) .wall-mini { display: none; }
+  .mini { width: 56px; height: 56px; padding: 6px; box-sizing: border-box; border: 0; background: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .mini > img, .mini > .drawn { max-width: 100%; max-height: 100%; }
+  .mini:hover { background: var(--bone-subtle); }
+  .mini.is-selected { outline: 2px solid var(--charcoal); outline-offset: 2px; }
+  .panel-toggle { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; padding: 6px 0; border: 0; background: none; font: 400 14px/1 var(--font-text); color: var(--charcoal); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .panel-toggle svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; transition: transform .2s ease; }
+  .panel-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+}
+@media (max-width: 899px) {
+  .wall-hint { top: 10px; }
+  .size-bar { bottom: 10px; gap: 8px; padding: 4px 4px 4px 12px; }
+  .sb-title, .sb-close { display: none; }
+  .sb-btn { width: 40px; height: 40px; }
+  .sb-size { min-width: 100px; font-size: 14px; }
+  .suggest-card { flex-basis: 236px; gap: 8px; padding: 6px; }
+  .suggest-card .strip-img { flex-basis: 72px; min-height: 0; padding: 6px; }
+  .suggest-label { margin-bottom: 1px; }
+  .suggest-actions { padding-top: 4px; }
+  .suggest-hang, .suggest-next { min-height: 40px; }
+  .suggest-next span { display: none; }
+  .suggest-next { width: 40px; justify-content: center; padding: 0; }
+}
 </style>
 
 <header class="chrome">
@@ -763,6 +827,17 @@ html.embed { --chrome-h: 0px; }
     <p class="empty-hint" id="emptyHint" hidden>Tippe unten auf eine Edition. Sie hängt sofort in echter Größe an der Wand.</p>
     <p class="stage-ui notice" id="notice" role="status" hidden></p>
     <p class="stage-ui wall-hint" id="wallHint" hidden>Werk antippen: Größe und Rahmen ändern</p>
+    <div class="stage-ui size-bar" id="sizeBar" role="group" aria-label="Größe ändern" hidden>
+      <span class="sb-title" id="sbTitle"></span>
+      <span class="sb-step">
+        <button type="button" class="sb-btn" id="sbSmaller" aria-label="Kleiner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+        <span class="sb-size" id="sbSize" aria-live="polite"></span>
+        <button type="button" class="sb-btn" id="sbBigger" aria-label="Größer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+      </span>
+      <span class="sb-price" id="sbPrice"></span>
+      <button type="button" class="sb-link" id="sbFrame">Rahmen</button>
+      <button type="button" class="sb-close" id="sbClose" aria-label="Auswahl schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    </div>
   </section>
   <section class="strip" aria-labelledby="stripTitle">
     <div class="strip-head">
@@ -790,7 +865,10 @@ html.embed { --chrome-h: 0px; }
         <h1 class="panel-title">Deine Wand</h1>
         <p class="summary" id="wallSummary"></p>
         <button type="button" class="sheet-close" id="sheetClose">Fertig</button>
+        <div class="wall-mini" id="wallMini"></div>
+        <button type="button" class="panel-toggle" id="panelToggle" aria-expanded="false" aria-controls="panelMore"><span id="panelToggleText">Liste und Raum</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       </div>
+      <div class="panel-more" id="panelMore">
       <section class="block block-room" aria-label="Raum">
         <button type="button" class="room-current" id="roomCurrent" aria-expanded="false" aria-controls="roomPicker">
           <span class="room-current-thumb"><img id="roomCurrentImg" alt=""></span>
@@ -807,6 +885,7 @@ html.embed { --chrome-h: 0px; }
         <h2 class="block-title" id="listLabel">An deiner Wand</h2>
         <ul class="wall-list" id="slotList"></ul>
       </section>
+      </div>
     </div>
     <div class="foot">
       <button type="button" class="wall-btn" id="wallBtn" aria-expanded="false"><span class="wall-btn-title">Deine Wand</span><span class="wall-btn-meta" id="wallBtnMeta"></span><span class="wall-btn-go" aria-hidden="true">Ansehen</span></button>
@@ -1390,7 +1469,9 @@ const SETS = {
     inCart: false,
     zoom: 'auto',
     camera: { s: 1, tx: 0, ty: 0, W: 0, H: 0 },
-    collection: null
+    collection: null,
+    panelOpen: false,
+    suggestId: null
   };
 
   let uidCounter = 0;
@@ -1925,6 +2006,65 @@ const SETS = {
     renderFooter();
     renderEditArea();
     renderWallButton();
+    renderPanelMode();
+    renderSizeBar();
+  }
+
+  function selectedItem() {
+    return state.items.find(candidate => candidate.uid === state.selected) || null;
+  }
+  function sizeSteps(item) {
+    const work = WORK[item.workId];
+    const framed = optionOf(item).framed;
+    return work.sizes.map((_, sizeIdx) => sizeIdx).sort((a, b) => sizeLong(work, a, framed) - sizeLong(work, b, framed));
+  }
+  function stepSize(direction) {
+    const item = selectedItem();
+    if (!item) return;
+    const steps = sizeSteps(item);
+    const next = steps[steps.indexOf(item.sizeIdx) + direction];
+    if (next === undefined) return;
+    changeSize(item, next);
+    const option = optionOf(item);
+    announce(`${cmText(option.iw)} × ${cmText(option.ih)} cm, ${euro(option.price)}.`);
+  }
+  function renderSizeBar() {
+    const bar = $('#sizeBar');
+    const item = selectedItem();
+    bar.hidden = !item;
+    $('#tidyWrap').classList.toggle('is-covered', Boolean(item));
+    if (!item) return;
+    const work = WORK[item.workId];
+    const option = optionOf(item);
+    const steps = sizeSteps(item);
+    const at = steps.indexOf(item.sizeIdx);
+    $('#sbTitle').textContent = work.listTitle || work.title;
+    $('#sbSize').textContent = `${cmText(option.iw)} × ${cmText(option.ih)} cm`;
+    $('#sbSmaller').disabled = at <= 0;
+    $('#sbBigger').disabled = at >= steps.length - 1;
+    bar.classList.toggle('single-size', steps.length < 2);
+    $('#sbPrice').textContent = freeUids().has(item.uid) ? 'Geschenkt' : euro(option.price);
+    $('#sbFrame').hidden = isPhone() || work.sizes[item.sizeIdx].options.length < 2;
+  }
+  function renderPanelMode() {
+    const collapsed = !isPhone() && !state.panelOpen;
+    $('#studio').classList.toggle('panel-collapsed', collapsed);
+    $('#panelToggle').setAttribute('aria-expanded', String(!collapsed));
+    $('#panelToggleText').textContent = collapsed ? 'Liste und Raum' : 'Weniger anzeigen';
+    const mini = $('#wallMini');
+    mini.innerHTML = '';
+    state.items.forEach(item => {
+      const work = WORK[item.workId];
+      const button = el('button', `mini${state.selected === item.uid ? ' is-selected' : ''}`, mediaHtml(work, optionOf(item), true));
+      button.type = 'button';
+      button.setAttribute('aria-label', `${work.title} auswählen`);
+      button.addEventListener('click', () => select(state.selected === item.uid ? null : item.uid));
+      mini.appendChild(button);
+    });
+  }
+  function setPanelOpen(open) {
+    state.panelOpen = open;
+    render();
   }
 
   function renderEditArea() {
@@ -1937,13 +2077,12 @@ const SETS = {
     const option = optionOf(item);
     const size = work.sizes[item.sizeIdx];
     const canChange = work.sizes.length > 1 || size.options.length > 1;
-    const price = freeUids().has(item.uid) ? 'Geschenkt' : euro(option.price);
     area.innerHTML = `
       <div class="edit-head">
         <span class="thumb">${mediaHtml(work, option, true)}</span>
         <span class="edit-text">
           <span class="edit-title">${escapeHtml(work.listTitle || work.title)}</span>
-          <span class="edit-meta">${cmText(option.ow)} × ${cmText(option.oh)} cm · ${price}</span>
+          <span class="edit-meta">${escapeHtml(work.listMeta || work.artist)}</span>
         </span>
       </div>`;
     const remove = el('button', 'edit-remove', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>');
@@ -1954,15 +2093,16 @@ const SETS = {
     done.type = 'button';
     done.addEventListener('click', () => select(null));
     area.querySelector('.edit-head').append(remove, done);
-    if (canChange) area.appendChild(detailsBlock(item));
-    else area.appendChild(el('p', 'edit-spec', escapeHtml(finishLine(option))));
+    if (size.options.length > 1) area.appendChild(detailsBlock(item, { sizes: false }));
+    else if (!canChange) area.appendChild(el('p', 'edit-spec', escapeHtml(finishLine(option))));
   }
 
   function renderWallButton() {
     const count = state.items.length;
     const room = PHOTO_ROOMS[state.room];
     $('#wallBtnMeta').textContent = isPhone() ? `${count} ${count === 1 ? 'Edition' : 'Editionen'}` : `${count} ${count === 1 ? 'Edition' : 'Editionen'} · ${room ? room.type : 'Leere Wand'}`;
-    $('#wallHint').hidden = !isPhone() || state.hintSeen || !count || Boolean(state.selected) || $('#studio').classList.contains('list-open');
+    $('#wallHint').textContent = isPhone() ? 'Werk antippen: Größe und Rahmen ändern' : 'Werk anklicken: Größe und Rahmen ändern';
+    $('#wallHint').hidden = state.hintSeen || !count || Boolean(state.selected) || $('#studio').classList.contains('list-open');
     const foot = document.querySelector('.foot');
     if (foot) document.documentElement.style.setProperty('--foot-h', `${foot.offsetHeight}px`);
   }
@@ -2096,9 +2236,11 @@ const SETS = {
     }
     const row = $('#stripRow');
     row.innerHTML = '';
+    const pick = suggestionFrom(list);
+    if (pick) row.appendChild(suggestionCard(pick, list));
     if (!list.length) row.appendChild(el('p', 'strip-empty', state.collection && !state.query.trim() ? COLLECTIONS[state.collection].complete : 'Keine Edition gefunden.'));
     const full = state.items.length >= MAX_WORKS;
-    list.forEach(({ work }) => {
+    list.filter(entry => entry !== pick).forEach(({ work }) => {
       const option = previewOption(work);
       const card = el('button', 'strip-card');
       card.type = 'button';
@@ -2112,6 +2254,52 @@ const SETS = {
       card.addEventListener('click', () => addWork(work.id));
       row.appendChild(card);
     });
+  }
+
+  function suggestionFrom(list) {
+    if (!list.length || state.query.trim()) return null;
+    return list.find(entry => entry.work.id === state.suggestId) || list[0];
+  }
+  function shuffleSuggestion(list) {
+    const current = suggestionFrom(list);
+    const others = list.slice(0, 12).filter(entry => entry !== current);
+    if (!others.length) return;
+    state.suggestId = others[Math.floor(Math.random() * others.length)].work.id;
+    renderStrip();
+    const next = suggestionFrom(list);
+    announce(`Vorschlag: ${next.work.title} von ${next.work.artist}.`);
+  }
+  function suggestedSize(work) {
+    if (!state.items.length || work.set) return null;
+    const framed = optionOf(state.items[0]).framed;
+    const { sizeIdx, optIdx } = nearestSize(work, nextCompanionLong(), framed);
+    return work.sizes[sizeIdx].options[optIdx];
+  }
+  function suggestionCard({ work }, list) {
+    const full = state.items.length >= MAX_WORKS;
+    const fit = suggestedSize(work);
+    const card = el('div', 'suggest-card');
+    card.innerHTML = `
+      <span class="strip-img">${mediaHtml(work, fit || previewOption(work), true)}</span>
+      <span class="suggest-text">
+        <span class="suggest-label">Unser Vorschlag</span>
+        <span class="strip-title">${escapeHtml(work.listTitle || work.title)}</span>
+        <span class="strip-meta">${escapeHtml(work.listMeta || work.artist)}</span>
+        <span class="strip-meta">${fit ? `${cmText(fit.iw)} × ${cmText(fit.ih)} cm · ${euro(fit.price)}` : `ab ${euro(minPrice(work))}`}</span>
+        <span class="suggest-actions"></span>
+      </span>`;
+    const hang = el('button', 'suggest-hang', '<span aria-hidden="true">+</span> Aufhängen');
+    hang.type = 'button';
+    hang.disabled = full;
+    hang.setAttribute('aria-label', `${work.title} an die Wand hängen`);
+    hang.addEventListener('click', () => addWork(work.id));
+    const next = el('button', 'suggest-next', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Anderer</span>');
+    next.type = 'button';
+    next.disabled = list.length < 2;
+    next.setAttribute('aria-label', 'Anderen Vorschlag zeigen');
+    next.addEventListener('click', () => shuffleSuggestion(list));
+    card.querySelector('.suggest-actions').append(hang, next);
+    return card;
   }
 
   const fitCache = new Map();
@@ -2245,11 +2433,11 @@ const SETS = {
     return colour ? `${model}, ${colour}` : model;
   }
 
-  function detailsBlock(item) {
+  function detailsBlock(item, { sizes = true } = {}) {
     const work = WORK[item.workId];
     const size = work.sizes[item.sizeIdx];
     const wrap = el('div', 'details');
-    if (work.sizes.length > 1) {
+    if (sizes && work.sizes.length > 1) {
       const group = el('div', 'field');
       group.innerHTML = `<span class="label" id="lbl-size-${item.uid}">Größe</span>`;
       const options = el('div', 'options');
@@ -2598,6 +2786,17 @@ const SETS = {
     }, { passive: false });
     $('#wallBtn').addEventListener('click', () => setListOpen(!$('#studio').classList.contains('list-open')));
     $('#sheetClose').addEventListener('click', () => setListOpen(false));
+    $('#panelToggle').addEventListener('click', () => setPanelOpen(!state.panelOpen));
+    $('#sbSmaller').addEventListener('click', () => stepSize(-1));
+    $('#sbBigger').addEventListener('click', () => stepSize(1));
+    $('#sbClose').addEventListener('click', () => select(null));
+    $('#sbFrame').addEventListener('click', () => {
+      const uid = state.selected;
+      state.panelOpen = true;
+      select(uid);
+      state.details = true;
+      renderList();
+    });
     $('#tidy').addEventListener('click', () => {
       state.userOrder = false;
       state.style = null;
