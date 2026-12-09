@@ -17,6 +17,7 @@
 (function () {
   const B = window.MM;
   if (!B || !B.on('works')) return;
+  document.documentElement.classList.add('mm-no-strip');   // production's service strip steps aside on every page of this idea
 
   let panel = null;
 

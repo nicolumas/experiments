@@ -10,8 +10,8 @@
  *
  * /wishlist/ in the static copy is the homepage shell with an empty main; this fills it the way production's page
  * looks with works on it (cards from Catalog/catalog/partials/product.twig, isWishlist). ?mm-tab=recent opens the
- * "Zuletzt angesehen" tab. Both tabs open their works on the wall in the Wall Curator, a separate tool (?works=);
- * both share their works with production's sharing row (WishlistShare.vue); the kept tab keeps the AI Advisor banner.
+ * "Zuletzt angesehen" tab. Both tabs use production's card (the work, its "ab" price and sizes) and sharing row
+ * (WishlistShare.vue); the kept tab keeps the AI Advisor banner.
  */
 (function () {
   const B = window.MM;
@@ -19,21 +19,26 @@
   const root = () => document.querySelector('[data-mm-wishlist]');
   if (!B || !root() || !B.on('works')) return;
   const qs = new URLSearchParams(location.search);
-  // the Wall Curator hangs the works it knows from ?works=; start=recent covers a list it knows none of
-  const curator = works => 'https://nicolumas.github.io/experiments/onsite-alignment/universal-wall-curator/?works='
-    + works.map(c => encodeURIComponent(c.sku)).join(',') + '&start=recent';
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>';
   let tab = qs.get('mm-tab') === 'recent' ? 'recent' : 'list';
 
   const recent = () => B.recent().slice(0, 12);
-  const days = ts => Math.max(0, Math.round((Date.now() - ts) / 86400000));
-  const ago = ts => { const d = days(ts); return d === 0 ? 'heute' : d === 1 ? 'gestern' : `vor ${d} Tagen`; };
   const shape = c => (c.w > c.h * 1.05 ? 'across' : c.h > c.w * 1.05 ? 'upright' : 'square');
 
-  function card(c, i, kind) {
-    const href = B.esc(B.restoreUrl(c));
+  // today's live card meta for the demo works (lumas.de artist pages, 9 Dec 2026): "ab" price, campaign, sizes
+  const LIVE = {
+    LDR12: { price: 'ab € 799', campaign: '40% Rabatt', sizes: 3 },
+    IME112: { price: 'ab € 449', sizes: 4 },
+    ACR30: { price: 'ab € 999', sizes: 2 },
+    MCS54: { price: 'ab € 449', sizes: 3 },
+    APU03: { price: '€ 1.250' },
+  };
+
+  // production's wish list card (Catalog/catalog/partials/product.twig, isWishlist): the work, not a size or frame
+  function card(c, i) {
+    const href = B.esc(c.url);
     const kept = B.inWish(c);
-    const when = kind === 'recent' ? `Angesehen ${ago(c.ts)}` : `Gemerkt ${ago(c.added || c.ts)}`;
+    const live = LIVE[c.sku] || { price: B.euro(c.price) };
     return `<product-card class="product-wrapper ${shape(c)}" style="display:block;">
       <article class="product-container">
         <section class="top">
@@ -46,13 +51,13 @@
           <div class="info">
             <div class="wishlist-artist">${B.esc(c.artist)}</div>
             <a href="${href}" class="wishlist-title" data-mm-pos="${i}">${B.esc(c.title)}</a>
-            <div class="wishlist-added-date">${when}</div>
+            <div class="wishlist-added-date"></div>
           </div>
           <div class="product-meta">
-            <price-product-card><div class="no-wrap">${B.euro(c.price)}</div></price-product-card>
-            <div class="product-count">${B.esc(B.sizeText(c))}</div>
+            <price-product-card><div class="no-wrap">${live.price}</div>${live.campaign ? `<div class="campaign">${live.campaign}</div>` : ''}</price-product-card>
+            ${live.sizes > 1 ? `<div class="product-count">${live.sizes} Größen verfügbar</div>` : ''}
           </div>
-          <a href="${href}" class="wishlist-cta" data-mm-pos="${i}">${kind === 'recent' ? 'Weiter ansehen' : 'Optionen ansehen'}</a>
+          <a href="${href}" class="wishlist-cta" data-mm-pos="${i}">Optionen ansehen</a>
         </section>
       </article>
     </product-card>`;
@@ -83,22 +88,16 @@
       ${tab === 'list' ? `      <button class="btn btn-secondary" type="button" data-mm-share="save"><svg viewBox="0 0 20 20" fill="none"><path d="M14.1667 2.5H4.16667C3.24167 2.5 2.5 3.25 2.5 4.16667V15.8333C2.5 16.75 3.24167 17.5 4.16667 17.5H15.8333C16.75 17.5 17.5 16.75 17.5 15.8333V5.83333L14.1667 2.5ZM10 15.8333C8.61667 15.8333 7.5 14.7167 7.5 13.3333C7.5 11.95 8.61667 10.8333 10 10.8333C11.3833 10.8333 12.5 11.95 12.5 13.3333C12.5 14.7167 11.3833 15.8333 10 15.8333ZM12.5 7.5H4.16667V4.16667H12.5V7.5Z" fill="#1A1814"/></svg><span>Wunschliste speichern</span></button>` : ''}
     </div></div>`;
 
-  const wallRow = (note, works) => `<div class="mm-wl-intro">
-      <p class="mm-wl-note">${note}</p>
-      <a class="btn btn-secondary mm-wl-curator" href="${B.esc(curator(works))}" target="_blank" rel="noopener">Deine Wand kuratieren</a>
-    </div>`;
 
   function panel() {
     if (tab === 'recent') {
       const works = recent();
       if (!works.length) return '<p class="mm-wl-empty">Hier erscheinen die Werke, die du dir ansiehst.</p>';
-      return `${wallRow('In der Größe und Rahmung, die du zuletzt gewählt hast. Mit dem Herz merkst du dir ein Werk.', works)}
-        <section class="wishlist">${works.map((c, i) => card(c, i, 'recent')).join('')}</section>`;
+      return `<section class="wishlist">${works.map((c, i) => card(c, i)).join('')}</section>`;
     }
     const kept = B.wish();
     if (!kept.length) return '<p class="mm-wl-empty">Deine Wunschliste ist leer. Mit dem Herz an einem Werk merkst du es dir hier.</p>';
-    return `${wallRow('Stell aus deinen gemerkten Werken eine Wand zusammen, maßstabsgetreu nebeneinander.', kept)}
-      <section class="wishlist">${kept.map((c, i) => card(c, i, 'list')).join('')}</section>${ADVISOR}`;
+    return `<section class="wishlist">${kept.map((c, i) => card(c, i)).join('')}</section>${ADVISOR}`;
   }
 
   function render() {
@@ -136,7 +135,6 @@
       } else render();
       return;
     }
-    if (e.target.closest('.mm-wl-curator')) { B.track('wall_open', { mm_source: tab, mm_count: (tab === 'recent' ? recent() : B.wish()).length }); return; }
     const share = e.target.closest('[data-mm-share]');
     if (share) { shareWith(share); return; }
     const link = e.target.closest('a[data-mm-pos]');
