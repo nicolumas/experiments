@@ -834,6 +834,27 @@ img.is-round { border-radius: 50%; }
   .suggest-card .strip-img { --inner: 84px; flex-basis: 80px; width: 80px; height: 96px; padding: 6px; }
   .suggest-card .suggest-next { flex-basis: 40px; width: 40px; }
 }
+
+/* Side panel hidden: a lower row of works, so the room gets the height */
+@media (min-width: 900px) {
+  .panel-hidden .strip { padding: 10px 20px 10px; }
+  .panel-hidden .strip-head { margin-bottom: 6px; }
+  .panel-hidden .strip-search input { padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
+  .panel-hidden .strip-search input:focus { padding-top: 5px; padding-bottom: 5px; }
+  .panel-hidden .strip-arrows button { width: 32px; height: 32px; }
+  .panel-hidden .strip-title-main { font-size: 18px; }
+  .panel-hidden .strip-card { flex-basis: 112px; gap: 0; }
+  .panel-hidden .strip-card .strip-img { height: 74px; padding: 7px; margin-bottom: 5px; }
+  .panel-hidden .strip-price { display: none; }
+  .panel-hidden .strip-title, .panel-hidden .strip-meta { font: 400 12px/1.35 var(--font-text); }
+  .panel-hidden .strip-title { color: var(--charcoal); }
+  .panel-hidden .strip-meta { color: var(--charcoal-700); }
+  .panel-hidden .suggest-card { flex-basis: 300px; padding: 6px; gap: 10px; }
+  .panel-hidden .suggest-card .strip-img { --inner: 86px; flex-basis: 90px; width: 90px; height: 100px; padding: 7px; }
+  .panel-hidden .suggest-label { margin-bottom: 2px; }
+  .panel-hidden .suggest-actions { padding-top: 6px; }
+  .panel-hidden .suggest-hang, .panel-hidden .suggest-next { min-height: 34px; }
+}
 </style>
 
 <header class="chrome">
@@ -2375,7 +2396,7 @@ const SETS = {
         <span class="strip-img">${mediaHtml(work, option, true)}<span class="strip-add" aria-hidden="true">+</span></span>
         <span class="strip-title">${escapeHtml(work.title)}</span>
         <span class="strip-meta">${escapeHtml(work.artist)}</span>
-        <span class="strip-meta">ab ${euro(minPrice(work))}</span>`;
+        <span class="strip-meta strip-price">ab ${euro(minPrice(work))}</span>`;
       card.addEventListener('click', () => addWork(work.id));
       row.appendChild(card);
     });
@@ -2457,7 +2478,7 @@ const SETS = {
     announce(`Vorschlag: ${next.work.title} von ${next.work.artist}.`);
   }
   function panelSuggestVisible() {
-    return !isPhone() && !state.panelOpen;
+    return !isPhone() && !state.panelOpen && !state.panelHidden;
   }
   function suggestedSize(work) {
     if (!state.items.length || work.set) return null;
@@ -2475,7 +2496,7 @@ const SETS = {
         <span class="suggest-label">${suggestionLabel()}</span>
         <span class="strip-title">${escapeHtml(work.listTitle || work.title)}</span>
         <span class="strip-meta">${escapeHtml(work.listMeta || work.artist)}</span>
-        <span class="strip-meta">${fit ? `${cmText(fit.iw)} × ${cmText(fit.ih)} cm · ${euro(fit.price)}` : `ab ${euro(minPrice(work))}`}</span>
+        <span class="strip-meta strip-price">${fit ? `${cmText(fit.iw)} × ${cmText(fit.ih)} cm · ${euro(fit.price)}` : `ab ${euro(minPrice(work))}`}</span>
         <span class="suggest-actions"></span>
       </span>`;
     const hang = el('button', 'suggest-hang', '<span aria-hidden="true">+</span> Aufhängen');
