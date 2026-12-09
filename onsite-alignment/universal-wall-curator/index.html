@@ -174,7 +174,7 @@ button { font: inherit; color: inherit; }
 .scale-bar { height: 6px; border: 1.5px solid rgba(28,26,24,.85); border-top: 0; transition: width .7s var(--ease); background: transparent; }
 .scale-label { font: 700 10px/1 var(--font-text); letter-spacing: .12em; color: var(--charcoal); background: rgba(255,255,255,.9); padding: 3px 6px; }
 .notice {
-  top: 58px; left: 50%; max-width: min(420px, calc(100% - 24px));
+  top: 14px; left: 50%; max-width: min(420px, calc(100% - 24px));
   background: rgba(28,26,24,.88); color: #fff; border-radius: 999px;
   font-size: 13px; line-height: 1.35; padding: 8px 14px; text-align: center;
   pointer-events: none; opacity: 0; transform: translate(-50%, -6px);
@@ -350,7 +350,7 @@ button { font: inherit; color: inherit; }
   .tidy { bottom: 10px; left: 10px; }
   .tidy .ui-btn { padding: 8px 8px; gap: 6px; }
   .scale { bottom: 12px; right: 10px; }
-  .notice { top: 50px; }
+  .notice { top: 10px; }
   .empty-hint { font-size: 18px; padding: 14px 16px; }
 }
 @media (min-width: 900px) {
@@ -676,7 +676,7 @@ html.embed { --chrome-h: 0px; }
 }
 
 /* Phone, round 2: one-row bottom bar, compact row, editor without scrolling */
-.strip-sub, .wall-hint { display: none; }
+.strip-sub { display: none; }
 @media (max-width: 899px) {
   .studio { grid-template-rows: 47svh minmax(0, 1fr) auto; }
   .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "deal deal" "total cta" "wall cta"; column-gap: 12px; row-gap: 0; padding: 10px 16px; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
@@ -702,8 +702,6 @@ html.embed { --chrome-h: 0px; }
   .strip-card .strip-meta:nth-child(3) { display: none; }
   .strip-meta { font-size: 12px; }
   .strip-add { width: 24px; height: 24px; top: 4px; right: 4px; font-size: 16px; }
-  .wall-hint { display: block; top: 10px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 8px 12px; background: rgba(28,26,24,.82); color: #fff; font-size: 13px; border-radius: 999px; pointer-events: none; }
-  .wall-hint[hidden] { display: none; }
   .edit-area { padding: 10px 16px; }
   .edit-head { gap: 10px; }
   .edit-head .thumb { flex-basis: 44px; width: 44px; height: 44px; }
@@ -721,8 +719,6 @@ html.embed { --chrome-h: 0px; }
 /* Round 3: calm panel, sizes on the wall, one suggestion with shuffle */
 .panel-toggle, .wall-mini { display: none; }
 #tidyWrap.is-covered { display: none; }
-.wall-hint { display: block; top: 14px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 8px 14px; background: rgba(28,26,24,.82); color: #fff; font-size: 13px; border-radius: 999px; pointer-events: none; }
-.wall-hint[hidden] { display: none; }
 .size-bar { bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); box-sizing: border-box; padding: 6px 6px 6px 16px; background: #fff; box-shadow: 0 8px 24px -8px rgba(28,26,24,.35), 0 1px 3px rgba(28,26,24,.12); border-radius: 2px; white-space: nowrap; }
 .size-bar[hidden] { display: none; }
 .sb-title { font: 400 16px/1.2 var(--font-display); max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
@@ -768,7 +764,6 @@ html.embed { --chrome-h: 0px; }
   .panel-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 }
 @media (max-width: 899px) {
-  .wall-hint { top: 10px; }
   .size-bar { bottom: 10px; gap: 8px; padding: 4px 4px 4px 12px; }
   .sb-title, .sb-close { display: none; }
   .sb-btn { width: 40px; height: 40px; }
@@ -848,7 +843,6 @@ html.embed { --chrome-h: 0px; }
     </div>
     <p class="empty-hint" id="emptyHint" hidden>Tippe unten auf eine Edition. Sie hängt sofort in echter Größe an der Wand.</p>
     <p class="stage-ui notice" id="notice" role="status" hidden></p>
-    <p class="stage-ui wall-hint" id="wallHint" hidden>Werk antippen: Größe und Rahmen ändern</p>
     <div class="stage-ui size-bar" id="sizeBar" role="group" aria-label="Größe ändern" hidden>
       <span class="sb-title" id="sbTitle"></span>
       <span class="sb-step">
@@ -2159,8 +2153,6 @@ const SETS = {
     const count = state.items.length;
     const room = PHOTO_ROOMS[state.room];
     $('#wallBtnMeta').textContent = isPhone() ? `${count} ${count === 1 ? 'Edition' : 'Editionen'}` : `${count} ${count === 1 ? 'Edition' : 'Editionen'} · ${room ? room.type : 'Leere Wand'}`;
-    $('#wallHint').textContent = isPhone() ? 'Werk antippen: Größe und Rahmen ändern' : 'Werk anklicken: Größe und Rahmen ändern';
-    $('#wallHint').hidden = state.hintSeen || !count || Boolean(state.selected) || $('#studio').classList.contains('list-open');
     const foot = document.querySelector('.foot');
     if (foot) document.documentElement.style.setProperty('--foot-h', `${foot.offsetHeight}px`);
   }
@@ -2736,7 +2728,6 @@ const SETS = {
   // Interaction -----------------------------------------------------------------
 
   function select(uid) {
-    if (uid) state.hintSeen = true;
     state.selected = uid;
     state.details = false;
     render();
