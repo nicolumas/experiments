@@ -723,7 +723,7 @@ aside .cart-item .campaign-old-price-container {
   padding: 0;
   /* a <dialog> is inset 0 in the top layer, so auto margins centre it */
   margin: auto;
-  width: min(70rem, calc(100vw - var(--sp-8)));
+  width: min(76rem, calc(100vw - var(--sp-8)));
   max-width: calc(100vw - var(--sp-8));
   /* fit-content, not auto: a modal dialog is inset 0, and an auto height there
      solves the position equation by stretching to the max instead of hugging
@@ -781,8 +781,8 @@ aside .cart-item .campaign-old-price-container {
    to grow into it before anything has to move. */
 .aaas-drawer-inner {
   display: grid;
-  grid-template-columns: 28rem minmax(0, 1fr);
-  min-height: min(36rem, 72vh);
+  grid-template-columns: 30rem minmax(0, 1fr);
+  min-height: min(50rem, 82vh);
   max-height: 90vh;
 }
 
@@ -804,7 +804,7 @@ aside .cart-item .campaign-old-price-container {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--sp-4);
-  padding: var(--sp-5) var(--sp-6) var(--sp-3);
+  padding: var(--sp-6) var(--sp-8) var(--sp-3);
 }
 
 .aaas-drawer-head h2 {
@@ -837,7 +837,7 @@ aside .cart-item .campaign-old-price-container {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 0 var(--sp-6) var(--sp-6);
+  padding: 0 var(--sp-8) var(--sp-8);
 }
 
 .aaas-lede {
@@ -896,8 +896,10 @@ aside .cart-item .campaign-old-price-container {
    argues, --aaas-fs-small for the notes that qualify it. Only the eyebrow, the
    headline and the amount step outside them. */
 .aaas-drawer-body {
-  --aaas-fs-body: 1.4rem;
-  --aaas-fs-small: 1.2rem;
+  /* a step up from the 1.4rem the panel used when it was half this size: in a
+     taller frame the old size read as a caption rather than as the text. */
+  --aaas-fs-body: 1.6rem;
+  --aaas-fs-small: 1.3rem;
 }
 
 .aaas-drawer-eyebrow {
@@ -909,12 +911,20 @@ aside .cart-item .campaign-old-price-container {
   color: var(--color-text-secondary);
 }
 
+/* a reading measure of its own: across the wider panel the line runs long
+   enough to lose the eye on the return. Scoped to the drawer, so the success
+   and account ledes keep theirs. */
+.aaas-drawer-body .aaas-lede {
+  max-width: 46ch;
+  margin-bottom: var(--sp-5);
+}
+
 .aaas-drawer-body h2 {
   margin: 0 0 var(--sp-4);
   /* the shop centres every h2 by default; this one sets the column's left edge */
   text-align: left;
   font-family: var(--font-display);
-  font-size: 2.4rem;
+  font-size: 3rem;
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: -.015em;
@@ -1749,7 +1759,9 @@ aside .cart-item .campaign-old-price-container {
 
   /* One column on a phone, and the picture goes: the panel has to stay one
      screen, and a photo above the copy would push the terms off it. */
-  .aaas-drawer-inner { grid-template-columns: minmax(0, 1fr); max-height: 90vh; }
+  /* the floor exists to keep the picture column from dictating the height; with
+     the picture gone the panel should hug its copy instead of padding it out. */
+  .aaas-drawer-inner { grid-template-columns: minmax(0, 1fr); min-height: 0; max-height: 90vh; }
 
   .aaas-drawer-art { display: none; }
 
