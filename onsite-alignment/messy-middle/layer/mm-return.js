@@ -59,21 +59,21 @@
       return { label: 'Neue Werke', html: `
         <div class="mm-bubble-arts">${n.works.slice(0, 3).map(w => thumb(w.url, w.thumb, w.title, 'new')).join('')}</div>
         <a class="mm-bubble-copy" href="${B.esc(n.href)}" data-mm="artist">
-          <span class="mm-bubble-label">${n.works.length} neue Editionen</span>
           <span class="mm-bubble-title">Neue Werke von ${B.esc(artist).replace(/ /g, ' ')}</span>
+          <span class="mm-bubble-label">${n.works.length} neue Editionen</span>
         </a>
         <a class="mm-bubble-link" href="${B.esc(n.href)}" data-mm="artist">Ansehen</a>` };
     }
     const href = B.restoreUrl(c);
+    // the last work first, then the others viewed; each opens in the size and frame chosen last
+    const arts = works.slice(0, 4).map((w, i) => thumb(B.restoreUrl(w), w.thumb || w.image, w.title, i ? 'recent_thumb' : 'work')).join('');
     return { label: 'Weiter, wo du aufgehört hast', html: `
-      ${thumb(href, c.thumb || c.image, c.title, 'work')}
-      <div class="mm-bubble-text">
-        <a class="mm-bubble-copy" href="${B.esc(href)}" data-mm="work">
-          <span class="mm-bubble-label">Weiter, wo du aufgehört hast</span>
-          <span class="mm-bubble-title">${B.esc(c.title)}</span>
-        </a>
-        <a class="mm-bubble-link" href="/wishlist/?mm-tab=recent" data-mm="recent">Zuletzt angesehen (${works.length})</a>
-      </div>` };
+      <div class="mm-bubble-arts">${arts}</div>
+      <a class="mm-bubble-copy" href="${B.esc(href)}" data-mm="work">
+        <span class="mm-bubble-title">Weiter, wo du aufgehört hast</span>
+        <span class="mm-bubble-label">${B.esc(c.title)}, ${B.esc(c.artist)}</span>
+      </a>
+      <a class="mm-bubble-link" href="/wishlist/?mm-tab=recent" data-mm="recent">Zuletzt angesehen (${works.length})</a>` };
   }
 
   // the visible wish list heart: desktop and phones have their own header
