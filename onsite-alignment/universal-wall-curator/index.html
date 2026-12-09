@@ -820,6 +820,20 @@ img.is-round { border-radius: 50%; }
   .panel-show-meta:empty { display: none; }
   html.embed .panel-show { right: 66px; }
 }
+
+/* Strip suggestion card: framed thumbs fit the image box, actions stay inside */
+.suggest-card { flex-basis: 344px; }
+.suggest-card .strip-img { --inner: 136px; flex: 0 0 124px; width: 124px; height: 156px; min-height: 0; align-self: flex-start; }
+.suggest-card .strip-img > .drawn.is-thumb { height: auto; width: min(100%, calc(var(--inner) * var(--ar, 1))); }
+.suggest-card .strip-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.suggest-card .suggest-hang { flex: 1; }
+.suggest-card .suggest-next { flex: 0 0 36px; width: 36px; padding: 0; justify-content: center; }
+.suggest-card .suggest-next span { display: none; }
+@media (max-width: 899px) {
+  .suggest-card { flex-basis: 260px; }
+  .suggest-card .strip-img { --inner: 84px; flex-basis: 80px; width: 80px; height: 96px; padding: 6px; }
+  .suggest-card .suggest-next { flex-basis: 40px; width: 40px; }
+}
 </style>
 
 <header class="chrome">
@@ -1582,7 +1596,7 @@ const SETS = {
     if (option.draw) {
       const inner = option.ow - 2 * option.draw.profile;
       const style = `--fr:${option.draw.hex};--fw:${(option.draw.profile / option.ow) * 100}%;--mx:${(((option.ow - option.iw) / 2 - option.draw.profile) / inner) * 100}%;--my:${(((option.oh - option.ih) / 2 - option.draw.profile) / inner) * 100}%`;
-      return `<span class="drawn${thumb ? ' is-thumb' : ''}" style="${style};aspect-ratio:${option.ow}/${option.oh}"><span class="mat"><img alt="" draggable="false" src="${work.img}"></span></span>`;
+      return `<span class="drawn${thumb ? ' is-thumb' : ''}" style="${style};aspect-ratio:${option.ow}/${option.oh};--ar:${option.ow / option.oh}"><span class="mat"><img alt="" draggable="false" src="${work.img}"></span></span>`;
     }
     return `<img alt="" draggable="false"${work.round ? ' class="is-round"' : ''} src="${work.img}">`;
   }
@@ -2473,6 +2487,7 @@ const SETS = {
     next.type = 'button';
     next.disabled = list.length < 2;
     next.setAttribute('aria-label', 'Anderen Vorschlag zeigen');
+    next.title = 'Anderer Vorschlag';
     next.addEventListener('click', () => nextSuggestion(list));
     card.querySelector('.suggest-actions').append(hang, next);
     return card;
