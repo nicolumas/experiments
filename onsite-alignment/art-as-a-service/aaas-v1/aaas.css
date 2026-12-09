@@ -85,23 +85,6 @@
 
 .aaas-hidden-by-rent { display: none !important; }
 
-/* Express in rent mode: present but visibly out of reach. Dimmed rather than
-   removed, so switching the mode does not pull a block out from above the form
-   and move the step under the cursor.
-
-   Greyscale carries the "not available" on its own; opacity only has to take
-   the edge off. At .35 the wordmarks washed out completely and the buttons read
-   as empty grey placeholders rather than as the express options you cannot use
-   right now. */
-.aaas-express-off .payment-buttons {
-  opacity: .6;
-  filter: grayscale(1);
-}
-
-/* The header carries the reason in this state, so it stays fully legible
-   while the buttons below it are the thing that reads as unavailable. */
-.aaas-express-off header { color: var(--color-text-secondary); }
-
 /* The shop centres headings, which my panels inherit: the artwork title sat
    centred above left-aligned meta. Left-align every heading the layer owns. */
 .aaas-card-title,
@@ -970,30 +953,38 @@ aside .cart-item .campaign-old-price-container {
 
 /* The promises read as small print at the shop's 11px secondary grey, which is
  * the right weight when they sit mid-drawer. At the foot they are the last
- * thing read, so they carry the body size and the primary ink, with the tick
- * a shade heavier. */
+ * thing read, so they carry a body size and the primary ink, with the tick a
+ * shade heavier.
+ *
+ * The vendored sheet gives the list its own inline padding, which it needs
+ * while it is a direct child of the container. Inside .cart-overlay-bottom
+ * that padding lands on top of the block's own and pushed the ticks a further
+ * 2rem in from the CTA above them. */
 .cart-overlay .cart-overlay-container.has-totals.variant-b .cart-overlay-usps {
   gap: var(--sp-2);
+  padding-inline: 0;
 }
 
 .cart-overlay .cart-overlay-container.has-totals.variant-b .cart-overlay-usps li {
   color: var(--color-text-primary);
-  font-size: 1.3rem;
+  font-size: 1.5rem;
   line-height: 1.5;
 }
 
+/* The vendored sheet sets content:"✓", a text glyph that each platform draws
+ * in its own hand and that reads as an emoji tick on macOS. A masked SVG is
+ * drawn here instead: 1.75px stroke, rounded caps, and it takes its colour
+ * from the rule rather than from the font. */
 .cart-overlay .cart-overlay-container.has-totals.variant-b .cart-overlay-usps li::before {
-  font-family: var(--font-body-bold);
-  font-size: 1.4rem;
+  content: "";
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.35rem;
+  background-color: var(--color-text-primary);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5 9 17.5 20 6.5'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5 9 17.5 20 6.5'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
-/* With the express buttons gone in Art as a Service, the vendored sheet's
- * :not(:has(+ .express-payment .btn-express-payment:not(.disabled))) rule
- * would hide the line carrying the reason along with them. !important rather
- * than out-weighing it: the :has() argument's three classes put that selector
- * at a specificity this file cannot match without repeating classes. */
-.cart-overlay .cart-overlay-container.has-totals.variant-b
-  .express-payment-divider.aaas-express-off { display: flex !important; }
 
 /* The drawer itself is the shop's own cart-overlay.css, vendored unmodified
  * and linked ahead of this file. Nothing here restyles it; the rules below
@@ -1806,3 +1797,13 @@ aside .cart-item .campaign-old-price-container {
 
 .aaas-scope .aaas-link { font-size: inherit; }
 
+
+/* The fly-out's only remaining action while the copy is a placeholder: a way
+ * through to the full terms. */
+.aaas-drawer-more { margin: 0; }
+.aaas-drawer-more a {
+  font-size: var(--aaas-fs-body, 1.4rem);
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}

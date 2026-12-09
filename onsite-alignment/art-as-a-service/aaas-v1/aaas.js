@@ -285,70 +285,33 @@
   /* ---------- conditions drawer (short, scannable) ---------- */
 
   function openConditions() {
-    /* The fly-out opens from the checkout too, where there is no PDP price to
-     * read. With an empty cart there is no price anywhere, and quoting zero
-     * printed "€ 0,00 / Monat" and an ownedFromMonth of NaN, because the buyout
-     * divides by the monthly. Quote the whole cart, and when nothing is in it
-     * leave the amount out rather than inventing one. */
-    var lines = cartLines();
-    var q = document.querySelector('.pdp-price-container')
-      ? pdpQuote()
-      : (lines.length ? cartQuote() : null);
     var old = document.getElementById('aaas-drawer');
     if (old) old.remove();
 
     var d = el('dialog', 'aaas-drawer');
     d.id = 'aaas-drawer';
     d.setAttribute('aria-labelledby', 'aaas-drawer-title');
+    /* Placeholder copy: the real wording and its position in the flow are still
+     * open, so the panel holds a headline, one paragraph and a way through to
+     * the full terms, and nothing that would have to be unpicked later. */
     d.innerHTML =
       '<div class="aaas-drawer-inner">' +
-        // Desktop only, hidden on a phone where the panel has to stay one
-        // screen. Shows what the service is before the terms explain it: the
-        // work already hanging, and the next one arriving in its box.
-        '<img class="aaas-drawer-art" src="img/aaas-room.jpg" alt="Eine Edition ' +
-          'h\u00e4ngt im Wohnraum, daneben wird eine zweite aus der LUMAS Box ' +
-          'ausgepackt." loading="lazy" width="760" height="1282">' +
+        // Desktop only, hidden on a phone where the panel has to stay one screen
+        '<img class="aaas-drawer-art" src="img/aaas-gallery.webp" alt="Zwei ' +
+          'Besucher betrachten eine Edition in einer LUMAS Galerie." ' +
+          'loading="lazy" width="1086" height="1264">' +
         '<div class="aaas-drawer-main">' +
         '<div class="aaas-drawer-head">' +
           '<p class="aaas-drawer-eyebrow">Art as a Service</p>' +
           '<button type="button" class="aaas-close" aria-label="Schlie\u00dfen">&times;</button>' +
         '</div>' +
         '<div class="aaas-drawer-body">' +
-          '<h2 id="aaas-drawer-title">Erst erleben, dann entscheiden.</h2>' +
-          '<p class="aaas-lede">Deine Edition h\u00e4ngt vom ersten Tag an bei dir: ' +
-            'handsigniert, fertig zum Aufh\u00e4ngen. Du zahlst monatlich und h\u00e4ltst ' +
-            'dir alle Optionen offen.</p>' +
-          // no cart, no amount: the explainer still reads, a figure would lie
-          (q ? '<div class="aaas-offer-figure"><b>' + money(q.monthly) + '</b><span>/ Monat</span></div>' : '') +
-          '<p class="aaas-figure-note">Kein Kaufpreis vorab, die erste Zahlung ist bei ' +
-            'Bestellung f\u00e4llig. ' + Math.round(TERMS.credit * 100) + ' % jeder Zahlung ' +
-            'werden auf den Kaufpreis angerechnet.</p>' +
-          '<p class="aaas-decide">Nach ' + TERMS.months + ' Monaten entscheidest du:</p>' +
-          '<dl class="aaas-choices">' +
-            '<dt>Behalten</dt><dd>Deine Zahlungen flie\u00dfen in den Kaufpreis ein.</dd>' +
-            '<dt>Tauschen</dt><dd>W\u00e4hle eine andere Edition.</dd>' +
-            '<dt>Zur\u00fcckgeben</dt><dd>Du schickst das Werk zur\u00fcck.</dd>' +
-          '</dl>' +
-          // Of the two candidate ownership rules, the prototype states the one
-          // its own arithmetic produces: at 80 % credit the buyout reaches zero
-          // in month 34, which is what the PDP detail block already says. The
-          // 36-month reading stays a question for the epic, not a second answer
-          // in the UI.
-          //
-          // The terms also absorb the old footer's one line. Nothing here is
-          // actionable, so a bordered foot was 80px of chrome around a sentence
-          // that belongs with the other qualifiers.
-          '<p class="aaas-terms">Mindestlaufzeit ' + TERMS.months + ' Monate, danach ohne ' +
-            'festes Enddatum. \u00dcbernehmen kannst du jederzeit' +
-            (q ? ', ab Monat ' + q.ownedFromMonth + ' ohne weitere Zahlung' : '') +
-            '. Zahlung per SEPA-Lastschrift oder ' +
-            'Kreditkarte.' +
-            // true on the PDP, where the cart is still ahead; in a checkout the
-            // choice is the switch in the summary beside this panel
-            (document.querySelector('.pdp-price-container')
-              ? ' Art as a Service w\u00e4hlst du sp\u00e4ter im Warenkorb, f\u00fcr deine ganze Bestellung.'
-              : '') +
-            '</p>' +
+          '<h2 id="aaas-drawer-title">Lorem ipsum dolor sit amet</h2>' +
+          '<p class="aaas-lede">Lorem ipsum dolor sit amet, consetetur sadipscing elitr, ' +
+            'sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam ' +
+            'erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea ' +
+            'rebum, stet clita kasd gubergren.</p>' +
+          '<p class="aaas-drawer-more"><a href="#">Zur vollst\u00e4ndigen \u00dcbersicht</a></p>' +
         '</div>' +
         '</div>' +
       '</div>';
@@ -477,13 +440,12 @@
           '</div>' +
 
           /* Express cannot carry a recurring mandate, so in Art as a Service
-           * the buttons go altogether and only the reason is left standing in
-           * the rule. The vendored sheet hides that rule unless a live
-           * .btn-express-payment follows it, so aaas.css keeps this one on. */
-          '<div class="express-payment-divider' + (renting ? ' aaas-express-off' : '') + '"><span>' +
-            (renting ? 'Express-Zahlarten sind für Art as a Service nicht verfügbar' : 'oder') +
-          '</span></div>' +
+           * the block goes and the "oder" rule with it: the rule has nothing
+           * left to divide, and a line naming what is missing only draws the
+           * eye to it. Buy mode keeps live's shape, where the vendored sheet
+           * shows the rule because enabled .btn-express-payment follow it. */
           (renting ? '' :
+            '<div class="express-payment-divider"><span>oder</span></div>' +
             '<div class="express-payment">' +
               '<button type="button" class="aaas-express-btn btn-express-payment" data-brand="apple-pay" aria-label="Apple Pay">' +
                 '<span class="aaas-express-word">&#63743; Pay</span></button>' +
@@ -1315,7 +1277,6 @@
       if (head && head.dataset.aaasLabel != null) head.textContent = head.dataset.aaasLabel;
       var box = ex.querySelector('.payment-buttons');
       if (box) box.removeAttribute('inert');
-      ex.classList.remove('aaas-express-off');
     });
 
     /* Google and Facebook sign-in, and the "oder" rule above them. */
