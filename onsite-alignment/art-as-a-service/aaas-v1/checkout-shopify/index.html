@@ -635,15 +635,13 @@ function ratingCompact(){
   </div>`;
 }
 function express(){
-  /* Express skips the payment step, so it cannot carry a recurring mandate.
-   * The block stays in place, dimmed and inert, with the reason in its own
-   * label: removing it made the step jump at the moment of switching. */
-  const off = state.aaas;
-  return `<div class="section${off?' aaasExpressOff':''}" style="gap:16px">
-    <div class="expressLabel">${off
-      ? 'Express-Zahlarten sind für Art as a Service nicht verfügbar.'
-      : 'Express Checkout'}</div>
-    <div class="expressBtns"${off?' inert':''}>
+  /* Express skips the payment step, so it cannot carry a recurring mandate and
+   * has no place in Art as a Service: the block goes, and oder() drops the
+   * rule that divided it from the form. */
+  if (state.aaas) return '';
+  return `<div class="section" style="gap:16px">
+    <div class="expressLabel">Express Checkout</div>
+    <div class="expressBtns">
       <button class="xbtn paypal" data-act="expressPay" data-method="PayPal"><img src="${A}pay-paypal.png" alt="PayPal"></button>
       <button class="xbtn applepay" data-act="expressPay" data-method="Apple Pay"><img src="${A}pay-applepay.png" alt="Apple Pay"></button>
       <button class="xbtn amazonpay" data-act="expressPay" data-method="Amazon Pay">
@@ -655,7 +653,7 @@ function express(){
     </div>
   </div>`;
 }
-function oder(){ return `<div class="oder">ODER</div>`; }
+function oder(){ return state.aaas ? '' : `<div class="oder">ODER</div>`; }
 
 function contact(){
   if(state.loggedIn){

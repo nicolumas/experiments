@@ -1296,31 +1296,34 @@
       n.classList.toggle('aaas-hidden-by-rent', renting);
     });
 
-    /* The express buttons skip the payment step entirely, so they cannot carry a
-     * recurring SEPA mandate and are not available for Art as a Service. They
-     * stay on the page rather than being removed: pulling a block out from above
-     * the form made the whole step jump under the cursor at the moment of
-     * switching. Dimmed and inert, with a line saying why, the step holds still
-     * and the absence is explained instead of just happening. */
+    /* Express skips the payment step entirely, so it cannot carry a recurring
+     * SEPA mandate and has no place in Art as a Service. The block goes, along
+     * with the "oder" rule that divides it from the form. Social sign-in goes
+     * with it: both are shortcuts past the step where the mandate is given. */
     document.querySelectorAll('section.spc-express').forEach(function (ex) {
-      ex.classList.toggle('aaas-express-off', renting);
+      ex.classList.toggle('aaas-hidden-by-rent', renting);
 
-      var box = ex.querySelector('.payment-buttons');
-      // inert takes the buttons out of the tab order and stops clicks, which a
-      // dimmed appearance on its own would not
-      if (box) {
-        if (renting) box.setAttribute('inert', ''); else box.removeAttribute('inert');
+      // the rule between express and the form below it has nothing left to
+      // divide once the block is gone
+      var rule = ex.nextElementSibling;
+      if (rule && rule.classList.contains('separator')) {
+        rule.classList.toggle('aaas-hidden-by-rent', renting);
       }
 
-      // The block's own header carries the reason, rather than a line added
-      // underneath: an extra line is an extra 32px, and the point of keeping
-      // the block was that nothing moves.
+      // the header's old wording is restored for the way back to buying
       var head = ex.querySelector('header');
-      if (head) {
-        if (head.dataset.aaasLabel == null) head.dataset.aaasLabel = head.textContent;
-        head.textContent = renting
-          ? 'Express-Zahlarten sind f\u00fcr Art as a Service nicht verf\u00fcgbar.'
-          : head.dataset.aaasLabel;
+      if (head && head.dataset.aaasLabel != null) head.textContent = head.dataset.aaasLabel;
+      var box = ex.querySelector('.payment-buttons');
+      if (box) box.removeAttribute('inert');
+      ex.classList.remove('aaas-express-off');
+    });
+
+    /* Google and Facebook sign-in, and the "oder" rule above them. */
+    document.querySelectorAll('.spc-oauth-buttons').forEach(function (grid) {
+      grid.classList.toggle('aaas-hidden-by-rent', renting);
+      var rule = grid.previousElementSibling;
+      if (rule && rule.classList.contains('separator')) {
+        rule.classList.toggle('aaas-hidden-by-rent', renting);
       }
     });
 
