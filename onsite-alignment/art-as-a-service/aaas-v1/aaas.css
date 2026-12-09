@@ -968,6 +968,25 @@ aside .cart-item .campaign-old-price-container {
  * renders its own .backdrop when it opens, which the capture already styles. */
 .cart-overlay:not(dialog)::before { content: none; }
 
+/* The promises read as small print at the shop's 11px secondary grey, which is
+ * the right weight when they sit mid-drawer. At the foot they are the last
+ * thing read, so they carry the body size and the primary ink, with the tick
+ * a shade heavier. */
+.cart-overlay .cart-overlay-container.has-totals.variant-b .cart-overlay-usps {
+  gap: var(--sp-2);
+}
+
+.cart-overlay .cart-overlay-container.has-totals.variant-b .cart-overlay-usps li {
+  color: var(--color-text-primary);
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+
+.cart-overlay .cart-overlay-container.has-totals.variant-b .cart-overlay-usps li::before {
+  font-family: var(--font-body-bold);
+  font-size: 1.4rem;
+}
+
 /* With the express buttons gone in Art as a Service, the vendored sheet's
  * :not(:has(+ .express-payment .btn-express-payment:not(.disabled))) rule
  * would hide the line carrying the reason along with them. !important rather

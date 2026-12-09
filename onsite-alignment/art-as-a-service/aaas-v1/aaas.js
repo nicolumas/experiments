@@ -458,12 +458,6 @@
           lines.map(function (l) { return cartLineMarkup(l, q, renting); }).join('') +
         '</div>' +
 
-        '<ul class="cart-overlay-usps">' +
-          '<li>Limitierte Auflage mit Echtheitszertifikat</li>' +
-          '<li>Sichere, verschlüsselte Zahlung</li>' +
-          '<li>Persönliche Beratung in unseren Galerien</li>' +
-        '</ul>' +
-
         '<div class="cart-overlay-bottom">' +
           // the choice sits with the money it changes, above the totals
           '<div class="aaas-cart-mode">' +
@@ -496,6 +490,15 @@
               '<button type="button" class="aaas-express-btn btn-express-payment" data-brand="paypal" aria-label="PayPal">' +
                 '<span class="aaas-express-word">PayPal</span></button>' +
             '</div>') +
+
+          /* The three promises close the drawer rather than interrupt it: they
+           * answer what is still open once the price and the ways to pay have
+           * been read, so they sit under the express block, not above it. */
+          '<ul class="cart-overlay-usps">' +
+            '<li>Signiert &amp; limitiert, mit Zertifikat</li>' +
+            '<li>Liebe es oder gib es zurück, 60 Tage lang</li>' +
+            '<li>Versichert versandt in der Art Security Box</li>' +
+          '</ul>' +
         '</div>' +
       '</div>';
 
