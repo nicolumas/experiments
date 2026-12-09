@@ -248,6 +248,17 @@
 html.scroll-locked .aaas-style-switch,
 body:has(dialog[open]) .aaas-style-switch { display: none; }
 
+/* On a phone the switch is 218px of a 390px screen, parked over whatever the
+   page has at the bottom edge. It is a demo control, so it gives way: tighter
+   padding and one step less tracking take it to roughly a third of the width. */
+@media (max-width: 760px) {
+  .aaas-sale-switch button {
+    padding: var(--sp-2);
+    font-size: 1.1rem;
+    letter-spacing: .04em;
+  }
+}
+
 html.scroll-locked .aaas-sale-switch,
 body:has(dialog[open]) .aaas-sale-switch { display: none; }
 
@@ -384,6 +395,12 @@ aside .cart-item .campaign-old-price-container {
 /* The live monthly is marked by weight alone, at the same size as the sentence
    it sits in. Giving it its own size made a fourth step in a block that only
    needs two. */
+/* The amount holds together: it is one figure, and a break inside it reads as
+   two prices. The label may break away from it, which is the one place in the
+   sentence where a new line still makes sense. */
+.aaas-offer-amount { white-space: nowrap; }
+.aaas-offer-label { white-space: nowrap; }
+
 .aaas-offer b {
   font-family: var(--font-body-bold);
   font-weight: 400;
@@ -406,6 +423,14 @@ aside .cart-item .campaign-old-price-container {
 }
 
 .aaas-offer-link:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+
+/* Two steps down at phone width. At 1.7rem the sentence ran 378px into 370 and
+   broke; at 1.6 it fitted to the pixel, which is not a fit. 1.5 leaves real
+   slack at 390 and still holds at 375; below that it breaks after the colon,
+   which is the only break the spans above allow. */
+@media (max-width: 760px) {
+  .aaas-offer { font-size: 1.5rem; }
+}
 
 /* the fly-out leads with the amount, once */
 .aaas-offer-figure {

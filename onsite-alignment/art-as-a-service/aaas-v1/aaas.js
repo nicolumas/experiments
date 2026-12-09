@@ -800,10 +800,15 @@
       ? '<b>' + money(q.monthly) + '</b> statt <s>' + money(q.listMonthly) + '</s>'
       : '<b>' + money(q.monthly) + '</b>';
 
+    /* Label and amount are separate spans so the line breaks where it means
+     * something. Left to itself at phone width it broke inside the amount and
+     * left "Monat" alone on a line; now the only break is after the colon. */
     return '<div class="aaas-offer">' +
-      '<span class="aaas-offer-text">oder <button type="button" class="aaas-offer-link" ' +
-        'id="aaas-open">Art as a Service</button>: ' + amount +
-        ' im Monat</span>' +
+      '<span class="aaas-offer-text">' +
+        '<span class="aaas-offer-label">oder <button type="button" ' +
+          'class="aaas-offer-link" id="aaas-open">Art as a Service</button>:</span> ' +
+        '<span class="aaas-offer-amount">' + amount + ' im Monat</span>' +
+      '</span>' +
     '</div>';
   }
 
