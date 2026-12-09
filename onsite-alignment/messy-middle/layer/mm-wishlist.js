@@ -15,8 +15,9 @@
  */
 (function () {
   const B = window.MM;
-  const root = document.querySelector('[data-mm-wishlist]');
-  if (!B || !root || !B.on('works')) return;
+  // production's Vue app re-renders the page after mount: find the container afresh and handle clicks on the document
+  const root = () => document.querySelector('[data-mm-wishlist]');
+  if (!B || !root() || !B.on('works')) return;
   const qs = new URLSearchParams(location.search);
   const CURATOR = 'https://nicolumas.github.io/experiments/onsite-alignment/universal-wall-curator/?start=recent';
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>';
@@ -83,12 +84,15 @@
     const nRecent = recent().length;
     const nKept = B.wish().length;
     const tabBtn = (key, label, n) => `<button type="button" role="tab" class="mm-wl-tab" data-mm-tab="${key}" aria-selected="${tab === key}">${label} <span class="mm-wl-count" data-mm-count="${key}">${n}</span></button>`;
-    root.innerHTML = `<section class="header mm-wl-head"><h1>Wunschliste</h1></section>
+    const el = root();
+    if (!el) return;
+    el.innerHTML = `<section class="header mm-wl-head"><h1>Wunschliste</h1></section>
       <div class="mm-wl-tabs" role="tablist" aria-label="Wunschliste">${tabBtn('list', 'Gemerkt', nKept)}${tabBtn('recent', 'Zuletzt angesehen', nRecent)}</div>
       <div class="mm-wl-panel" role="tabpanel" data-mm-panel="${tab}">${panel()}</div>`;
   }
 
-  root.addEventListener('click', e => {
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-mm-wishlist]')) return;
     const t = e.target.closest('[data-mm-tab]');
     if (t) {
       tab = t.dataset.mmTab;
@@ -107,7 +111,7 @@
       const on = B.toggleWish(c);
       if (tab === 'recent') {   // stays in place on this tab; only the counts move
         heart.setAttribute('aria-pressed', String(on));
-        root.querySelector('[data-mm-count="list"]').textContent = String(B.wish().length);
+        root().querySelector('[data-mm-count="list"]').textContent = String(B.wish().length);
       } else render();
       return;
     }
