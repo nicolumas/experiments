@@ -11,7 +11,7 @@
  * /wishlist/ in the static copy is the homepage shell with an empty main; this fills it the way production's page
  * looks with works on it (cards from Catalog/catalog/partials/product.twig, isWishlist). ?mm-tab=recent opens the
  * "Zuletzt angesehen" tab. Both tabs open their works on the wall in the Wall Curator, a separate tool (?works=);
- * the kept tab also keeps production's sharing row (WishlistShare.vue) and AI Advisor banner.
+ * both share their works with production's sharing row (WishlistShare.vue); the kept tab keeps the AI Advisor banner.
  */
 (function () {
   const B = window.MM;
@@ -67,18 +67,20 @@
     <div class="advisor-banner-action"><button class="btn advisor-compare" type="button">An meiner Wand vergleichen</button></div>
   </div>`;
 
-  // production's sharing row under the title (WishlistShare.vue + ShareUrl.vue), for the kept works
-  const SHARE_TEXT = 'Von mir kuratiert: Meine LUMAS Highlights';
-  const shareUrl = () => 'https://www.lumas.de/artworks/?l=' + btoa(B.wish().map(c => c.sku).join('|'));
-  const SHARE = `<div class="wishlist-share"><div class="actions">
-      <p class="sub-title">Deine Favoriten teilen:</p>
+  // production's sharing row under the title (WishlistShare.vue + ShareUrl.vue), for the works of the open tab;
+  // the same /artworks/?l= list link production shares for the wish list
+  const tabWorks = () => (tab === 'recent' ? recent() : B.wish());
+  const shareText = () => (tab === 'recent' ? 'Gerade angesehen: Werke bei LUMAS' : 'Von mir kuratiert: Meine LUMAS Highlights');
+  const shareUrl = () => 'https://www.lumas.de/artworks/?l=' + btoa(tabWorks().map(c => c.sku).join('|'));
+  const share = () => `<div class="wishlist-share"><div class="actions">
+      <p class="sub-title">${tab === 'recent' ? 'Zuletzt angesehen teilen:' : 'Deine Favoriten teilen:'}</p>
       <div class="share-buttons-wrapper"><div class="share-buttons-holder">
         <button type="button" class="st-custom-button facebook" data-mm-share="facebook" title="Facebook"><span class="sr-only">Facebook teilen</span></button>
         <button type="button" class="st-custom-button email" data-mm-share="email" title="Email"><span class="sr-only">Email teilen</span></button>
         <button type="button" class="st-custom-button whatsapp" data-mm-share="whatsapp" title="WhatsApp"><span class="sr-only">WhatsApp teilen</span></button>
         <button type="button" class="st-custom-button link" data-mm-share="link" title="Link kopieren"><svg viewBox="0 0 20 20" fill="none"><path d="M3.25 10a2.59 2.59 0 0 1 2.58-2.58h3.34V5.83H5.83a4.17 4.17 0 0 0 0 8.34h3.34v-1.59H5.83A2.59 2.59 0 0 1 3.25 10Zm3.42.83h6.66V9.17H6.67v1.66Zm7.5-5h-3.34v1.59h3.34a2.59 2.59 0 0 1 0 5.16h-3.34v1.59h3.34a4.17 4.17 0 0 0 0-8.34Z" fill="#1A1814"/></svg><span class="sr-only">Link kopieren</span></button>
       </div></div>
-      <button class="btn btn-secondary" type="button" data-mm-share="save"><svg viewBox="0 0 20 20" fill="none"><path d="M14.1667 2.5H4.16667C3.24167 2.5 2.5 3.25 2.5 4.16667V15.8333C2.5 16.75 3.24167 17.5 4.16667 17.5H15.8333C16.75 17.5 17.5 16.75 17.5 15.8333V5.83333L14.1667 2.5ZM10 15.8333C8.61667 15.8333 7.5 14.7167 7.5 13.3333C7.5 11.95 8.61667 10.8333 10 10.8333C11.3833 10.8333 12.5 11.95 12.5 13.3333C12.5 14.7167 11.3833 15.8333 10 15.8333ZM12.5 7.5H4.16667V4.16667H12.5V7.5Z" fill="#1A1814"/></svg><span>Wunschliste speichern</span></button>
+      ${tab === 'list' ? `      <button class="btn btn-secondary" type="button" data-mm-share="save"><svg viewBox="0 0 20 20" fill="none"><path d="M14.1667 2.5H4.16667C3.24167 2.5 2.5 3.25 2.5 4.16667V15.8333C2.5 16.75 3.24167 17.5 4.16667 17.5H15.8333C16.75 17.5 17.5 16.75 17.5 15.8333V5.83333L14.1667 2.5ZM10 15.8333C8.61667 15.8333 7.5 14.7167 7.5 13.3333C7.5 11.95 8.61667 10.8333 10 10.8333C11.3833 10.8333 12.5 11.95 12.5 13.3333C12.5 14.7167 11.3833 15.8333 10 15.8333ZM12.5 7.5H4.16667V4.16667H12.5V7.5Z" fill="#1A1814"/></svg><span>Wunschliste speichern</span></button>` : ''}
     </div></div>`;
 
   const wallRow = (note, works) => `<div class="mm-wl-intro">
@@ -105,7 +107,7 @@
     const tabBtn = (key, label, n) => `<button type="button" role="tab" class="mm-wl-tab" data-mm-tab="${key}" aria-selected="${tab === key}">${label} <span class="mm-wl-count" data-mm-count="${key}">${n}</span></button>`;
     const el = root();
     if (!el) return;
-    el.innerHTML = `<section class="header mm-wl-head"><h1>Wunschliste</h1>${tab === 'list' && nKept ? SHARE : ''}</section>
+    el.innerHTML = `<section class="header mm-wl-head"><h1>Wunschliste</h1>${(tab === 'list' ? nKept : nRecent) ? share() : ''}</section>
       <div class="mm-wl-tabs" role="tablist" aria-label="Wunschliste">${tabBtn('list', 'Gemerkt', nKept)}${tabBtn('recent', 'Zuletzt angesehen', nRecent)}</div>
       <div class="mm-wl-panel" role="tabpanel" data-mm-panel="${tab}">${panel()}</div>`;
   }
@@ -145,10 +147,10 @@
   function shareWith(btn) {
     const how = btn.dataset.mmShare;
     const url = shareUrl();
-    B.track('wish_share', { mm_how: how, mm_count: B.wish().length });
-    if (how === 'facebook') window.open(`https://www.facebook.com/sharer.php?t=${encodeURIComponent(SHARE_TEXT)}&u=${encodeURIComponent(url)}`, '_blank', 'noopener');
-    if (how === 'whatsapp') window.open(`https://wa.me/?text=${encodeURIComponent(SHARE_TEXT)} ${encodeURIComponent(url)}`, '_blank', 'noopener');
-    if (how === 'email') location.href = `mailto:?subject=${encodeURIComponent(SHARE_TEXT)}&body=${encodeURIComponent(url)}`;
+    B.track('wish_share', { mm_how: how, mm_tab: tab, mm_count: tabWorks().length });
+    if (how === 'facebook') window.open(`https://www.facebook.com/sharer.php?t=${encodeURIComponent(shareText())}&u=${encodeURIComponent(url)}`, '_blank', 'noopener');
+    if (how === 'whatsapp') window.open(`https://wa.me/?text=${encodeURIComponent(shareText())} ${encodeURIComponent(url)}`, '_blank', 'noopener');
+    if (how === 'email') location.href = `mailto:?subject=${encodeURIComponent(shareText())}&body=${encodeURIComponent(url)}`;
     if (how === 'link') {
       navigator.clipboard?.writeText(url).catch(() => {});
       const wrap = btn.closest('.share-buttons-wrapper');
