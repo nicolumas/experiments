@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<script src="../assets/gate.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMAS · Wunschliste: Rückmeldungen</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1C1A18;--muted:#5A5752;--line:#E2D8CC;--raised:#F7F1E9;--page:#FFFFFF;--sans:'Archivo',-apple-system,sans-serif;--ease:cubic-bezier(0.23,1,0.32,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--ink);background:#EDE7DF;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 18px;background:var(--page);border-bottom:1px solid var(--line);font-size:13px}
+.bar h1{font-size:14px;font-weight:700;letter-spacing:.01em;margin-right:6px}
+.group{display:flex;align-items:center;gap:8px}
+.group > span{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--raised)}
+.seg button{font:inherit;font-size:13px;border:0;background:transparent;color:var(--ink);padding:5px 12px;border-radius:999px;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button:focus-visible,.sr-toggle:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sr-toggle{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--page);border-radius:999px;padding:6px 12px;cursor:pointer}
+.sr-toggle[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stage{flex:1;position:relative;display:flex;justify-content:center;overflow:auto;padding:0}
+.stage.framed{padding:24px 0}
+.frame{border:0;background:#fff;width:100%;height:100%;display:block}
+.stage.framed .frame{box-shadow:0 18px 60px -18px rgba(28,26,24,.35);border-radius:28px;height:calc(100% - 0px)}
+.sr-panel{position:fixed;right:18px;bottom:18px;width:min(360px,calc(100vw - 36px));max-height:40vh;overflow:auto;background:var(--page);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 60px -18px rgba(28,26,24,.35);padding:14px 16px;font-size:13px}
+.sr-panel h2{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.sr-panel ol{list-style:none;display:grid;gap:8px}
+.sr-panel li{line-height:1.45}
+.sr-panel li b{font-weight:500;color:var(--muted);margin-right:6px}
+@media (max-width:700px){.bar{gap:8px 14px;padding:8px 12px}.bar h1{width:100%}}
+</style>
+</head>
+<body>
+<div class="bar" role="toolbar" aria-label="Prototyp">
+  <h1>Wunschliste: Rückmeldungen</h1>
+  <div class="group"><span>Seite</span><div class="seg" data-key="page">
+    <button data-v="neuheiten">Neuheiten</button><button data-v="wunschliste">Wunschliste</button></div></div>
+  <div class="group"><span>Gerät</span><div class="seg" data-key="view">
+    <button data-v="mouse">Desktop, Maus</button><button data-v="touch">Tablet quer, 1366</button><button data-v="phone">Phone, 390</button></div></div>
+  <div class="group"><span>Speichern</span><div class="seg" data-key="save">
+    <button data-v="ok">klappt</button><button data-v="fail">schlägt fehl</button></div></div>
+  <div class="group"><span>Zwischenablage</span><div class="seg" data-key="clip">
+    <button data-v="allowed">erlaubt</button><button data-v="denied">verweigert</button></div></div>
+  <button class="sr-toggle" type="button" aria-pressed="false">Screenreader</button>
+</div>
+<div class="stage" id="stage"><iframe class="frame" id="frame" title="Prototyp" allow="clipboard-write"></iframe></div>
+<aside class="sr-panel" id="sr" hidden aria-label="Screenreader"><h2>Screenreader</h2><ol id="srlog"></ol></aside>
+<script>
+(() => {
+  const state = Object.assign({ page: 'wunschliste', view: 'mouse', save: 'ok', clip: 'allowed' },
+    Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
+  const frame = document.getElementById('frame');
+  const stage = document.getElementById('stage');
+  const widths = { mouse: '100%', touch: '1366px', phone: '390px' };
+  const render = () => {
+    document.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b =>
+      b.setAttribute('aria-pressed', String(state[seg.dataset.key] === b.dataset.v))));
+    const q = new URLSearchParams({ save: state.save, clip: state.clip, touch: state.view === 'mouse' ? '0' : '1' });
+    frame.src = `${state.page}${state.view === 'phone' ? '-phone' : ''}.html?${q}`;
+    frame.style.width = widths[state.view];
+    frame.style.flex = state.view === 'mouse' ? '1' : '0 0 auto';
+    stage.classList.toggle('framed', state.view === 'phone');
+    history.replaceState(null, '', '#' + new URLSearchParams(state));
+    document.getElementById('srlog').innerHTML = '';
+  };
+  document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state[seg.dataset.key] = b.dataset.v; render();
+  }));
+  const srBtn = document.querySelector('.sr-toggle');
+  srBtn.addEventListener('click', () => {
+    const on = srBtn.getAttribute('aria-pressed') !== 'true';
+    srBtn.setAttribute('aria-pressed', String(on));
+    document.getElementById('sr').hidden = !on;
+  });
+  window.addEventListener('message', e => {
+    const a = e.data && e.data.protoAnnounce; if (!a || a.politeness === 'none') return;
+    const li = document.createElement('li');
+    li.innerHTML = `<b>${a.politeness === 'assertive' ? 'Sofort' : 'Höflich'}</b>`;
+    li.append(a.text);
+    document.getElementById('srlog').prepend(li);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
