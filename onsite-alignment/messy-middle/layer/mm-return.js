@@ -10,9 +10,10 @@
  *   Variants:    control = ?mm=none | bubble (this) + heart mark, wish list tab (mm-works.js, mm-wishlist.js)
  *   Status:      exploration
  *
- * When: once per visit, on any page that is not a product page or the wish list.
- *   - coming back (works from an earlier visit; production's last-seen cookie): on the first page, straight away
- *   - in this visit: on the first page after the B.VIEWS_FOR_RECENT-th product page
+ * When: once per visit, on any page that is not a product page or the wish list. Two versions:
+ *   - coming back (works from an earlier visit; production's last-seen cookie): on the first page, straight away,
+ *     the one work to pick up ("Weiter, wo du aufgehört hast")
+ *   - in this visit: on the first page after the B.VIEWS_FOR_RECENT-th product page, the row of works viewed
  * The bubble flies in, and after a few seconds (or on ×) flies into the wish list heart, where the works now wait.
  * ?mm-hold keeps it in place (demo captures).
  */
@@ -50,7 +51,7 @@
   //   ?mm-return=c  new works by an artist they viewed (an alternative case)
   const arm = qs.get('mm-return') === 'c' ? 'c' : 'a';
 
-  function markup(works) {
+  function markup(works, returning) {
     const c = works[0];
     if (arm === 'c') {
       const artist = works.map(w => w.artist).find(name => NEW_WORKS[name]);
@@ -64,16 +65,27 @@
         </a>
         <a class="mm-bubble-link" href="${B.esc(n.href)}" data-mm="artist">Ansehen</a>` };
     }
+    const all = `<a class="mm-bubble-link" href="/wishlist/?mm-tab=recent" data-mm="recent">Zuletzt angesehen (${works.length})</a>`;
+    // in this visit: the works viewed so far, last first; each opens in the size and frame chosen last
+    if (!returning) {
+      const others = works.length - 1;
+      return { label: 'Zuletzt angesehen', html: `
+        <div class="mm-bubble-arts">${works.slice(0, 4).map((w, i) => thumb(B.restoreUrl(w), w.thumb || w.image, w.title, i ? 'recent_thumb' : 'work')).join('')}</div>
+        <a class="mm-bubble-copy" href="/wishlist/?mm-tab=recent" data-mm="recent">
+          <span class="mm-bubble-title">Deine zuletzt angesehenen Werke</span>
+          <span class="mm-bubble-label">${B.esc(c.title)}${others ? ` und ${others} ${others === 1 ? 'weiteres' : 'weitere'}` : ''}</span>
+        </a>
+        ${all}` };
+    }
+    // coming back: the one work to pick up, in their size and frame
     const href = B.restoreUrl(c);
-    // the last work first, then the others viewed; each opens in the size and frame chosen last
-    const arts = works.slice(0, 4).map((w, i) => thumb(B.restoreUrl(w), w.thumb || w.image, w.title, i ? 'recent_thumb' : 'work')).join('');
     return { label: 'Weiter, wo du aufgehört hast', html: `
-      <div class="mm-bubble-arts">${arts}</div>
+      <div class="mm-bubble-arts">${thumb(href, c.thumb || c.image, c.title, 'work')}</div>
       <a class="mm-bubble-copy" href="${B.esc(href)}" data-mm="work">
         <span class="mm-bubble-title">Weiter, wo du aufgehört hast</span>
         <span class="mm-bubble-label">${B.esc(c.title)}, ${B.esc(c.artist)}</span>
       </a>
-      <a class="mm-bubble-link" href="/wishlist/?mm-tab=recent" data-mm="recent">Zuletzt angesehen (${works.length})</a>` };
+      ${all}` };
   }
 
   // the visible wish list heart: desktop and phones have their own header
@@ -108,7 +120,8 @@
     if (!B.recentReady() || B.mode === 'decided' || B.session.get('mm-bubble')) return;
     const works = B.recent().filter(x => x.url !== B.path());
     if (!works.length) return;
-    const m = markup(works);
+    const returning = B.earlierWorks().length > 0;
+    const m = markup(works, returning);
     if (!m) return;
     B.session.set('mm-bubble', arm);   // once per visit; the heart keeps the way back
     const bubble = B.el(`<aside class="mm-bubble mm-bubble--${arm}" aria-label="${m.label}">${m.html}
@@ -118,7 +131,6 @@
     const dock = () => bubble.style.setProperty('--mm-bottom', bottomOffset() + 'px');
     dock(); setTimeout(dock, 600); setTimeout(dock, 1600);   // the bottom navigation mounts after the page
     addEventListener('resize', dock);
-    const returning = B.earlierWorks().length > 0;
     B.track('return_view', { mm_arm: arm, mm_sku: works[0].sku, mm_recent: works.length, mm_trigger: returning ? 'returning' : 'visit_views' });
 
     const stay = () => { clearTimeout(bubble._stay); if (!qs.has('mm-hold')) bubble._stay = setTimeout(() => flyOut(bubble, 'timeout'), STAY_MS); };
