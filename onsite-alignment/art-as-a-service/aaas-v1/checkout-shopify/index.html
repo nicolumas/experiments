@@ -377,7 +377,7 @@
   .mwrap{width:390px;max-width:100%;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.14);border-radius:22px;overflow:hidden;}
   .mcol{padding:16px;display:flex;flex-direction:column;gap:22px;}
   .mcol .expressBtns .xbtn{max-width:none;}
-  .mcol .section, .mcol .prod, .mcol .discount, .mcol .discountChip, .mcol .totals, .mcol .badges, .mcol .fragen, .mcol .emptyCart{max-width:none;}
+  .mcol .section, .mcol .prod, .mcol .discount, .mcol .discountChip, .mcol .totals, .mcol .badges, .mcol .fragen, .mcol .emptyCart, .mcol .aaasChoice{max-width:none;}
   .mExpanded{border-top:1px solid var(--bone-200);padding-top:22px;display:flex;flex-direction:column;gap:20px;}
   .mExpanded .obarTop{display:flex;align-items:center;justify-content:space-between;background:none;border:none;width:100%;cursor:pointer;font-family:inherit;color:inherit;padding:0;}
   .mExpanded .obarTop .l{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;letter-spacing:-.4px;}
@@ -534,9 +534,9 @@ function quote(gross, shipping){
   return {
     gross: base, listGross: list,
     monthly, listMonthly: round2(list*TERMS.rate),
-    provisioning: monthly,
     shipping,
-    dueToday: round2(monthly*2 + shipping)
+    // the first month and the shipping, nothing else
+    dueToday: round2(monthly + shipping)
   };
 }
 
@@ -553,8 +553,8 @@ function calc(){
   if(state.discountApplied) discountAmt = Math.round(lineSubtotal*(state.discountApplied.pct/100)*100)/100;
   const afterDiscount = lineSubtotal-discountAmt;
   const shipping = state.shippingMethod==='premium' ? PREMIUM_SHIPPING_FEE : SHIPPING_FEE;
-  /* Renting charges two months plus shipping today, never the purchase price.
-   * A voucher cannot apply to a rental contract, so the discount is left out
+  /* Art as a Service charges the first month plus shipping today, never the
+   * purchase price. A voucher cannot apply to it, so the discount is left out
    * here rather than silently folded in. */
   const q = quote(UNIT_PRICE*state.qty, shipping);
   const grossTotal = state.aaas ? q.dueToday : afterDiscount+shipping;
@@ -976,8 +976,7 @@ function totals(){
     if(state.saleDemo){
       rows += `<div class="totRow was"><span>Monatlich (regulär)</span><span>${fmt(c.q.listMonthly)}</span></div>`;
     }
-    rows += `<div class="totRow"><span class="lft">Monatlich <span class="subtle">Mindestlaufzeit ${TERMS.months} Monate</span></span><span>${fmt(c.q.monthly)}</span></div>`;
-    rows += `<div class="totRow"><span class="lft">Bereitstellungsentgelt <span class="subtle">einmalig, entspricht einem Monatsbetrag</span></span><span>${fmt(c.q.provisioning)}</span></div>`;
+    rows += `<div class="totRow"><span class="lft">Erste Rate <span class="subtle">Mindestlaufzeit ${TERMS.months} Monate</span></span><span>${fmt(c.q.monthly)}</span></div>`;
     rows += `<div class="totRow"><span class="lft">Versand <span class="subtle">einmalig</span></span><span>${fmt(c.q.shipping)}</span></div>`;
     rows += `<div class="totRow aaasAfter"><span>Ab Monat 2 monatlich</span><span>${fmt(c.q.monthly)}</span></div>`;
     const rentTax = c.vatValid ? 'zzgl. 0% USt · Reverse-Charge-Verfahren' : `inkl. MwSt ${fmt(c.tax)}`;
@@ -1054,7 +1053,7 @@ function orderExpandedMobile(){
   return `<div class="mcol" style="padding-top:0">
     <div class="mExpanded">
       <button class="obarTop" data-act="toggleMobileOrder"><span class="l">Bestellübersicht ${I.caretUp}</span></button>
-      ${product()}${aaasChoice()}${discount()}${totals()}
+      ${product()}${discount()}${totals()}
     </div>
   </div>`;
 }
@@ -1083,6 +1082,7 @@ function renderMobileV1(){
     ${orderBarMobile()}
     ${orderExpandedMobile()}
     <div class="mcol">
+      ${aaasChoice()}
       ${ratingCompact()}
       ${express()}
       ${oder()}
