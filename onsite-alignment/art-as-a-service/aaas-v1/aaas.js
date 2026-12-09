@@ -2,7 +2,6 @@
  *
  * Every number derives from the binding conditions in GLOB-2053:
  *   monthly rent      3.75 % of the GROSS price
- *   provisioning fee  one month's rent, once, never credited against a buyout
  *   minimum term      36 months. The contract itself is OPEN ENDED, so there is
  *                     no end date and no total: never show one.
  *   buyout            any time; 80 % of rent paid so far is credited
@@ -110,8 +109,8 @@
       saved: round2(list - base),
       shipping: shipping,
       monthly: monthly,
-      provisioning: monthly,                       // exactly one month's rent
-      dueToday: round2(monthly * 2 + shipping),
+      // the first month and the shipping, nothing else
+      dueToday: round2(monthly + shipping),
       // Buyout falls by 80 % of each month's rent and reaches zero here. For every
       // artwork that lands on month 34, two months BEFORE return and exchange
       // unlock at 36. Surfacing it is more honest than hiding it.
@@ -351,7 +350,6 @@
     return (renting
       ? '<div class="aaas-cart-figures">' +
           figure('Monatlich', '<b>' + money(q.monthly) + '</b>') +
-          figure('Bereitstellungsentgelt', '<b>' + money(q.provisioning) + '</b>', 'einmalig') +
           figure('Versand', '<b>' + money(q.shipping) + '</b>', 'einmalig') +
         '</div>'
       : '') +
@@ -884,15 +882,13 @@
     return '<div class="aaas-inline-detail">' +
       '<dl class="aaas-facts">' +
         fact('Monatlich', money(q.monthly), 'Mindestlaufzeit ' + TERMS.months + ' Monate') +
-        fact('Bereitstellungsentgelt', money(q.provisioning),
-             'einmalig, entspricht einem Monatsbetrag') +
         fact('Versand', money(q.shipping), 'einmalig') +
         fact('Heute fällig', money(q.dueToday), null, true) +
         fact('Ab Monat 2 monatlich', money(q.monthly)) +
       '</dl>' +
       '<p class="aaas-note">Übernehmen kannst du jederzeit. ' +
-        Math.round(TERMS.credit * 100) + ' % deiner gezahlten Beträge werden angerechnet, ' +
-        'das Bereitstellungsentgelt nicht. Ab dem ' + q.ownedFromMonth + '. Monat liegt der ' +
+        Math.round(TERMS.credit * 100) + ' % deiner gezahlten Beträge werden angerechnet. ' +
+        'Ab dem ' + q.ownedFromMonth + '. Monat liegt der ' +
         'Übernahmepreis bei ' + money(0) + '.</p>' +
       '<p class="aaas-note">Tauschen und zurückgeben kannst du ab Monat ' + TERMS.months +
         ', ein früherer Tausch kostet ' + Math.round(TERMS.exchangeEarlyShare * 100) +
@@ -1213,11 +1209,11 @@
     var body = document.querySelector('aside .sums table tbody');
     if (!body) return;
 
-    var subtotal = renting ? round2(q.monthly + q.provisioning) : q.gross;
+    var subtotal = renting ? q.monthly : q.gross;
     var total = renting ? q.dueToday : round2(q.gross + q.shipping);
 
     body.innerHTML =
-      sumRow(renting ? 'Erste Rate und Bereitstellungsentgelt' : 'Zwischensumme', subtotal) +
+      sumRow(renting ? 'Erste Rate' : 'Zwischensumme', subtotal) +
       sumRow('Versandkosten', q.shipping) +
       sumRow(renting ? 'Heute f\u00e4llig' : 'Gesamtpreis', total, 'total') +
       '<tr><td><div class="included-tax"><small>(inkl. MwSt.) ' + money(vatIn(total)) +
@@ -1244,7 +1240,6 @@
         ? '<table class="aaas-breakdown"><tbody>' +
             '<tr><th scope="row">Monatlich<span class="aaas-sub">Mindestlaufzeit ' +
               TERMS.months + ' Monate</span></th><td>' + money(q.monthly) + '</td></tr>' +
-            '<tr><th scope="row">Bereitstellungsentgelt<span class="aaas-sub">einmalig, entspricht einem Monatsbetrag</span></th><td>' + money(q.provisioning) + '</td></tr>' +
             '<tr><th scope="row">Versand<span class="aaas-sub">einmalig</span></th><td>' + money(q.shipping) + '</td></tr>' +
             '<tr><th scope="row">Ab Monat 2 monatlich</th><td>' + money(q.monthly) + '</td></tr>' +
           '</tbody></table>'
