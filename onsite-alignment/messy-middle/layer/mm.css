@@ -27,40 +27,75 @@
 .mm-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 @keyframes mm-rise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
 
-/* ---- Idea 1a: welcome back on the homepage ----
-   A short bar at the bottom of the screen, above the phone's bottom navigation */
-@keyframes mm-return-in { from { transform: translate(-50%, calc(100% + 32px)); } }
-.mm-return { position: fixed; z-index: 28; left: 50%; bottom: calc(var(--mm-bottom, 0px) + 24px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 14px; padding: 8px 6px 8px 8px; box-sizing: border-box; background: #fff; box-shadow: 0 10px 30px -12px rgba(28, 26, 24, .32), 0 0 0 1px var(--mm-line); animation: mm-return-in .5s var(--mm-ease) .4s both; }
-.mm-return-arts { flex: none; display: flex; gap: 4px; }
-.mm-return-art { flex: none; display: grid; place-items: center; width: 44px; height: 44px; background: var(--mm-ivory); }
-.mm-return-art img { max-width: 36px; max-height: 36px; width: auto; height: auto; object-fit: contain; }
-.mm-return-copy { flex: 0 1 auto; display: grid; min-width: 0; padding-right: 10px; color: inherit; text-decoration: none; }
-.mm-return-label { font: 400 12px/1.3 var(--mm-body); color: var(--mm-muted); white-space: nowrap; }
-.mm-return-title { font: 400 16px/1.25 var(--mm-display); letter-spacing: -.01em; color: var(--mm-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mm-return-copy:hover .mm-return-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.mm-return > .mm-return-price { flex: none; font-size: 14px; }
-.mm-return-copy .mm-return-price { display: none; }
-.mm-return-atc, .mm-return-link { flex: none; padding: 6px 2px; border: 0; background: none; font: 400 13px/1.3 var(--mm-body); color: var(--mm-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; cursor: pointer; white-space: nowrap; }
-.mm-return-atc:hover, .mm-return-link:hover { text-decoration-thickness: 2px; color: var(--mm-ink); }
-.mm-return-atc.is-done::after { content: " ✓"; }
-.mm-return-x { flex: none; width: 32px; height: 32px; margin-left: -4px; border: 0; background: none; font-size: 20px; line-height: 1; color: var(--mm-muted); cursor: pointer; }
-.mm-return-x:hover { color: var(--mm-ink); }
-/* for the demo, the bar is the only thing at the bottom of the screen: production's service strip steps aside */
+/* ---- Idea 1a: pick up where you left off ----
+   A small bubble at the bottom of the screen, above the phone's bottom navigation. It flies in, and later into the
+   wish list heart (mm-return.js animates that part). */
+@keyframes mm-bubble-in { 0% { opacity: 0; transform: translate(-50%, calc(100% + 32px)) scale(.92); } 60% { opacity: 1; } 100% { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+.mm-bubble { position: fixed; z-index: 28; left: 50%; bottom: calc(var(--mm-bottom, 0px) + 24px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 14px; padding: 8px 6px 8px 8px; box-sizing: border-box; border-radius: 8px; background: #fff; box-shadow: 0 14px 34px -14px rgba(28, 26, 24, .38), 0 0 0 1px var(--mm-line); animation: mm-bubble-in .6s var(--mm-ease) .2s both; transform-origin: 50% 50%; }
+.mm-bubble-arts { flex: none; display: flex; gap: 4px; }
+.mm-bubble-art { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 4px; background: var(--mm-ivory); }
+.mm-bubble-art img { max-width: 40px; max-height: 40px; width: auto; height: auto; object-fit: contain; }
+.mm-bubble-text { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.mm-bubble-copy { flex: 0 1 auto; display: grid; min-width: 0; color: inherit; text-decoration: none; }
+.mm-bubble-label { font: 400 12px/1.3 var(--mm-body); color: var(--mm-muted); white-space: nowrap; }
+.mm-bubble-title { font: 400 16px/1.25 var(--mm-display); letter-spacing: -.01em; color: var(--mm-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-bubble-copy:hover .mm-bubble-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.mm-bubble-link { flex: none; padding: 6px 2px; font: 400 13px/1.3 var(--mm-body); color: var(--mm-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; white-space: nowrap; }
+.mm-bubble-link:hover { text-decoration-thickness: 2px; color: var(--mm-ink); }
+.mm-bubble-x { flex: none; width: 32px; height: 32px; margin-left: -4px; border: 0; background: none; font-size: 20px; line-height: 1; color: var(--mm-muted); cursor: pointer; }
+.mm-bubble-x:hover { color: var(--mm-ink); }
+/* for the demo, the bubble is the only thing at the bottom of the screen: production's service strip steps aside */
 html.mm-has-return .sticky-footer { display: none !important; }
 @media (max-width: 767px) {
-  .mm-return { bottom: calc(var(--mm-bottom, 0px) + 8px); width: calc(100vw - 16px); max-width: none; gap: 10px; padding: 6px 2px 6px 6px; }
-  .mm-return-copy { flex: 1 1 auto; padding-right: 0; }
-  .mm-return--a .mm-return-label, .mm-return > .mm-return-price { display: none; }
-  .mm-return-copy .mm-return-price { display: block; font-size: 13px; }
-  .mm-return-title { font-size: 15px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .mm-return-label { font-size: 11px; }
-  .mm-return-arts .mm-return-art:nth-child(n+3) { display: none; }
-  .mm-return-art { width: 40px; height: 40px; }
-  .mm-return-art img { max-width: 32px; max-height: 32px; }
+  .mm-bubble { bottom: calc(var(--mm-bottom, 0px) + 8px); width: calc(100vw - 16px); max-width: none; gap: 12px; padding: 6px 2px 6px 6px; }
+  .mm-bubble-text { flex: 1 1 auto; display: grid; gap: 0; }
+  .mm-bubble-link { justify-self: start; padding: 2px 0; font-size: 12px; }
+  .mm-bubble--c .mm-bubble-copy { flex: 1 1 auto; }
+  .mm-bubble-title { font-size: 15px; white-space: normal; overflow: visible; text-wrap: balance; }
+  .mm-bubble-label { font-size: 11px; }
+  .mm-bubble-arts .mm-bubble-art:nth-child(n+3) { display: none; }
+  .mm-bubble-art { width: 44px; height: 44px; }
+  .mm-bubble-art img { max-width: 36px; max-height: 36px; }
+}
+
+/* The wish list heart: production's numbered badge stays the count of kept works; works viewed add a plain dot on
+   the other shoulder, so the two never read as one number. */
+.mm-heart-has-seen { position: relative; }
+.mm-heart-seen { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--mm-ink); box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+@keyframes mm-heart-pulse { 0% { transform: scale(1); } 35% { transform: scale(1.22); } 100% { transform: scale(1); } }
+.mm-heart-pulse > svg, .mm-heart-pulse .mm-heart-seen { animation: mm-heart-pulse .5s var(--mm-ease); }
+
+/* ---- Idea 1c: the wish list page, with a tab for works viewed ---- */
+.mm-wl-head { padding-top: 32px; }
+.mm-wl-head h1 { margin: 0 0 20px; }
+.mm-wl-tabs { display: flex; gap: 28px; margin: 0 0 28px; border-bottom: 1px solid var(--mm-line); }
+.mm-wl-tab { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; font: 400 15px/1.3 var(--mm-body); color: var(--mm-muted); cursor: pointer; }
+.mm-wl-tab[aria-selected="true"] { color: var(--mm-ink); }
+.mm-wl-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--mm-ink); }
+.mm-wl-tab:hover { color: var(--mm-ink); }
+.mm-wl-tab:focus-visible { outline: 2px solid var(--mm-ink); outline-offset: 2px; }
+.mm-wl-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--mm-sunken); font-size: 12px; line-height: 1; color: var(--mm-ink); }
+.mm-wl-tab[aria-selected="true"] .mm-wl-count { background: var(--mm-ink); color: #fff; }
+.mm-wl-intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 0 0 24px; }
+.mm-wl-note { margin: 0; max-width: 34em; font: 400 15px/1.5 var(--mm-body); color: var(--mm-muted); }
+.mm-wl-intro .btn { width: auto; margin: 0; flex: none; }
+.mm-wl-empty { margin: 8px 0 48px; font: 400 15px/1.5 var(--mm-body); color: var(--mm-muted); }
+.mm-wl-panel .wishlist { margin-bottom: 40px; }
+.mm-wl-wall { margin-bottom: 48px; }
+.mm-wl-heart { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .9); color: var(--mm-ink); cursor: pointer; }
+.mm-wl-heart svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; transition: fill .25s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.mm-wl-heart[aria-pressed="true"] svg { fill: currentColor; }
+.mm-wl-heart:active svg { transform: scale(.85); }
+.mm-wl-heart:focus-visible { outline: 2px solid var(--mm-ink); outline-offset: 2px; }
+.mm-wl-panel .top { position: relative; }
+@media (max-width: 767px) {
+  .mm-wl-head { padding-top: 20px; }
+  .mm-wl-head h1 { margin-bottom: 12px; }
+  .mm-wl-tabs { gap: 20px; margin-bottom: 20px; }
+  .mm-wl-intro { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
 
 /* ---- Idea 1b: your works, everywhere ---- */
-.mm-works-entry .mm-works-count { display: grid; place-items: center; }
 /* the toolbar control takes production's trigger and pill styles; only the thumbnails and count are added */
 .mm-works-tool { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; margin-right: 8px; cursor: pointer; }
 .shortcut-pill.mm-works-tool { margin: 0; padding-left: 4px; }
@@ -164,7 +199,7 @@ html.mm-di-compact demand-indicator .mm-di-body > p { margin: 0; font: 400 14px/
 @media (prefers-reduced-motion: reduce) { .mm-di-chev { transition: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .mm-return, .mm-cartbar.is-fresh { animation: none; }
+  .mm-bubble, .mm-cartbar.is-fresh, .mm-heart-pulse > svg, .mm-heart-pulse .mm-heart-seen { animation: none; }
   .mm-cartbar, .mm-toast, .mm-works-panel, .mm-compare { transition: none; }
 }
 
@@ -219,8 +254,6 @@ html.mm-di-compact demand-indicator .mm-di-body > p { margin: 0; font: 400 14px/
   .mm-free-corner { width: 72px; height: 72px; }
   .mm-free-item .btn.mm-free-pick { grid-column: 2; justify-self: start; }
 }
-/* phones: the header has no room for a fourth icon next to the logo; the way back sits on the homepage and listings */
-site-header.mobile .mm-works-entry { display: none !important; }
 
 
 /* ---- Idea 2: cart bar, v4 (1 Dec) ----

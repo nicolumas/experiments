@@ -27,6 +27,9 @@
   if (want) {
     B.resetAll();
     if (want === 'returning' || want === 'evaluating') B.seedHistory();
+    if (want === 'returning') B.seedWish();
+    // ?mm-mode=browsing: a first visit that has opened three works so far
+    if (want === 'browsing') B.seedVisit();
     // ?mm-cart=N puts N works in the cart (default 1), never the work on this page
     // ?mm-cart-here adds the work on this page as well, as if it had just been put in the cart
     if (want === 'evaluating') {
@@ -35,7 +38,7 @@
       B.store.set('mm-cart', [...others, ...here].map(s => ({ ...s, ts: Date.now() })));
     }
     if (want === 'decided') B.session.set('mm-decided', '1');
-    B.session.set('mm-visit', String(Date.now()));
+    B.session.set('mm-visit', String(Date.now() - (want === 'browsing' ? 3600000 : 0)));   // the visit began before its three works
   }
 
   function detect() {

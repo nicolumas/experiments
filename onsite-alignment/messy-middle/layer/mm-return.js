@@ -1,19 +1,26 @@
-/* Idea 1a: Your works, on the homepage.
+/* Idea 1a: Your works, pick up where you left off.
  * PROTO HEADER
  *   ID:          PROTO-2026-MM1
- *   Hypothesis:  [ASSUMPTION] If a returning visitor's homepage opens on the work they configured in an earlier
- *                visit (their size, frame and today's price, one tap to the cart), the share of returning visits that
- *                re-find an earlier work rises from 22% and revenue per returning visitor follows, because 51% of
- *                revenue comes from buyers who came back for a work they had already seen.
+ *   Hypothesis:  [ASSUMPTION] If a visitor who has looked at several works is offered the last one back (in their
+ *                size and frame) and a way to all of them, the share of visits that re-find an earlier work rises
+ *                from 22% and revenue per returning visitor follows, because 51% of revenue comes from buyers who
+ *                came back for a work they had already seen.
  *   Prior:       buyer paths 1-24 Nov 2026 (712 orders); returning sessions 8-24 Nov (41.4k, home re-find 22%).
  *   Goals:       primary ATC · secondary re-find rate [UNBOUND]
- *   Variants:    control = ?mm=none | homepage welcome (this) + header and listing entries (mm-works.js)
+ *   Variants:    control = ?mm=none | bubble (this) + heart mark, wish list tab (mm-works.js, mm-wishlist.js)
  *   Status:      exploration
+ *
+ * When: once per visit, on any page that is not a product page or the wish list.
+ *   - coming back (works from an earlier visit; production's last-seen cookie): on the first page, straight away
+ *   - in this visit: on the first page after the B.VIEWS_FOR_RECENT-th product page
+ * The bubble flies in, and after a few seconds (or on ×) flies into the wish list heart, where the works now wait.
+ * ?mm-hold keeps it in place (demo captures).
  */
 (function () {
   const B = window.MM;
-  if (!B || !B.on('return') || B.path() !== '/') return;
-
+  if (!B || !B.on('return') || document.querySelector('.pdp-container') || /^\/wishlist\//.test(B.path())) return;
+  const qs = new URLSearchParams(location.search);
+  const STAY_MS = 9000;
 
   // Above the phone's bottom navigation.
   function bottomOffset() {
@@ -37,92 +44,97 @@
       ],
     },
   };
-  const thumb = (href, src, title, mm) => `<a class="mm-return-art" href="${B.esc(href)}" data-mm="${mm}" title="${B.esc(title)}"><img src="${B.esc(B.asset(src))}" alt="${B.esc(title)}"></a>`;
+  const thumb = (href, src, title, mm) => `<a class="mm-bubble-art" href="${B.esc(href)}" data-mm="${mm}" title="${B.esc(title)}"><img src="${B.esc(B.asset(src))}" alt="${B.esc(title)}"></a>`;
 
-  // One short bar at the bottom of the screen; the homepage itself stays as it is.
-  //   a  the last work in their size and frame, its price, one click to the cart (default)
-  //   b  the works they viewed, one click to the recently viewed panel
-  //   c  new works by an artist they viewed
-  const arm = new URLSearchParams(location.search).get('mm-return') || 'a';   // from the link only, so arms sit side by side
+  //   (default)  the last work, back in their size and frame, and the way to all works viewed
+  //   ?mm-return=c  new works by an artist they viewed (an alternative case)
+  const arm = qs.get('mm-return') === 'c' ? 'c' : 'a';
 
-  function markup(recent) {
-    const c = recent[0];
-    if (arm === 'b' && recent.length > 1) {
-      const shown = recent.slice(0, 4);
-      return { key: 'b:' + c.sku, sku: c.sku, html: `
-        <div class="mm-return-arts">${shown.map(w => thumb(B.restoreUrl(w), w.thumb || w.image, w.title, 'recent')).join('')}</div>
-        <a class="mm-return-copy" href="/lastseen/" data-mm="all">
-          <span class="mm-return-label">Zuletzt angesehen</span>
-          <span class="mm-return-title">${B.esc(c.title)} und ${recent.length - 1} weitere</span>
-        </a>
-        <a class="mm-return-link" href="/lastseen/" data-mm="all">Ansehen</a>` };
-    }
+  function markup(works) {
+    const c = works[0];
     if (arm === 'c') {
-      const artist = recent.map(w => w.artist).find(name => NEW_WORKS[name]);
+      const artist = works.map(w => w.artist).find(name => NEW_WORKS[name]);
       if (!artist) return null;
       const n = NEW_WORKS[artist];
-      return { key: 'c:' + artist, sku: c.sku, html: `
-        <div class="mm-return-arts">${n.works.slice(0, 3).map(w => thumb(w.url, w.thumb, w.title, 'new')).join('')}</div>
-        <a class="mm-return-copy" href="${B.esc(n.href)}" data-mm="artist">
-          <span class="mm-return-label">${n.works.length} neue Editionen</span>
-          <span class="mm-return-title">Neue Werke von ${B.esc(artist).replace(/ /g, '\u00a0')}</span>
+      return { label: 'Neue Werke', html: `
+        <div class="mm-bubble-arts">${n.works.slice(0, 3).map(w => thumb(w.url, w.thumb, w.title, 'new')).join('')}</div>
+        <a class="mm-bubble-copy" href="${B.esc(n.href)}" data-mm="artist">
+          <span class="mm-bubble-label">${n.works.length} neue Editionen</span>
+          <span class="mm-bubble-title">Neue Werke von ${B.esc(artist).replace(/ /g, ' ')}</span>
         </a>
-        <a class="mm-return-link" href="${B.esc(n.href)}" data-mm="artist">Ansehen</a>` };
+        <a class="mm-bubble-link" href="${B.esc(n.href)}" data-mm="artist">Ansehen</a>` };
     }
     const href = B.restoreUrl(c);
-    return { key: c.sku, sku: c.sku, html: `
+    return { label: 'Weiter, wo du aufgehört hast', html: `
       ${thumb(href, c.thumb || c.image, c.title, 'work')}
-      <a class="mm-return-copy" href="${B.esc(href)}" data-mm="work">
-        <span class="mm-return-label">Zuletzt angesehen</span>
-        <span class="mm-return-title">${B.esc(c.title)}</span>
-        <span class="mm-t-price mm-return-price">${B.euro(c.price)}</span>
-      </a>
-      <span class="mm-t-price mm-return-price">${B.euro(c.price)}</span>
-      <button type="button" class="mm-return-atc">In den Warenkorb</button>` };
+      <div class="mm-bubble-text">
+        <a class="mm-bubble-copy" href="${B.esc(href)}" data-mm="work">
+          <span class="mm-bubble-label">Weiter, wo du aufgehört hast</span>
+          <span class="mm-bubble-title">${B.esc(c.title)}</span>
+        </a>
+        <a class="mm-bubble-link" href="/wishlist/?mm-tab=recent" data-mm="recent">Zuletzt angesehen (${works.length})</a>
+      </div>` };
+  }
+
+  // the visible wish list heart: desktop and phones have their own header
+  const heartLink = () => [...document.querySelectorAll('site-header .wishlist-link')].find(a => a.getClientRects().length && a.getBoundingClientRect().width);
+
+  function flyOut(bubble, why) {
+    if (bubble.dataset.out) return;
+    bubble.dataset.out = why;
+    clearTimeout(bubble._stay);
+    B.track('return_out', { mm_arm: arm, mm_why: why });
+    const heart = heartLink();
+    const done = () => {
+      bubble.remove();
+      document.documentElement.classList.remove('mm-has-return');
+      if (heart) { heart.classList.remove('mm-heart-pulse'); void heart.offsetWidth; heart.classList.add('mm-heart-pulse'); }
+    };
+    if (!heart || matchMedia('(prefers-reduced-motion: reduce)').matches) { bubble.animate([{ opacity: 1 }, { opacity: 0 }], 200).onfinish = done; return; }
+    const b = bubble.getBoundingClientRect();
+    const h = heart.getBoundingClientRect();
+    const dx = (h.left + h.width / 2) - (b.left + b.width / 2);
+    const dy = (h.top + h.height / 2) - (b.top + b.height / 2);
+    const base = getComputedStyle(bubble).transform === 'none' ? '' : getComputedStyle(bubble).transform;
+    bubble.style.animation = 'none';
+    bubble.animate([
+      { transform: `${base} translate(0, 0) scale(1)`, opacity: 1 },
+      { transform: `${base} translate(${dx * 0.55}px, ${dy * 0.35}px) scale(.55)`, opacity: 0.9, offset: 0.55 },
+      { transform: `${base} translate(${dx}px, ${dy}px) scale(.06)`, opacity: 0 },
+    ], { duration: 720, easing: 'cubic-bezier(.55, 0, .3, 1)', fill: 'forwards' }).onfinish = done;
   }
 
   function render() {
-    const recent = B.earlierWorks();
-    if (!recent.length || B.mode === 'decided') return;
-    const c = recent[0];
-    const m = markup(recent);
-    if (!m || B.store.get('mm-return-dismissed') === m.key) return;   // closed for this content; something newer brings the bar back
-    const days = Math.max(0, Math.round((Date.now() - (c.ts || Date.now())) / 86400000));
-    const section = B.el(`<aside class="mm-return mm-return--${arm}" aria-label="${arm === 'c' ? 'Neue Werke' : 'Zuletzt angesehen'}">${m.html}
-      <button type="button" class="mm-return-x" aria-label="Ausblenden">×</button></aside>`);
-    document.body.appendChild(section);
+    if (!B.recentReady() || B.mode === 'decided' || B.session.get('mm-bubble')) return;
+    const works = B.recent().filter(x => x.url !== B.path());
+    if (!works.length) return;
+    const m = markup(works);
+    if (!m) return;
+    B.session.set('mm-bubble', arm);   // once per visit; the heart keeps the way back
+    const bubble = B.el(`<aside class="mm-bubble mm-bubble--${arm}" aria-label="${m.label}">${m.html}
+      <button type="button" class="mm-bubble-x" aria-label="Ausblenden">×</button></aside>`);
+    document.body.appendChild(bubble);
     document.documentElement.classList.add('mm-has-return');
-    const dock = () => section.style.setProperty('--mm-bottom', bottomOffset() + 'px');
+    const dock = () => bubble.style.setProperty('--mm-bottom', bottomOffset() + 'px');
     dock(); setTimeout(dock, 600); setTimeout(dock, 1600);   // the bottom navigation mounts after the page
     addEventListener('resize', dock);
-    B.track('return_view', { mm_arm: arm, mm_sku: c.sku, mm_days: days, mm_recent: recent.length });
+    const returning = B.earlierWorks().length > 0;
+    B.track('return_view', { mm_arm: arm, mm_sku: works[0].sku, mm_recent: works.length, mm_trigger: returning ? 'returning' : 'visit_views' });
 
+    const stay = () => { clearTimeout(bubble._stay); if (!qs.has('mm-hold')) bubble._stay = setTimeout(() => flyOut(bubble, 'timeout'), STAY_MS); };
+    stay();
+    bubble.addEventListener('pointerenter', () => clearTimeout(bubble._stay));
+    bubble.addEventListener('pointerleave', stay);
+    bubble.addEventListener('focusin', () => clearTimeout(bubble._stay));
     // Production's Vue app re-renders the page after mount and drops element listeners, so clicks are handled on the document.
-    document.addEventListener('click', async e => {
-      const row = e.target.closest('.mm-return');
-      if (!row) return;
-      if (e.target.closest('.mm-return-x')) {
-        B.store.set('mm-return-dismissed', m.key);
-        B.track('return_dismiss', { mm_arm: arm, mm_sku: c.sku });
-        row.remove();
-        document.documentElement.classList.remove('mm-has-return');
-        return;
-      }
-      const btn = e.target.closest('.mm-return-atc');
-      if (btn) {
-        if (btn.disabled) return;
-        btn.disabled = true;
-        try { await fetch(`/cart/add/${encodeURIComponent(c.sku)}/`, { method: 'POST', body: 'quantity=1', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }); } catch (err) { /* the clone swallows the post */ }
-        B.addToCart(c, 'return');
-        btn.textContent = 'Im Warenkorb';
-        btn.classList.add('is-done');
-        return;
-      }
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.mm-bubble')) return;
+      if (e.target.closest('.mm-bubble-x')) { flyOut(bubble, 'close'); return; }
       const link = e.target.closest('[data-mm]');
-      if (link && link.dataset.mm === 'all' && B.openWorks) { e.preventDefault(); B.openWorks('return'); }
-      if (link) B.track('return_click', { mm_arm: arm, mm_target: link.dataset.mm, mm_sku: c.sku });
+      if (link) B.track('return_click', { mm_arm: arm, mm_target: link.dataset.mm, mm_sku: works[0].sku });
     });
   }
 
-  B.ready(render);
+  // the homepage stage settles first, so the bubble arrives on a quiet page
+  B.ready(() => setTimeout(render, 400));
 })();

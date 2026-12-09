@@ -100,6 +100,21 @@
   }
   const recent = () => store.get('mm-recent', []);
   const earlierWorks = () => recent().filter(x => (x.first || x.ts) < visitStart());
+  // Works viewed in this visit. From the third one on, the shop starts pointing back to them (heart, bubble).
+  const VIEWS_FOR_RECENT = 3;
+  const visitWorks = () => recent().filter(x => x.ts >= visitStart());
+  const recentReady = () => earlierWorks().length > 0 || visitWorks().length >= VIEWS_FOR_RECENT;
+
+  // The wish list, standing in for production's (which needs the shop's server).
+  const wish = () => store.get('mm-wish', []);
+  const inWish = c => wish().some(x => x.abstractId === c.abstractId);
+  function toggleWish(c) {
+    const on = !inWish(c);
+    store.set('mm-wish', on ? [{ ...c, added: Date.now() }, ...wish()] : wish().filter(x => x.abstractId !== c.abstractId));
+    track(on ? 'wish_add' : 'wish_remove', { mm_sku: c.sku });
+    document.dispatchEvent(new CustomEvent('mm-wish-change'));
+    return on;
+  }
   const cart = () => store.get('mm-cart', []);
 
   function addToCart(c, source) {
@@ -150,9 +165,18 @@
     const now = Date.now();
     store.set('mm-recent', SEED.map((s, i) => ({ ...s, ts: now - (i + 2) * 86400000, first: now - (i + 2) * 86400000 })));
   }
+  // three works opened a few minutes apart in this visit, newest first
+  function seedVisit() {
+    const now = Date.now();
+    store.set('mm-recent', SEED.slice(0, VIEWS_FOR_RECENT).map((s, i) => ({ ...s, ts: now - i * 240000, first: now - i * 240000 })));
+  }
+  // one work kept on the wish list a week ago (Nina), so the heart shows both signals
+  function seedWish() {
+    store.set('mm-wish', SEED.filter(s => s.sku === 'MCS54').map(s => ({ ...s, added: Date.now() - 7 * 86400000 })));
+  }
   function resetAll() {
-    ['mm-recent', 'mm-cart', 'mm-return-dismissed'].forEach(store.del);
-    ['mm-decided'].forEach(session.del);
+    ['mm-recent', 'mm-cart', 'mm-wish', 'mm-return-dismissed'].forEach(store.del);
+    ['mm-decided', 'mm-bubble'].forEach(session.del);
   }
 
   // Inside the overview's previews, a dialog or a focused field would scroll the overview itself to reveal the
@@ -183,7 +207,8 @@
   });
 
   window.MM = { holdParentScroll, on, arm, path, asset, store, session, euro, cm, mobile, track, el, esc, ready, toast, currentConfig, configText, sizeText, restoreUrl,
-    remember, recent, earlierWorks, cart, addToCart, cardFor, applyConfig, seedHistory, resetAll, SEED, visitStart, mode: 'exploring' };
+    remember, recent, earlierWorks, visitWorks, recentReady, VIEWS_FOR_RECENT, wish, inWish, toggleWish, cart, addToCart, cardFor, applyConfig,
+    seedHistory, seedVisit, seedWish, resetAll, SEED, visitStart, mode: 'exploring' };
 
   // Product pages: remember the configuration on screen; production's own add to cart feeds the cart bar.
   function watchPdp() {

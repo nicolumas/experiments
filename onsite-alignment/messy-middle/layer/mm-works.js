@@ -1,12 +1,13 @@
 /* Idea 1b: Your works, everywhere.
  * PROTO HEADER
  *   ID:          PROTO-2026-MM1 (with mm-return.js)
- *   Hypothesis:  [ASSUMPTION] If every page carries a way back to the works a visitor viewed (a header entry with a
- *                count, and on listings a slim strip above the grid), returning visitors who land on a listing re-find
- *                an earlier work more often than today's 15%, because coming back for a seen work is 51% of revenue.
+ *   Hypothesis:  [ASSUMPTION] If every page carries a way back to the works a visitor viewed (a mark on the wish
+ *                list heart that leads to a "Zuletzt angesehen" tab, and on listings a control in the toolbar),
+ *                returning visitors who land on a listing re-find an earlier work more often than today's 15%,
+ *                because coming back for a seen work is 51% of revenue.
  *   Prior:       returning sessions 8-24 Nov 2026: listing landings 28% of returning visits, 15% re-find.
  *   Goals:       primary ATC · secondary works_open, works_click (re-find) [UNBOUND]
- *   Variants:    control = ?mm=none | header entry + listing strip + panel (this)
+ *   Variants:    control = ?mm=none | heart mark + listing control + panel (this) + wish list tab (mm-wishlist.js)
  *   Status:      exploration
  *
  * Production already writes a last-seen cookie (1 year, 20 works) on every product page and has a /lastseen/
@@ -17,7 +18,6 @@
   const B = window.MM;
   if (!B || !B.on('works')) return;
 
-  const CLOCK = '<svg style="max-width: var(--icon-max-size); max-height: var(--icon-max-size)" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 .9a7.1 7.1 0 1 1 0 14.2A7.1 7.1 0 0 1 8 .9zm0 .84a6.26 6.26 0 1 0 0 12.52A6.26 6.26 0 0 0 8 1.74zm-.42 2.3h.84v4.1l2.86 1.7-.43.72-3.27-1.95z" fill="currentColor"/></svg>';
   let panel = null;
 
   const list = () => B.recent().filter(x => x.url !== B.path()).slice(0, 8);
@@ -79,25 +79,37 @@
     setTimeout(() => p.remove(), 260);
   }
 
-  // Header: a sibling of production's wish list icon, cloned so production's header styles apply.
-  function header() {
-    const n = B.recent().filter(x => x.url !== B.path()).length;
-    document.querySelectorAll('.mm-works-entry').forEach(e => e.remove());
-    if (!n || B.mode === 'decided') return;
-    document.querySelectorAll('site-header .wishlist-wrapper').forEach(wrap => {
-      const entry = wrap.cloneNode(true);
-      entry.classList.add('mm-works-entry');
-      const a = entry.querySelector('a');
-      a.className = 'wishlist-link mm-works-link';
-      a.setAttribute('href', '/lastseen/');
-      a.setAttribute('aria-label', `Zuletzt angesehen, ${n} ${n === 1 ? 'Werk' : 'Werke'}`);
-      a.querySelector('svg').outerHTML = CLOCK;
-      const count = entry.querySelector('header-counter, .wishlist-count');
-      if (count) { count.textContent = String(n); count.removeAttribute('hidden'); count.classList.add('mm-works-count'); }
-      a.addEventListener('click', e => { e.preventDefault(); openPanel('header'); });
-      wrap.parentNode.insertBefore(entry, wrap);
+  // Header: production's wish list heart keeps its count of kept works (a numbered badge, upper right); works viewed get
+  // a plain dot, upper left, once the visitor came back or opened B.VIEWS_FOR_RECENT works in this visit.
+  // The heart then opens the wish list on its "Zuletzt angesehen" tab.
+  function heart() {
+    const works = list();
+    const seen = works.length && B.recentReady() && B.mode !== 'decided' && !/^\/wishlist\//.test(B.path());   // on the wish list page the works are in view
+    const kept = B.wish().length;
+    document.querySelectorAll('site-header .wishlist-link').forEach(a => {
+      const count = a.querySelector('.wishlist-count');
+      if (count) { count.textContent = String(kept); count.hidden = !kept; }
+      a.querySelector('.mm-heart-seen')?.remove();
+      a.classList.toggle('mm-heart-has-seen', Boolean(seen));
+      if (!seen) return;
+      a.setAttribute('href', '/wishlist/?mm-tab=recent');
+      a.setAttribute('aria-label', `Wunschliste: ${kept} gemerkt, ${works.length} zuletzt angesehen`);
+      a.insertAdjacentHTML('beforeend', '<span class="mm-heart-seen" aria-hidden="true"></span>');
+      placeSeen(a);
     });
   }
+  // at the heart's upper left corner (the count sits upper right); desktop and phone headers size the icon differently
+  function placeSeen(a) {
+    const svg = a.querySelector('svg');
+    const mark = a.querySelector('.mm-heart-seen');
+    if (!svg || !mark || !svg.getBoundingClientRect().width) return;
+    const box = a.getBoundingClientRect();
+    const icon = svg.getBoundingClientRect();
+    mark.style.left = (icon.left - box.left - 3) + 'px';
+    mark.style.top = (icon.top - box.top - 3) + 'px';
+  }
+  addEventListener('resize', () => document.querySelectorAll('site-header .wishlist-link').forEach(placeSeen));
+  B.heart = heart;
 
   // Listings: one more control in production's results toolbar, for visitors coming back with works from an
   // earlier visit. Desktop: beside "Sortieren nach", in its outline; phones: the first of the shortcut pills.
@@ -118,12 +130,13 @@
   document.addEventListener('click', e => { if (e.target.closest('.mm-works-tool')) openPanel('listing'); });
 
   function init() {
-    header();
+    heart();
     // listings render late and production re-renders the toolbar; strip() adds itself once and again if it went
     let n = 0; const t = setInterval(() => { strip(); if (++n > 12) clearInterval(t); }, 700);
-    // production's Vue mount can re-render the header; put the entry back if it goes
-    setTimeout(() => { if (!document.querySelector('.mm-works-entry')) header(); }, 1500);
-    document.addEventListener('mm-recent-change', header);
+    // production's header counters set themselves after mount; the heart is set again once they have
+    [800, 1800].forEach(t => setTimeout(heart, t));
+    document.addEventListener('mm-recent-change', heart);
+    document.addEventListener('mm-wish-change', heart);
     if (new URLSearchParams(location.search).get('mm-open') === 'works') setTimeout(() => openPanel('preview'), 1500);
   }
   B.ready(init);
