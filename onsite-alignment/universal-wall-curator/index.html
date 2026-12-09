@@ -737,11 +737,6 @@ html.embed { --chrome-h: 0px; }
 .sb-close:hover { background: var(--raised); }
 .sb-close svg { width: 16px; height: 16px; fill: none; stroke: var(--charcoal); stroke-width: 1.6; }
 
-.suggest-card { flex: 0 0 312px; display: flex; gap: 12px; padding: 8px; box-sizing: border-box; background: #fff; border: 1px solid var(--bone); scroll-snap-align: start; }
-.suggest-card .strip-img { flex: 0 0 112px; height: auto; min-height: 104px; margin: 0; align-items: center; }
-.suggest-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.suggest-label { font: 700 9px/1.3 var(--font-text); letter-spacing: .12em; text-transform: uppercase; color: var(--charcoal-700); margin-bottom: 3px; }
-.suggest-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
 .suggest-hang { min-height: 36px; padding: 0 12px; border: 0; background: var(--charcoal); color: var(--ivory); font: 700 11px/1 var(--font-text); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
 .suggest-hang:disabled { opacity: .4; cursor: not-allowed; }
 .suggest-next { min-height: 36px; padding: 0 10px; border: 1px solid var(--charcoal-300); background: #fff; display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--font-text); color: var(--charcoal); cursor: pointer; }
@@ -768,10 +763,6 @@ html.embed { --chrome-h: 0px; }
   .sb-title, .sb-close { display: none; }
   .sb-btn { width: 40px; height: 40px; }
   .sb-size { min-width: 100px; font-size: 14px; }
-  .suggest-card { flex-basis: 236px; gap: 8px; padding: 6px; }
-  .suggest-card .strip-img { flex-basis: 72px; min-height: 0; padding: 6px; }
-  .suggest-label { margin-bottom: 1px; }
-  .suggest-actions { padding-top: 4px; }
   .suggest-hang, .suggest-next { min-height: 40px; }
   .suggest-next span { display: none; }
   .suggest-next { width: 40px; justify-content: center; padding: 0; }
@@ -821,20 +812,6 @@ img.is-round { border-radius: 50%; }
   html.embed .panel-show { right: 66px; }
 }
 
-/* Strip suggestion card: framed thumbs fit the image box, actions stay inside */
-.suggest-card { flex-basis: 344px; }
-.suggest-card .strip-img { --inner: 136px; flex: 0 0 124px; width: 124px; height: 156px; min-height: 0; align-self: flex-start; }
-.suggest-card .strip-img > .drawn.is-thumb { height: auto; width: min(100%, calc(var(--inner) * var(--ar, 1))); }
-.suggest-card .strip-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.suggest-card .suggest-hang { flex: 1; }
-.suggest-card .suggest-next { flex: 0 0 36px; width: 36px; padding: 0; justify-content: center; }
-.suggest-card .suggest-next span { display: none; }
-@media (max-width: 899px) {
-  .suggest-card { flex-basis: 260px; }
-  .suggest-card .strip-img { --inner: 84px; flex-basis: 80px; width: 80px; height: 96px; padding: 6px; }
-  .suggest-card .suggest-next { flex-basis: 40px; width: 40px; }
-}
-
 /* Side panel hidden: a lower row of works, so the room gets the height */
 @media (min-width: 900px) {
   .panel-hidden .strip { padding: 10px 20px 10px; }
@@ -842,19 +819,24 @@ img.is-round { border-radius: 50%; }
   .panel-hidden .strip-search input { padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
   .panel-hidden .strip-search input:focus { padding-top: 5px; padding-bottom: 5px; }
   .panel-hidden .strip-arrows button { width: 32px; height: 32px; }
-  .panel-hidden .strip-title-main { font-size: 18px; }
-  .panel-hidden .strip-card { flex-basis: 112px; gap: 0; }
-  .panel-hidden .strip-card .strip-img { height: 74px; padding: 7px; margin-bottom: 5px; }
+  .panel-hidden .strip-title-main { font-size: 20px; }
+  .panel-hidden .strip-card { flex-basis: 136px; gap: 1px; }
+  .panel-hidden .strip-card .strip-img { height: 96px; padding: 9px; margin-bottom: 7px; }
   .panel-hidden .strip-price { display: none; }
-  .panel-hidden .strip-title, .panel-hidden .strip-meta { font: 400 12px/1.35 var(--font-text); }
+  .panel-hidden .strip-title, .panel-hidden .strip-meta { font: 400 13px/1.4 var(--font-text); }
   .panel-hidden .strip-title { color: var(--charcoal); }
   .panel-hidden .strip-meta { color: var(--charcoal-700); }
-  .panel-hidden .suggest-card { flex-basis: 300px; padding: 6px; gap: 10px; }
-  .panel-hidden .suggest-card .strip-img { --inner: 86px; flex-basis: 90px; width: 90px; height: 100px; padding: 7px; }
-  .panel-hidden .suggest-label { margin-bottom: 2px; }
-  .panel-hidden .suggest-actions { padding-top: 6px; }
-  .panel-hidden .suggest-hang, .panel-hidden .suggest-next { min-height: 34px; }
 }
+
+/* Suggestion as one tile in the row: hang it, then swap it on the wall */
+.suggest-tile { cursor: default; min-width: 0; }
+.st-main { width: 100%; border: 1px solid var(--charcoal); background: var(--charcoal); color: var(--ivory); flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font: 700 11px/1.3 var(--font-text); letter-spacing: .1em; text-transform: uppercase; text-align: center; transition: background-color .2s ease; }
+.st-main:hover { background: #000; }
+.st-main:disabled { opacity: .4; cursor: not-allowed; }
+.st-main svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.st-keep { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; background: none; font: 500 12px/1.3 var(--font-text); color: var(--charcoal); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.st-keep svg, .suggest-next svg, .suggest-hang svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.suggest-hang { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 </style>
 
 <header class="chrome">
@@ -1555,6 +1537,7 @@ const SETS = {
     collection: null,
     panelOpen: false,
     panelHidden: false,
+    trialUid: null,
     liked: new Set(),
     passed: new Set()
   };
@@ -1802,7 +1785,7 @@ const SETS = {
 
   // Actions -------------------------------------------------------------------
 
-  function addWork(workId, { quiet = false } = {}) {
+  function addWork(workId, { quiet = false, trial = false } = {}) {
     if (state.items.length >= MAX_WORKS) {
       announce('Die Wand ist voll. Nimm zuerst eine Edition ab.');
       return;
@@ -1814,14 +1797,16 @@ const SETS = {
     const { sizeIdx, optIdx } = sibling || (work.set ? { sizeIdx: 0, optIdx: 0 } : nearestSize(work, target, framed));
     const item = { uid: ++uidCounter, workId, sizeIdx, optIdx, locked: Boolean(work.set), x: 0, y: 0 };
     state.items.push(item);
+    if (trial) state.trialUid = item.uid;
     sizeWall();
     state.inCart = false;
     arrange();
-    if (quiet) return;
+    if (quiet) return item;
     state.selected = null;
     state.details = false;
     render({ fresh: item.uid });
     announce(`${work.title} hängt an der Wand.`);
+    return item;
   }
 
   function shuffled(list) {
@@ -1897,6 +1882,7 @@ const SETS = {
     if (!item) return;
     state.items = state.items.filter(candidate => candidate.uid !== uid);
     if (state.selected === uid) state.selected = null;
+    if (state.trialUid === uid) state.trialUid = null;
     state.inCart = false;
     state.notice = '';
     sizeWall();
@@ -2086,7 +2072,7 @@ const SETS = {
   const isPhone = () => window.matchMedia('(max-width: 899px)').matches;
 
   function render(options = {}) {
-    state.items.forEach(item => state.liked.add(item.workId));
+    state.items.forEach(item => { if (item.uid !== state.trialUid) state.liked.add(item.workId); });
     const geometry = currentGeometry();
     state.camera = computeCamera(geometry);
     renderStage(geometry, options);
@@ -2157,34 +2143,80 @@ const SETS = {
       mini.appendChild(button);
     });
   }
+  const SHUFFLE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';
+  const SPARK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
   function renderPanelSuggest() {
     const box = $('#panelSuggest');
     const list = rowWorks();
-    const deck = panelSuggestVisible() ? suggestionDeck(list) : [];
-    box.hidden = !deck.length;
+    const trial = panelSuggestVisible() ? trialItem() : null;
+    const deck = panelSuggestVisible() && !trial ? suggestionDeck(list) : [];
+    box.hidden = !trial && !deck.length;
     box.innerHTML = '';
-    if (!deck.length) return;
-    const { work } = deck[0];
-    const fit = suggestedSize(work);
+    if (box.hidden) return;
+    const work = trial ? WORK[trial.workId] : deck[0].work;
+    const option = trial ? optionOf(trial) : suggestedSize(work);
     const full = state.items.length >= MAX_WORKS;
     box.innerHTML = `
-      <p class="ps-label">${suggestionLabel()}</p>
-      <button type="button" class="ps-img" aria-label="${escapeHtml(work.title)} an die Wand hängen"${full ? ' disabled' : ''}>${mediaHtml(work, fit || previewOption(work), true)}</button>
+      <p class="ps-label">${trial ? 'Vorschlag an deiner Wand' : suggestionLabel()}</p>
+      <button type="button" class="ps-img" aria-label="${escapeHtml(work.title)} ${trial ? 'auswählen' : 'an die Wand hängen'}"${full && !trial ? ' disabled' : ''}>${mediaHtml(work, option || previewOption(work), true)}</button>
       <p class="ps-title">${escapeHtml(work.listTitle || work.title)}</p>
       <p class="ps-meta">${escapeHtml(work.listMeta || work.artist)}</p>
-      <p class="ps-meta">${fit ? `${cmText(fit.iw)} × ${cmText(fit.ih)} cm · ${euro(fit.price)}` : `ab ${euro(minPrice(work))}`}</p>
+      <p class="ps-meta">${option ? `${cmText(option.iw)} × ${cmText(option.ih)} cm · ${euro(option.price)}` : `ab ${euro(minPrice(work))}`}</p>
       <div class="ps-actions"></div>`;
-    box.querySelector('.ps-img').addEventListener('click', () => addWork(work.id));
+    const actions = box.querySelector('.ps-actions');
+    if (trial) {
+      box.querySelector('.ps-img').addEventListener('click', () => select(trial.uid));
+      const swap = el('button', 'suggest-hang', `${SHUFFLE_ICON}Anderer Vorschlag`);
+      swap.type = 'button';
+      swap.disabled = !suggestionFrom(list);
+      swap.setAttribute('aria-label', `${work.title} an der Wand gegen einen anderen Vorschlag tauschen`);
+      swap.addEventListener('click', () => swapSuggestion(list));
+      const keep = el('button', 'suggest-next', `${CHECK_ICON}<span>Behalten</span>`);
+      keep.type = 'button';
+      keep.addEventListener('click', keepSuggestion);
+      actions.append(swap, keep);
+      return;
+    }
+    box.querySelector('.ps-img').addEventListener('click', () => addWork(work.id, { trial: true }));
     const hang = el('button', 'suggest-hang', '<span aria-hidden="true">+</span> Aufhängen');
     hang.type = 'button';
     hang.disabled = full;
-    hang.addEventListener('click', () => addWork(work.id));
-    const next = el('button', 'suggest-next', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Anderer</span>');
+    hang.addEventListener('click', () => addWork(work.id, { trial: true }));
+    const next = el('button', 'suggest-next', `${SHUFFLE_ICON}<span>Anderer</span>`);
     next.type = 'button';
     next.disabled = deck.length < 2;
     next.setAttribute('aria-label', 'Anderen Vorschlag zeigen');
     next.addEventListener('click', () => nextSuggestion(list));
-    box.querySelector('.ps-actions').append(hang, next);
+    actions.append(hang, next);
+  }
+  function trialItem() {
+    return state.items.find(item => item.uid === state.trialUid) || null;
+  }
+  function swapSuggestion(list) {
+    const item = trialItem();
+    const old = item && WORK[item.workId];
+    if (!old) return;
+    state.passed.add(old.id);
+    state.liked.delete(old.id);
+    const next = suggestionFrom(list);
+    if (!next) return;
+    const others = state.items.filter(candidate => candidate !== item);
+    const wallItems = state.items;
+    state.items = others;
+    const target = nextCompanionLong() || 110;
+    state.items = wallItems;
+    const { sizeIdx, optIdx } = nearestSize(next.work, target, others.length ? optionOf(others[0]).framed : undefined);
+    Object.assign(item, { workId: next.work.id, sizeIdx, optIdx, locked: false });
+    if (item === state.items[0]) sizeWall();
+    state.inCart = false;
+    arrange();
+    render();
+    announce(`${next.work.title} hängt jetzt statt ${old.title}.`);
+  }
+  function keepSuggestion() {
+    state.trialUid = null;
+    render();
   }
   function setPanelOpen(open) {
     state.panelOpen = open;
@@ -2382,8 +2414,7 @@ const SETS = {
     }
     const row = $('#stripRow');
     row.innerHTML = '';
-    const pick = suggestionFrom(list);
-    if (pick && !panelSuggestVisible()) row.appendChild(suggestionCard(pick, list));
+    if (!panelSuggestVisible() && (trialItem() || suggestionFrom(list))) row.appendChild(suggestionTile(list));
     if (!list.length) row.appendChild(el('p', 'strip-empty', state.collection && !state.query.trim() ? COLLECTIONS[state.collection].complete : 'Keine Edition gefunden.'));
     const full = state.items.length >= MAX_WORKS;
     list.forEach(({ work }) => {
@@ -2472,8 +2503,6 @@ const SETS = {
     if (deck.length < 2) return;
     state.passed.add(deck[0].work.id);
     renderPanelSuggest();
-    const stripCard = $('#stripRow .suggest-card');
-    if (stripCard) stripCard.replaceWith(suggestionCard(suggestionFrom(list), list));
     const next = suggestionFrom(list);
     announce(`Vorschlag: ${next.work.title} von ${next.work.artist}.`);
   }
@@ -2486,32 +2515,29 @@ const SETS = {
     const { sizeIdx, optIdx } = nearestSize(work, nextCompanionLong(), framed);
     return work.sizes[sizeIdx].options[optIdx];
   }
-  function suggestionCard({ work }, list) {
-    const full = state.items.length >= MAX_WORKS;
-    const fit = suggestedSize(work);
-    const card = el('div', 'suggest-card');
-    card.innerHTML = `
-      <span class="strip-img">${mediaHtml(work, fit || previewOption(work), true)}</span>
-      <span class="suggest-text">
-        <span class="suggest-label">${suggestionLabel()}</span>
-        <span class="strip-title">${escapeHtml(work.listTitle || work.title)}</span>
-        <span class="strip-meta">${escapeHtml(work.listMeta || work.artist)}</span>
-        <span class="strip-meta strip-price">${fit ? `${cmText(fit.iw)} × ${cmText(fit.ih)} cm · ${euro(fit.price)}` : `ab ${euro(minPrice(work))}`}</span>
-        <span class="suggest-actions"></span>
-      </span>`;
-    const hang = el('button', 'suggest-hang', '<span aria-hidden="true">+</span> Aufhängen');
-    hang.type = 'button';
-    hang.disabled = full;
-    hang.setAttribute('aria-label', `${work.title} an die Wand hängen`);
-    hang.addEventListener('click', () => addWork(work.id));
-    const next = el('button', 'suggest-next', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Anderer</span>');
-    next.type = 'button';
-    next.disabled = list.length < 2;
-    next.setAttribute('aria-label', 'Anderen Vorschlag zeigen');
-    next.title = 'Anderer Vorschlag';
-    next.addEventListener('click', () => nextSuggestion(list));
-    card.querySelector('.suggest-actions').append(hang, next);
-    return card;
+  function suggestionTile(list) {
+    const trial = trialItem();
+    const tile = el('div', `strip-card suggest-tile${trial ? ' is-trial' : ''}`);
+    if (trial) {
+      const work = WORK[trial.workId];
+      tile.innerHTML = `
+        <button type="button" class="strip-img st-main" aria-label="${escapeHtml(work.title)} an der Wand gegen einen anderen Vorschlag tauschen">${SHUFFLE_ICON}<span>Anderer Vorschlag</span></button>
+        <span class="strip-title">${escapeHtml(work.title)}, ${escapeHtml(work.artist)}</span>
+        <button type="button" class="st-keep">${CHECK_ICON}Behalten</button>`;
+      tile.querySelector('.st-main').disabled = !suggestionFrom(list);
+      tile.querySelector('.st-main').addEventListener('click', () => swapSuggestion(list));
+      tile.querySelector('.st-keep').addEventListener('click', keepSuggestion);
+      return tile;
+    }
+    const pick = suggestionFrom(list);
+    tile.innerHTML = `
+      <button type="button" class="strip-img st-main">${SPARK_ICON}<span>Vorschlag aufhängen</span></button>
+      <span class="strip-title">${suggestionLabel()}</span>
+      <span class="strip-meta">Passend zu deiner Wand</span>`;
+    const main = tile.querySelector('.st-main');
+    main.disabled = state.items.length >= MAX_WORKS;
+    main.addEventListener('click', () => addWork(pick.work.id, { trial: true }));
+    return tile;
   }
 
   const fitCache = new Map();
