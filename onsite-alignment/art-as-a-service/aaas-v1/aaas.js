@@ -742,7 +742,7 @@
       transformBuyBox(q, false);
       line.className = 'aaas-rent-line';
       line.innerHTML =
-        '<span>Oder Art as a Service ab <b>' + money(q.monthly) + '</b> im Monat</span>' +
+        '<span>oder Art as a Service ab <b>' + money(q.monthly) + '</b> im Monat</span>' +
         '<span class="aaas-sep" aria-hidden="true">·</span>' +
         '<button type="button" class="aaas-link" id="aaas-open">So funktioniert Art as a Service</button>';
       line.querySelector('#aaas-open').addEventListener('click', openConditions);
@@ -838,7 +838,7 @@
       : '<b>' + money(q.monthly) + '</b>';
 
     return '<div class="aaas-offer">' +
-      '<span class="aaas-offer-text">Oder <button type="button" class="aaas-offer-link" ' +
+      '<span class="aaas-offer-text">oder <button type="button" class="aaas-offer-link" ' +
         'id="aaas-open">Art as a Service</button>: ' + amount +
         ' im Monat</span>' +
     '</div>';
@@ -872,8 +872,7 @@
     block.innerHTML =
       '<span class="aaas-sale-now">' + priceLabel(now) + '</span>' +
       '<span class="aaas-sale-was">statt <span class="campaign-old-price">' +
-        priceLabel(gross) + '</span></span>' +
-      '<span class="campaign-message">Heute ' + priceLabel(gross - now) + ' sparen</span>';
+        priceLabel(gross) + '</span></span>';
   }
 
   function saleSwitch() {
