@@ -10,8 +10,8 @@
  *
  * /wishlist/ in the static copy is the homepage shell with an empty main; this fills it the way production's page
  * looks with works on it (cards from Catalog/catalog/partials/product.twig, isWishlist). ?mm-tab=recent opens the
- * "Zuletzt angesehen" tab. Each tab has its own wall: the wish list keeps production's AI Advisor banner; the works
- * viewed open the Wall Curator, a separate tool.
+ * "Zuletzt angesehen" tab. Both tabs open their works on the wall in the Wall Curator, a separate tool (?works=);
+ * the kept tab also keeps production's sharing row (WishlistShare.vue) and AI Advisor banner.
  */
 (function () {
   const B = window.MM;
@@ -19,7 +19,9 @@
   const root = () => document.querySelector('[data-mm-wishlist]');
   if (!B || !root() || !B.on('works')) return;
   const qs = new URLSearchParams(location.search);
-  const CURATOR = 'https://nicolumas.github.io/experiments/onsite-alignment/universal-wall-curator/?start=recent';
+  // the Wall Curator hangs the works it knows from ?works=; start=recent covers a list it knows none of
+  const curator = works => 'https://nicolumas.github.io/experiments/onsite-alignment/universal-wall-curator/?works='
+    + works.map(c => encodeURIComponent(c.sku)).join(',') + '&start=recent';
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>';
   let tab = qs.get('mm-tab') === 'recent' ? 'recent' : 'list';
 
@@ -65,19 +67,36 @@
     <div class="advisor-banner-action"><button class="btn advisor-compare" type="button">An meiner Wand vergleichen</button></div>
   </div>`;
 
+  // production's sharing row under the title (WishlistShare.vue + ShareUrl.vue), for the kept works
+  const SHARE_TEXT = 'Von mir kuratiert: Meine LUMAS Highlights';
+  const shareUrl = () => 'https://www.lumas.de/artworks/?l=' + btoa(B.wish().map(c => c.sku).join('|'));
+  const SHARE = `<div class="wishlist-share"><div class="actions">
+      <p class="sub-title">Deine Favoriten teilen:</p>
+      <div class="share-buttons-wrapper"><div class="share-buttons-holder">
+        <button type="button" class="st-custom-button facebook" data-mm-share="facebook" title="Facebook"><span class="sr-only">Facebook teilen</span></button>
+        <button type="button" class="st-custom-button email" data-mm-share="email" title="Email"><span class="sr-only">Email teilen</span></button>
+        <button type="button" class="st-custom-button whatsapp" data-mm-share="whatsapp" title="WhatsApp"><span class="sr-only">WhatsApp teilen</span></button>
+        <button type="button" class="st-custom-button link" data-mm-share="link" title="Link kopieren"><svg viewBox="0 0 20 20" fill="none"><path d="M3.25 10a2.59 2.59 0 0 1 2.58-2.58h3.34V5.83H5.83a4.17 4.17 0 0 0 0 8.34h3.34v-1.59H5.83A2.59 2.59 0 0 1 3.25 10Zm3.42.83h6.66V9.17H6.67v1.66Zm7.5-5h-3.34v1.59h3.34a2.59 2.59 0 0 1 0 5.16h-3.34v1.59h3.34a4.17 4.17 0 0 0 0-8.34Z" fill="#1A1814"/></svg><span class="sr-only">Link kopieren</span></button>
+      </div></div>
+      <button class="btn btn-secondary" type="button" data-mm-share="save"><svg viewBox="0 0 20 20" fill="none"><path d="M14.1667 2.5H4.16667C3.24167 2.5 2.5 3.25 2.5 4.16667V15.8333C2.5 16.75 3.24167 17.5 4.16667 17.5H15.8333C16.75 17.5 17.5 16.75 17.5 15.8333V5.83333L14.1667 2.5ZM10 15.8333C8.61667 15.8333 7.5 14.7167 7.5 13.3333C7.5 11.95 8.61667 10.8333 10 10.8333C11.3833 10.8333 12.5 11.95 12.5 13.3333C12.5 14.7167 11.3833 15.8333 10 15.8333ZM12.5 7.5H4.16667V4.16667H12.5V7.5Z" fill="#1A1814"/></svg><span>Wunschliste speichern</span></button>
+    </div></div>`;
+
+  const wallRow = (note, works) => `<div class="mm-wl-intro">
+      <p class="mm-wl-note">${note}</p>
+      <a class="btn btn-secondary mm-wl-curator" href="${B.esc(curator(works))}" target="_blank" rel="noopener">Auf meiner Wand ansehen</a>
+    </div>`;
+
   function panel() {
     if (tab === 'recent') {
       const works = recent();
       if (!works.length) return '<p class="mm-wl-empty">Hier erscheinen die Werke, die du dir ansiehst.</p>';
-      return `<div class="mm-wl-intro">
-          <p class="mm-wl-note">In der Größe und Rahmung, die du zuletzt gewählt hast. Mit dem Herz merkst du dir ein Werk.</p>
-          <a class="btn btn-secondary mm-wl-curator" href="${CURATOR}" target="_blank" rel="noopener">Auf meiner Wand ansehen</a>
-        </div>
+      return `${wallRow('In der Größe und Rahmung, die du zuletzt gewählt hast. Mit dem Herz merkst du dir ein Werk.', works)}
         <section class="wishlist">${works.map((c, i) => card(c, i, 'recent')).join('')}</section>`;
     }
     const kept = B.wish();
     if (!kept.length) return '<p class="mm-wl-empty">Deine Wunschliste ist leer. Mit dem Herz an einem Werk merkst du es dir hier.</p>';
-    return `<section class="wishlist">${kept.map((c, i) => card(c, i, 'list')).join('')}</section>${ADVISOR}`;
+    return `${wallRow('Deine gemerkten Werke maßstabsgetreu an deiner Wand, nebeneinander.', kept)}
+      <section class="wishlist">${kept.map((c, i) => card(c, i, 'list')).join('')}</section>${ADVISOR}`;
   }
 
   function render() {
@@ -86,7 +105,7 @@
     const tabBtn = (key, label, n) => `<button type="button" role="tab" class="mm-wl-tab" data-mm-tab="${key}" aria-selected="${tab === key}">${label} <span class="mm-wl-count" data-mm-count="${key}">${n}</span></button>`;
     const el = root();
     if (!el) return;
-    el.innerHTML = `<section class="header mm-wl-head"><h1>Wunschliste</h1></section>
+    el.innerHTML = `<section class="header mm-wl-head"><h1>Wunschliste</h1>${tab === 'list' && nKept ? SHARE : ''}</section>
       <div class="mm-wl-tabs" role="tablist" aria-label="Wunschliste">${tabBtn('list', 'Gemerkt', nKept)}${tabBtn('recent', 'Zuletzt angesehen', nRecent)}</div>
       <div class="mm-wl-panel" role="tabpanel" data-mm-panel="${tab}">${panel()}</div>`;
   }
@@ -115,10 +134,29 @@
       } else render();
       return;
     }
-    if (e.target.closest('.mm-wl-curator')) { B.track('wall_open', { mm_source: 'recent', mm_count: recent().length }); return; }
+    if (e.target.closest('.mm-wl-curator')) { B.track('wall_open', { mm_source: tab, mm_count: (tab === 'recent' ? recent() : B.wish()).length }); return; }
+    const share = e.target.closest('[data-mm-share]');
+    if (share) { shareWith(share); return; }
     const link = e.target.closest('a[data-mm-pos]');
     if (link) B.track('works_click', { mm_source: 'wish_' + tab, mm_pos: +link.dataset.mmPos });
   });
+
+  // as ShareUrl.vue: the share pages open in a new window, the link is copied with a short note
+  function shareWith(btn) {
+    const how = btn.dataset.mmShare;
+    const url = shareUrl();
+    B.track('wish_share', { mm_how: how, mm_count: B.wish().length });
+    if (how === 'facebook') window.open(`https://www.facebook.com/sharer.php?t=${encodeURIComponent(SHARE_TEXT)}&u=${encodeURIComponent(url)}`, '_blank', 'noopener');
+    if (how === 'whatsapp') window.open(`https://wa.me/?text=${encodeURIComponent(SHARE_TEXT)} ${encodeURIComponent(url)}`, '_blank', 'noopener');
+    if (how === 'email') location.href = `mailto:?subject=${encodeURIComponent(SHARE_TEXT)}&body=${encodeURIComponent(url)}`;
+    if (how === 'link') {
+      navigator.clipboard?.writeText(url).catch(() => {});
+      const wrap = btn.closest('.share-buttons-wrapper');
+      wrap.querySelector('aside')?.remove();
+      wrap.insertAdjacentHTML('beforeend', '<aside role="status">Link kopiert</aside>');
+      setTimeout(() => wrap.querySelector('aside')?.remove(), 3600);
+    }
+  }
 
   B.ready(render);
 })();
