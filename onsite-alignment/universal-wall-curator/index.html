@@ -174,10 +174,13 @@ button { font: inherit; color: inherit; }
 .scale-bar { height: 6px; border: 1.5px solid rgba(28,26,24,.85); border-top: 0; transition: width .7s var(--ease); background: transparent; }
 .scale-label { font: 700 10px/1 var(--font-text); letter-spacing: .12em; color: var(--charcoal); background: rgba(255,255,255,.9); padding: 3px 6px; }
 .notice {
-  top: 66px; left: 16px; max-width: min(420px, calc(100% - 32px));
-  background: var(--charcoal); color: var(--ivory);
-  font-size: 13px; line-height: 1.4; padding: 8px 12px;
+  top: 58px; left: 50%; max-width: min(420px, calc(100% - 24px));
+  background: rgba(28,26,24,.88); color: #fff; border-radius: 999px;
+  font-size: 13px; line-height: 1.35; padding: 8px 14px; text-align: center;
+  pointer-events: none; opacity: 0; transform: translate(-50%, -6px);
+  transition: opacity .25s var(--ease), transform .25s var(--ease);
 }
+.notice.is-on { opacity: 1; transform: translate(-50%, 0); }
 .dim-tag {
   position: absolute; z-index: 4; transform: translateX(-50%);
   background: var(--charcoal); color: var(--ivory);
@@ -347,7 +350,7 @@ button { font: inherit; color: inherit; }
   .tidy { bottom: 10px; left: 10px; }
   .tidy .ui-btn { padding: 8px 8px; gap: 6px; }
   .scale { bottom: 12px; right: 10px; }
-  .notice { top: 56px; left: 10px; }
+  .notice { top: 50px; }
   .empty-hint { font-size: 18px; padding: 14px 16px; }
 }
 @media (min-width: 900px) {
@@ -1491,7 +1494,8 @@ const SETS = {
     camera: { s: 1, tx: 0, ty: 0, W: 0, H: 0 },
     collection: null,
     panelOpen: false,
-    deck: []
+    liked: new Set(),
+    passed: new Set()
   };
 
   let uidCounter = 0;
@@ -1612,15 +1616,15 @@ const SETS = {
       const sameType = PHOTO_IDS.filter(id => id !== state.room && PHOTO_ROOMS[id].type === state.roomType);
       result = sameType.length ? solveIn(sameType) : null;
       const larger = state.roomType === 'Küche' ? 'in einer größeren Küche' : `in einem größeren ${state.roomType}`;
-      if (result) state.notice = `Deine Auswahl ist für diesen Raum zu groß. Wir zeigen sie ${larger}.`;
+      if (result) state.notice = `Zu groß für diesen Raum. Jetzt ${larger}.`;
     }
     if (!result) {
       result = solveIn(PRECISE_IDS) || solveIn(PHOTO_IDS);
-      if (result && stay) state.notice = `Deine Auswahl ist für diesen Raum zu groß. Wir zeigen sie ${ROOM_IN[result.room.id]}.`;
+      if (result && stay) state.notice = `Zu groß für diesen Raum. Jetzt ${ROOM_IN[result.room.id]}.`;
     }
     if (!result) {
       result = HANG.solve(engineSizes(), [], setLayout() || {});
-      if (stay) state.notice = `Deine Auswahl ist für alle Räume zu groß. Wir zeigen sie ${ROOM_IN.gallery}.`;
+      if (stay) state.notice = `Zu groß für alle Räume. Jetzt ${ROOM_IN.gallery}.`;
     }
     state.autoRoom = false;
     applyResult(result);
@@ -1883,6 +1887,8 @@ const SETS = {
     state.scenario = name;
     state.collection = scenario.collection || null;
     state.style = null;
+    state.liked.clear();
+    state.passed.clear();
     state.items = [];
     state.order = [];
     state.userOrder = false;
@@ -2017,6 +2023,7 @@ const SETS = {
   const isPhone = () => window.matchMedia('(max-width: 899px)').matches;
 
   function render(options = {}) {
+    state.items.forEach(item => state.liked.add(item.workId));
     const geometry = currentGeometry();
     state.camera = computeCamera(geometry);
     renderStage(geometry, options);
@@ -2095,7 +2102,7 @@ const SETS = {
     const fit = suggestedSize(work);
     const full = state.items.length >= MAX_WORKS;
     box.innerHTML = `
-      <p class="ps-label">Unser Vorschlag</p>
+      <p class="ps-label">${suggestionLabel()}</p>
       <button type="button" class="ps-img" aria-label="${escapeHtml(work.title)} an die Wand hängen"${full ? ' disabled' : ''}>${mediaHtml(work, fit || previewOption(work), true)}</button>
       <p class="ps-title">${escapeHtml(work.listTitle || work.title)}</p>
       <p class="ps-meta">${escapeHtml(work.listMeta || work.artist)}</p>
@@ -2240,9 +2247,32 @@ const SETS = {
     $('#clear').hidden = !state.items.length;
     $('#surprise').hidden = Boolean(setLayout());
     $('#surpriseText').textContent = state.items.length >= 2 && state.collection !== 'pd' ? 'Andere Hängung' : 'Überrasch mich';
-    const notice = $('#notice');
-    notice.textContent = state.notice;
-    notice.hidden = !state.notice;
+    renderToast();
+  }
+
+  let toastShown = '';
+  let toastTimer = 0;
+  function renderToast() {
+    const toast = $('#notice');
+    if (!state.notice) {
+      clearTimeout(toastTimer);
+      toastShown = '';
+      toast.classList.remove('is-on');
+      toast.hidden = true;
+      return;
+    }
+    if (state.notice === toastShown) return;
+    toastShown = state.notice;
+    toast.textContent = state.notice;
+    toast.hidden = false;
+    requestAnimationFrame(() => toast.classList.add('is-on'));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      state.notice = '';
+      toastShown = '';
+      toast.classList.remove('is-on');
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 300);
+    }, 3200);
   }
 
   function renderGallery(geometry, s, tx, ty) {
@@ -2307,12 +2337,67 @@ const SETS = {
     });
   }
 
-  function suggestionDeck(list) {
+  const TASTE_AFTER = 3;
+  const NEUTRAL_PALETTE = { sat: 0.3, light: 0.5, warm: 0.5 };
+  const paletteOf = work => work.palette || NEUTRAL_PALETTE;
+  const paletteDistance = (a, b) => Math.hypot(a.sat - b.sat, a.light - b.light, a.warm - b.warm);
+  function knowsTaste() {
+    return state.liked.size >= TASTE_AFTER;
+  }
+  function suggestionPool() {
+    const motifKey = work => `${work.title}|${work.artist}`.toLowerCase();
+    const onWall = new Set(state.items.map(item => motifKey(WORK[item.workId])));
+    const companionLong = nextCompanionLong();
+    return WORKS.filter(work => work.img && !onWall.has(motifKey(work)) && !state.passed.has(work.id)
+      && (!state.collection || COLLECTIONS[state.collection].includes(work))
+      && (state.collection || !companionLong || fitsTier(work, companionLong)));
+  }
+  function tasteScore(work, likedWorks, passedWorks) {
+    const centre = ['sat', 'light', 'warm'].reduce((mean, key) => ({ ...mean, [key]: likedWorks.reduce((sum, liked) => sum + paletteOf(liked)[key], 0) / likedWorks.length }), {});
+    const artistBonus = likedWorks.some(liked => liked.artist === work.artist) ? 0.25 : 0;
+    const passedPenalty = passedWorks.some(passed => paletteDistance(paletteOf(passed), paletteOf(work)) < 0.12) ? 0.4 : 0;
+    return artistBonus - paletteDistance(centre, paletteOf(work)) * 2 - passedPenalty - Math.min(99, work.rank) / 300;
+  }
+  function spreadOut(ranked, perArtist, alreadyShown = [], lastArtist = null) {
+    const picked = [];
+    const artistCount = {};
+    alreadyShown.forEach(artist => { artistCount[artist] = (artistCount[artist] || 0) + 1; });
+    ranked.forEach(work => {
+      if ((artistCount[work.artist] || 0) >= perArtist) return;
+      const previousArtist = picked.length ? picked[picked.length - 1].artist : lastArtist;
+      if (previousArtist === work.artist) return;
+      artistCount[work.artist] = (artistCount[work.artist] || 0) + 1;
+      picked.push(work);
+    });
+    if (knowsTaste()) return picked;
+    const light = picked.filter(work => paletteOf(work).light >= 0.5);
+    const dark = picked.filter(work => paletteOf(work).light < 0.5);
+    return picked.map((_, index) => (index % 2 ? dark : light).shift() || (index % 2 ? light : dark).shift()).filter(Boolean);
+  }
+  function suggestionDeck() {
     if (state.query.trim()) return [];
-    const top = list.slice(0, 12);
-    const ids = top.map(entry => entry.work.id);
-    state.deck = [...state.deck.filter(id => ids.includes(id)), ...ids.filter(id => !state.deck.includes(id))];
-    return state.deck.map(id => top.find(entry => entry.work.id === id));
+    let pool = suggestionPool();
+    if (!pool.length && state.passed.size) {
+      state.passed.clear();
+      pool = suggestionPool();
+    }
+    let ranked;
+    if (knowsTaste()) {
+      const likedWorks = [...state.liked].map(id => WORK[id]).filter(Boolean);
+      const passedWorks = [...state.passed].map(id => WORK[id]).filter(Boolean);
+      ranked = pool.map(work => ({ work, score: tasteScore(work, likedWorks, passedWorks) })).sort((a, b) => b.score - a.score).map(entry => entry.work);
+    } else {
+      ranked = [...pool].sort((a, b) => a.rank - b.rank);
+    }
+    const passedArtists = [...state.passed].map(id => WORK[id]?.artist).filter(Boolean);
+    const lastArtist = passedArtists[passedArtists.length - 1] || null;
+    const wallArtists = knowsTaste() ? [] : state.items.map(item => WORK[item.workId]?.artist).filter(Boolean);
+    const perArtist = knowsTaste() ? 2 : 1;
+    const fresh = spreadOut(ranked, perArtist, [...passedArtists, ...wallArtists], lastArtist);
+    return (fresh.length ? fresh : spreadOut(ranked, perArtist)).slice(0, 12).map(work => ({ work }));
+  }
+  function suggestionLabel() {
+    return knowsTaste() ? 'Nach deinem Geschmack' : 'Unser Vorschlag';
   }
   function suggestionFrom(list) {
     return suggestionDeck(list)[0] || null;
@@ -2320,7 +2405,7 @@ const SETS = {
   function nextSuggestion(list) {
     const deck = suggestionDeck(list);
     if (deck.length < 2) return;
-    state.deck = [...state.deck.slice(1), state.deck[0]];
+    state.passed.add(deck[0].work.id);
     renderPanelSuggest();
     const stripCard = $('#stripRow .suggest-card');
     if (stripCard) stripCard.replaceWith(suggestionCard(suggestionFrom(list), list));
@@ -2343,7 +2428,7 @@ const SETS = {
     card.innerHTML = `
       <span class="strip-img">${mediaHtml(work, fit || previewOption(work), true)}</span>
       <span class="suggest-text">
-        <span class="suggest-label">Unser Vorschlag</span>
+        <span class="suggest-label">${suggestionLabel()}</span>
         <span class="strip-title">${escapeHtml(work.listTitle || work.title)}</span>
         <span class="strip-meta">${escapeHtml(work.listMeta || work.artist)}</span>
         <span class="strip-meta">${fit ? `${cmText(fit.iw)} × ${cmText(fit.ih)} cm · ${euro(fit.price)}` : `ab ${euro(minPrice(work))}`}</span>
