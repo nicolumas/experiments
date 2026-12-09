@@ -794,6 +794,13 @@ html.embed { --chrome-h: 0px; }
   .panel-collapsed .panel-head { padding-bottom: 16px; }
   .panel-collapsed .wall-mini .mini { width: 48px; height: 48px; }
 }
+
+/* Opened over a shop page: one way back */
+.embed-close { top: 14px; right: 16px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #fff; color: var(--charcoal); display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 14px -4px rgba(28,26,24,.35); }
+.embed-close[hidden] { display: none; }
+.embed-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.embed-close:hover { background: var(--ivory); }
+@media (max-width: 899px) { .embed-close { top: 10px; right: 10px; } }
 </style>
 
 <header class="chrome">
@@ -811,6 +818,7 @@ html.embed { --chrome-h: 0px; }
 <main class="studio" id="studio">
   <div class="stage-col">
   <section class="stage" id="stage" aria-label="Deine Wand" tabindex="-1">
+    <button type="button" class="stage-ui embed-close" id="embedClose" aria-label="Wandplaner schließen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="backdrop">
       <img class="room-blur" id="roomBlur" alt="" hidden>
       <img class="room-img" id="roomImg" alt="" hidden>
@@ -1454,7 +1462,6 @@ const SETS = {
     product: { works: [['MCS03', 'MCS01']] },
     xxl: { works: [['HDZ184']] },
     wishlist: { works: [['MCN905'], ['RJA902'], ['DPI902']] },
-    recent: { works: [['IME112'], ['MCS54']] },   // the messy-middle wish list page, "Zuletzt angesehen" tab
     slim: { works: [['SAA114'], ['SAA116'], ['SAA119'], ['SAA122']], collection: 'slides' },
     pd: { works: [['DPI400'], ['DPI401'], ['DPI402']], collection: 'pd' },
     moments: { works: [1, 2, 3, 4, 5, 6, 7].map(panel => [`IME192-${panel}`, 'IME192']), collection: 'moments' }
@@ -1893,11 +1900,13 @@ const SETS = {
     state.notice = '';
     state.selected = null;
     state.details = false;
-    scenario.works.forEach(([workId, sku], index) => {
+    scenario.works.forEach(([workId, sku, finish], index) => {
       const work = WORK[workId];
       if (index === 0) {
         const sizeIdx = sku ? Math.max(0, work.sizes.findIndex(size => size.sku === sku)) : 0;
-        state.items.push({ uid: ++uidCounter, workId, sizeIdx, optIdx: defaultOptionIdx(work.sizes[sizeIdx]), locked: Boolean(sku), x: 0, y: 0 });
+        const finishIdx = finish ? work.sizes[sizeIdx].options.findIndex(option => option.header === finish) : -1;
+        const optIdx = finishIdx >= 0 ? finishIdx : defaultOptionIdx(work.sizes[sizeIdx]);
+        state.items.push({ uid: ++uidCounter, workId, sizeIdx, optIdx, locked: Boolean(sku), x: 0, y: 0 });
         state.autoRoom = true;
         arrange();
         state.autoRoom = true;
@@ -2979,9 +2988,34 @@ const SETS = {
 
   window.wallCurator = { state, addWork, removeItem, changeSize, chooseRoom, loadScenario, rowWorks, WORK };
   bind();
-  if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
-  const requested = new URLSearchParams(location.search).get('start');
-  loadScenario(SCENARIOS[requested] || SCENARIO_ALIASES[requested] ? requested : 'product');
+  const params = new URLSearchParams(location.search);
+  const embedded = params.has('embed');
+  if (embedded) {
+    document.documentElement.classList.add('embed');
+    const closeEmbed = () => window.parent.postMessage({ type: 'wall-curator:close' }, '*');
+    $('#embedClose').hidden = false;
+    $('#embedClose').addEventListener('click', closeEmbed);
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.target.closest('.piece') || document.querySelector('dialog[open]')) return;
+      if (state.selected) select(null);
+      else closeEmbed();
+    });
+  }
+  const linkedWorks = (params.get('works') || '').split(',').map(token => token.trim()).filter(Boolean).map(token => {
+    const [id, sku] = token.split(':');
+    if (WORK[id]) return sku ? [id, sku] : [id];
+    const owner = WORKS.find(work => work.sizes.some(size => size.sku === id));
+    return owner ? [owner.id, id] : null;
+  }).filter(Boolean);
+  // finish= : the product page's chosen finish (option header) for the first linked work
+  if (linkedWorks.length && params.get('finish')) linkedWorks[0][2] = params.get('finish');
+  if (linkedWorks.length) {
+    SCENARIOS.link = { works: linkedWorks };
+    loadScenario('link');
+  } else {
+    const requested = params.get('start');
+    loadScenario(SCENARIOS[requested] || SCENARIO_ALIASES[requested] ? requested : 'product');
+  }
 })();
 
 </script>

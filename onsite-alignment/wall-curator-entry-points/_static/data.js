@@ -1,0 +1,1 @@
+window.aaStatic={"pages": {"/pictures/marta_contreras_simo/bo-ra/": "index.html", "/wishlist/": "wishlist.html", "/artworks/?l=NjQzNzg2N3w2NzYyODgxfDY0Mzc4NjR8NjM0NzM4Ng%3D%3D": "saved-works.html"}, "suggest": {}};
