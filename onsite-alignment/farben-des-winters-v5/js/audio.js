@@ -40,7 +40,10 @@
   const BAR = SPB * 4;
   const SWING = 0.62; /* the off-beat eighth sits at 62 % of the beat: light, bouncy swing */
   const posT = (p) => (Math.floor(p / 2) + (p % 2 ? SWING : 0)) * SPB; /* p: swung eighths from the bar line */
-  const LOOKAHEAD = 0.32;
+  /* how far ahead the band is queued: long enough that a moment the phone is busy (unpacking a picture, drawing the
+     ride) leaves no gap (user, 9 Dec 2026: the music "still cutting out" on an iPhone); changes of density and scene
+     reach the band up to this much later, cues take their bar line from the queue, so they still land on one */
+  const LOOKAHEAD = 1.2;
   const BAND_LEVEL = 0.62; /* the band sits about 4 dB under the moments */
   const ROLL_PEAK = 0.75; /* the sleigh-bell roll swells for 0.75 s into the bar line */
 

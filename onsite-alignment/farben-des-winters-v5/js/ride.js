@@ -247,7 +247,15 @@
   /* ------------------------------------------------------------ assets */
 
   const IMG = {};
-  const loadImg = (key, src) => (IMG[key] = IMG[key] || new Promise((res) => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
+  /* unpacked before the game draws it: an iPhone otherwise unpacks a large picture in the middle of a frame and the
+     page (and with it the music) stalls */
+  const loadImg = (key, src) => (IMG[key] = IMG[key] || new Promise((res) => {
+    const i = new Image();
+    i.decoding = 'async';
+    i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => res(i));
+    i.onerror = () => res(null);
+    i.src = src;
+  }));
   const ready = {};
   function want(key, src) { if (!(key in ready)) { ready[key] = null; loadImg(key, src).then((i) => { ready[key] = i; }); } return ready[key]; }
   const plateImg = (id) => want(`plate:${id}`, `assets/scenes/${id}-w.webp`);
