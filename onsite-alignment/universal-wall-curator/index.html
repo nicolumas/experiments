@@ -813,6 +813,11 @@ img.is-round { border-radius: 50%; }
 .piece.leaving { opacity: 0; transform: scale(.94); transition: opacity .26s ease-in, transform .26s ease-in; }
 .piece.entering { transition: opacity .55s var(--ease), transform .55s var(--ease); }
 .piece.entering.leaving { transform: scale(1.04); }
+
+/* Each wall row says it opens: "+ Mehr Details" */
+.row-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font: 500 12px/1.3 var(--font-text); color: var(--charcoal); }
+.row-more-icon { width: 16px; height: 16px; border: 1px solid currentColor; border-radius: 50%; display: grid; place-items: center; font: 400 13px/1 var(--font-text); }
+.row-head:hover .row-more { text-decoration: underline; text-underline-offset: 3px; }
 </style>
 
 <header class="chrome">
@@ -2538,20 +2543,28 @@ const SETS = {
     const option = optionOf(item);
     const size = work.sizes[item.sizeIdx];
     const selected = state.selected === item.uid;
+    const canChange = work.sizes.length > 1 || size.options.length > 1;
+    const expanded = selected && (state.details || !canChange);
     const li = el('li', `row${selected ? ' open' : ''}`);
     const headWrap = el('div', 'row-line');
     const head = el('button', 'row-head');
     head.type = 'button';
-    head.setAttribute('aria-expanded', String(selected));
+    head.setAttribute('aria-expanded', String(expanded));
     head.innerHTML = `
       <span class="thumb">${mediaHtml(work, option, true)}</span>
       <span class="row-text">
         <span class="row-title">${escapeHtml(work.listTitle || work.title)}</span>
         <span class="row-meta">${escapeHtml(work.listMeta || work.artist)}</span>
         <span class="row-meta">${cmText(option.ow)} × ${cmText(option.oh)} cm</span>
+        <span class="row-more"><span class="row-more-icon" aria-hidden="true">${expanded ? '−' : '+'}</span>${expanded ? 'Weniger Details' : 'Mehr Details'}</span>
       </span>
       ${freeUids().has(item.uid) ? `<span class="row-price is-free"><s>${euro(option.price)}</s>Geschenkt</span>` : `<span class="row-price">${euro(option.price)}</span>`}`;
-    head.addEventListener('click', () => select(selected ? null : item.uid));
+    head.addEventListener('click', () => {
+      if (expanded) return select(null);
+      if (!selected) select(item.uid);
+      state.details = canChange;
+      renderList();
+    });
     const remove = el('button', 'row-remove', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>');
     remove.type = 'button';
     remove.setAttribute('aria-label', `${work.title} von der Wand nehmen`);
@@ -2561,17 +2574,7 @@ const SETS = {
     if (!selected) return li;
     const body = el('div', 'row-body');
     body.appendChild(el('p', 'spec', escapeHtml(finishLine(option))));
-    const canChange = work.sizes.length > 1 || size.options.length > 1;
     const links = el('div', 'row-links');
-    if (canChange) {
-      const change = el('button', 'ghost', state.details ? 'Fertig' : 'Größe oder Rahmen ändern');
-      change.type = 'button';
-      change.addEventListener('click', () => {
-        state.details = !state.details;
-        renderList();
-      });
-      links.appendChild(change);
-    }
     links.appendChild(Object.assign(el('a', 'ghost', 'Zur Edition'), { href: `https://www.lumas.de/pictures/${work.slug}/`, target: '_blank', rel: 'noopener' }));
     body.appendChild(links);
     if (state.details && canChange) body.appendChild(detailsBlock(item));
