@@ -768,7 +768,9 @@ img.is-round { border-radius: 50%; }
   .panel-hide:hover { background: var(--muted); color: var(--charcoal); }
   .panel-hide svg, .panel-show svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .studio.panel-hidden { grid-template-columns: minmax(0, 1fr) 0px; }
-  .studio.panel-hidden .panel { visibility: hidden; border-left: 0; }
+  .studio { overflow: clip; }
+  .studio > .panel { min-width: 380px; transition: visibility 0s linear 0s; }
+  .studio.panel-hidden .panel { visibility: hidden; transition: visibility 0s linear .45s; }
   .panel-show:not([hidden]) { display: inline-flex; align-items: center; gap: 10px; top: 14px; right: 16px; height: 40px; padding: 0 12px 0 16px; border: 0; border-radius: 999px; background: #fff; color: var(--charcoal); font: 500 14px/1 var(--font-text); box-shadow: 0 4px 14px -4px rgba(28,26,24,.35); cursor: pointer; }
   .panel-show-meta { font-weight: 400; color: var(--charcoal-700); }
   .panel-show-meta:empty { display: none; }
@@ -2137,6 +2139,7 @@ const SETS = {
     });
   }
   let swapInProgress = false;
+  let stageFollowsLayout = () => {};
   function decodeMedia(work, option) {
     const holder = document.createElement('div');
     holder.innerHTML = mediaHtml(work, option);
@@ -2904,8 +2907,14 @@ const SETS = {
     }, { passive: false });
     $('#wallBtn').addEventListener('click', () => setListOpen(!$('#studio').classList.contains('list-open')));
     $('#sheetClose').addEventListener('click', () => setListOpen(false));
-    $('#panelHide').addEventListener('click', () => { state.panelHidden = true; render(); $('#panelShow').focus(); });
-    $('#panelShow').addEventListener('click', () => { state.panelHidden = false; render(); $('#panelHide').focus(); });
+    const togglePanel = hidden => {
+      state.panelHidden = hidden;
+      stageFollowsLayout();
+      render({ instant: true });
+      (hidden ? $('#panelShow') : $('#panelHide')).focus({ preventScroll: true });
+    };
+    $('#panelHide').addEventListener('click', () => togglePanel(true));
+    $('#panelShow').addEventListener('click', () => togglePanel(false));
     $('#sbSmaller').addEventListener('click', () => stepSize(-1));
     $('#sbBigger').addEventListener('click', () => stepSize(1));
     $('#sbClose').addEventListener('click', () => select(null));
@@ -2959,6 +2968,15 @@ const SETS = {
     const refresh = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => render({ instant: true }));
+    };
+    let followUntil = 0;
+    stageFollowsLayout = () => {
+      followUntil = performance.now() + 520;
+      const follow = () => {
+        render({ instant: true });
+        if (performance.now() < followUntil) requestAnimationFrame(follow);
+      };
+      requestAnimationFrame(follow);
     };
     window.addEventListener('resize', refresh);
     new ResizeObserver(refresh).observe($('#stage'));
