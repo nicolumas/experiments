@@ -45,7 +45,7 @@ body {
 }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--charcoal); outline-offset: 2px; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sr-only { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .chrome {
   height: var(--chrome-h);
@@ -679,7 +679,7 @@ html.embed { --chrome-h: 0px; }
 /* Phone, round 2: one-row bottom bar, compact row, editor without scrolling */
 .strip-sub { display: none; }
 @media (max-width: 899px) {
-  .studio { grid-template-rows: 47svh minmax(0, 1fr) auto; }
+  .studio { grid-template-rows: minmax(0, 1fr) auto auto; }
   .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "deal deal" "total cta" "wall cta"; column-gap: 12px; row-gap: 0; padding: 10px 16px; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
   .foot-main, .totals { display: contents; }
   .deal { grid-area: deal; margin-bottom: 6px; }
@@ -696,7 +696,7 @@ html.embed { --chrome-h: 0px; }
   .strip-sub { display: block; margin: 0; font-size: 12px; color: var(--charcoal-700); white-space: nowrap; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .strip-filter { order: 4; }
   .strip-search { flex: 0 0 40px; }
-  .strip-row { gap: 10px; }
+  .strip-row { gap: 10px; flex-shrink: 0; }
   .strip-card { flex-basis: 96px; gap: 1px; }
   .strip-img { height: 72px; padding: 6px; margin-bottom: 4px; }
   .strip-title { font-size: 14px; }
