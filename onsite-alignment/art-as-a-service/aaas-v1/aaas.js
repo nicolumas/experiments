@@ -692,8 +692,16 @@
     if (line.previousElementSibling !== container) {
       container.insertAdjacentElement('afterend', line);
     }
+    /* In an Art Week the sale block REPLACES the shop's price element (the CSS
+     * sets display:none on it), so testing only pdp-price meant the line could
+     * never be judged ready and waited out the full escape hatch - the whole
+     * reason the offer took ~3.6s to appear with the campaign on. Either price
+     * being on screen is the price being on screen. */
     var shopPrice = container.querySelector('pdp-price');
-    var priceDrawn = !!shopPrice && shopPrice.getBoundingClientRect().height > 0;
+    var salePrice = container.querySelector('.aaas-sale-price');
+    var priceDrawn =
+      !!(shopPrice && shopPrice.getBoundingClientRect().height > 0) ||
+      !!(salePrice && salePrice.getBoundingClientRect().height > 0);
     var rentPriceShown = !!document.querySelector('.aaas-price-rent:not([hidden])');
     var sizesDrawn = !!document.querySelector('button.size');
     // pdpSettled is the escape hatch: if the buy box never finishes for any
@@ -970,16 +978,43 @@
   }
 
   function initPdp() {
-    if (!document.querySelector('.pdp-price-container')) return;
-    saleSwitch();
-    renderPdpLine();
+    /* Nothing of the PDP exists when this runs: the clone injects its whole
+     * product body - price container, sizes, add-to-cart - after
+     * DOMContentLoaded. That is why there used to be a blanket setTimeout(…,400)
+     * before anything booted, and a ladder of fixed re-renders at
+     * 150/400/900/1800/3200ms after it. Both were guesses, and the cost was real:
+     * on a warm load the price was on screen at ~95ms and our line did not
+     * appear until ~455ms, waiting out a delay that had already expired.
+     *
+     * So: watch instead of guess. One rAF loop, armed the moment the shop's
+     * price container appears, then re-rendering only when a signature of the
+     * parts the SHOP owns changes. The signature never includes anything
+     * renderPdpLine itself writes - the sale block, the transformed buy box -
+     * or each render would feed the next one.
+     *
+     * The settle window starts when the buy box appears, not when the page
+     * loads, so a slow connection gets the same 3.6s to finish that a fast one
+     * does. WAIT_LIMIT only stops the loop on pages that have no buy box at all. */
+    var SETTLE = 3600;
+    // throttled to ~1.6 Mbps the clone's buy box took 15.8s to appear, so this
+    // is generous on purpose: it only has to outlast the slowest real load
+    var WAIT_LIMIT = 30000;
+    var openedAt = Date.now();
+    var armedAt = null;
+    var lastSig = null;
 
-    // the buy box finishes rendering well after this runs, so re-render a few
-    // times to re-anchor the line and reveal it once the price is on screen
-    [150, 400, 900, 1800, 3200].forEach(function (ms) { setTimeout(renderPdpLine, ms); });
-    setTimeout(function () { pdpSettled = true; renderPdpLine(); }, 3600);
+    function shopSig() {
+      var p = document.querySelector('.pdp-price-container pdp-price');
+      var size = activeSize();
+      return [
+        p ? p.textContent.trim() : '',
+        p && p.getBoundingClientRect().height > 0 ? 1 : 0,
+        document.querySelectorAll('button.size').length,
+        size ? size.getAttribute('data-shipment-cost') : ''
+      ].join('|');
+    }
 
-    document.addEventListener('click', function (e) {
+    function onPdpClick(e) {
       if (!e.target.closest) return;
       if (e.target.closest('button.size')) { setTimeout(renderPdpLine, 120); return; }
       // The real add-to-cart posts to the live shop; in the clone it opens the
@@ -995,7 +1030,30 @@
         // the PDP no longer decides buy vs rent: it adds, and the cart chooses
         attemptAdd();
       }
-    }, true);
+    }
+
+    (function watch() {
+      if (!document.querySelector('.pdp-price-container')) {
+        // no buy box yet, and on a page that will never have one, give up quietly
+        if (Date.now() - openedAt < WAIT_LIMIT) requestAnimationFrame(watch);
+        return;
+      }
+
+      if (armedAt === null) {
+        // this is a PDP after all: only now does the Art Week switch belong on
+        // the page, and only now should we intercept add-to-cart
+        armedAt = Date.now();
+        saleSwitch();
+        document.addEventListener('click', onPdpClick, true);
+      }
+
+      var sig = shopSig();
+      if (sig !== lastSig) { lastSig = sig; renderPdpLine(); }
+
+      if (Date.now() - armedAt < SETTLE) { requestAnimationFrame(watch); return; }
+      pdpSettled = true;
+      renderPdpLine();
+    })();
   }
 
   /* ---------- checkout ---------- */
@@ -1947,7 +2005,6 @@
   /* ---------- boot ---------- */
 
   function boot() {
-    try { initPdp(); } catch (e) { console.warn('[aaas] pdp', e); }
     try { initSuccess(); } catch (e) { console.warn('[aaas] success', e); }
     try { initAccount(); } catch (e) { console.warn('[aaas] account', e); }
 
@@ -1963,9 +2020,18 @@
 
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 400); });
-  } else {
+  /* The PDP starts at once - it has its own watcher and renders nothing until
+   * the shop's price is on screen, so the blanket 400ms only delayed it. The
+   * rest keeps the delay: the success, account and checkout pages read markup
+   * that is written late, and nothing there waits on its own. */
+  function start() {
+    try { initPdp(); } catch (e) { console.warn('[aaas] pdp', e); }
     setTimeout(boot, 400);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
   }
 })();
