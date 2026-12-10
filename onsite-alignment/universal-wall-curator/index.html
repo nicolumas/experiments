@@ -760,12 +760,8 @@ html.embed { --chrome-h: 0px; }
   .sb-size { min-width: 100px; font-size: 14px; }
 }
 
-/* Round 4: suggestion in the collapsed right side */
-.panel-suggest[hidden] { display: none; }
+/* Collapsed right side */
 @media (min-width: 900px) {
-  .panel-suggest { margin: 4px 28px 0; padding-top: 22px; border-top: 1px solid var(--bone-subtle); display: flex; flex-direction: column; gap: 2px; }
-  .ps-label { margin: 0 0 10px; font: 700 10px/1.3 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--charcoal-700); }
-  .ps-meta { margin: 0; font-size: 13px; color: var(--charcoal-700); }
   .panel-collapsed .panel-head { padding-bottom: 16px; }
   .panel-collapsed .wall-mini .mini { width: 48px; height: 48px; }
 }
@@ -812,17 +808,6 @@ img.is-round { border-radius: 50%; }
   .panel-hidden .strip-meta { color: var(--charcoal-700); }
 }
 
-/* Suggestion as one tile in the row: hang it, then swap it on the wall */
-.suggest-tile { cursor: default; min-width: 0; }
-.st-main { width: 100%; border: 1px solid var(--charcoal); background: var(--charcoal); color: var(--ivory); flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font: 700 11px/1.3 var(--font-text); letter-spacing: .1em; text-transform: uppercase; text-align: center; transition: background-color .2s ease; }
-.st-main:hover { background: #000; }
-.st-main:disabled { opacity: .4; cursor: not-allowed; }
-.st-main svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.st-keep { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; background: none; font: 500 12px/1.3 var(--font-text); color: var(--charcoal); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.st-keep svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
-.ps-main { display: flex; width: 100%; height: 96px; margin-bottom: 10px; }
-.panel-suggest .st-keep { margin-top: 4px; }
 </style>
 
 <header class="chrome">
@@ -920,7 +905,6 @@ img.is-round { border-radius: 50%; }
         <div class="wall-mini" id="wallMini"></div>
         <button type="button" class="panel-toggle" id="panelToggle" aria-expanded="false" aria-controls="panelMore"><span id="panelToggleText">Liste und Raum</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       </div>
-      <section class="panel-suggest" id="panelSuggest" aria-label="Vorschlag" hidden></section>
       <div class="panel-more" id="panelMore">
       <section class="block block-room" aria-label="Raum">
         <button type="button" class="room-current" id="roomCurrent" aria-expanded="false" aria-controls="roomPicker">
@@ -1787,7 +1771,7 @@ const SETS = {
     const { sizeIdx, optIdx } = sibling || (work.set ? { sizeIdx: 0, optIdx: 0 } : nearestSize(work, target, framed));
     const item = { uid: ++uidCounter, workId, sizeIdx, optIdx, locked: Boolean(work.set), x: 0, y: 0 };
     state.items.push(item);
-    if (trial) state.trialUid = item.uid;
+    state.trialUid = trial ? item.uid : null;
     sizeWall();
     state.inCart = false;
     arrange();
@@ -2074,7 +2058,6 @@ const SETS = {
     renderWallButton();
     renderPanelMode();
     renderStrip();
-    renderPanelSuggest();
     renderSizeBar();
   }
 
@@ -2133,37 +2116,6 @@ const SETS = {
       mini.appendChild(button);
     });
   }
-  const SHUFFLE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';
-  const SPARK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>';
-  const CHECK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
-  function renderPanelSuggest() {
-    const box = $('#panelSuggest');
-    const list = rowWorks();
-    const trial = panelSuggestVisible() ? trialItem() : null;
-    const pick = panelSuggestVisible() && !trial ? suggestionFrom(list) : null;
-    box.hidden = !trial && !pick;
-    box.innerHTML = '';
-    if (box.hidden) return;
-    if (trial) {
-      const work = WORK[trial.workId];
-      box.innerHTML = `
-        <p class="ps-label">Vorschlag an deiner Wand</p>
-        <button type="button" class="st-main ps-main" aria-label="${escapeHtml(work.title)} an der Wand gegen einen anderen Vorschlag tauschen">${SHUFFLE_ICON}<span>Anderer Vorschlag</span></button>
-        <p class="ps-meta">${escapeHtml(work.title)}, ${escapeHtml(work.artist)}</p>
-        <button type="button" class="st-keep">${CHECK_ICON}Behalten</button>`;
-      box.querySelector('.ps-main').disabled = !suggestionFrom(list);
-      box.querySelector('.ps-main').addEventListener('click', () => swapSuggestion(list));
-      box.querySelector('.st-keep').addEventListener('click', keepSuggestion);
-      return;
-    }
-    box.innerHTML = `
-      <p class="ps-label">${suggestionLabel()}</p>
-      <button type="button" class="st-main ps-main">${SPARK_ICON}<span>Vorschlag aufhängen</span></button>
-      <p class="ps-meta">Passend zu deiner Wand</p>`;
-    const main = box.querySelector('.ps-main');
-    main.disabled = state.items.length >= MAX_WORKS;
-    main.addEventListener('click', () => addWork(pick.work.id, { trial: true }));
-  }
   function renderSuggestButton() {
     const button = $('#suggestBtn');
     const trial = trialItem();
@@ -2195,10 +2147,6 @@ const SETS = {
     arrange();
     render();
     announce(`${next.work.title} hängt jetzt statt ${old.title}.`);
-  }
-  function keepSuggestion() {
-    state.trialUid = null;
-    render();
   }
   function setPanelOpen(open) {
     state.panelOpen = open;
@@ -2397,7 +2345,6 @@ const SETS = {
     }
     const row = $('#stripRow');
     row.innerHTML = '';
-    if (!panelSuggestVisible() && (trialItem() || suggestionFrom(list))) row.appendChild(suggestionTile(list));
     if (!list.length) row.appendChild(el('p', 'strip-empty', state.collection && !state.query.trim() ? COLLECTIONS[state.collection].complete : 'Keine Edition gefunden.'));
     const full = state.items.length >= MAX_WORKS;
     list.forEach(({ work }) => {
@@ -2475,44 +2422,8 @@ const SETS = {
     const fresh = spreadOut(ranked, perArtist, [...passedArtists, ...wallArtists], lastArtist);
     return (fresh.length ? fresh : spreadOut(ranked, perArtist)).slice(0, 12).map(work => ({ work }));
   }
-  function suggestionLabel() {
-    return knowsTaste() ? 'Nach deinem Geschmack' : 'Unser Vorschlag';
-  }
   function suggestionFrom(list) {
     return suggestionDeck(list)[0] || null;
-  }
-  function panelSuggestVisible() {
-    return !isPhone() && !state.panelOpen && !state.panelHidden;
-  }
-  function suggestedSize(work) {
-    if (!state.items.length || work.set) return null;
-    const framed = optionOf(state.items[0]).framed;
-    const { sizeIdx, optIdx } = nearestSize(work, nextCompanionLong(), framed);
-    return work.sizes[sizeIdx].options[optIdx];
-  }
-  function suggestionTile(list) {
-    const trial = trialItem();
-    const tile = el('div', `strip-card suggest-tile${trial ? ' is-trial' : ''}`);
-    if (trial) {
-      const work = WORK[trial.workId];
-      tile.innerHTML = `
-        <button type="button" class="strip-img st-main" aria-label="${escapeHtml(work.title)} an der Wand gegen einen anderen Vorschlag tauschen">${SHUFFLE_ICON}<span>Anderer Vorschlag</span></button>
-        <span class="strip-title">${escapeHtml(work.title)}, ${escapeHtml(work.artist)}</span>
-        <button type="button" class="st-keep">${CHECK_ICON}Behalten</button>`;
-      tile.querySelector('.st-main').disabled = !suggestionFrom(list);
-      tile.querySelector('.st-main').addEventListener('click', () => swapSuggestion(list));
-      tile.querySelector('.st-keep').addEventListener('click', keepSuggestion);
-      return tile;
-    }
-    const pick = suggestionFrom(list);
-    tile.innerHTML = `
-      <button type="button" class="strip-img st-main">${SPARK_ICON}<span>Vorschlag aufhängen</span></button>
-      <span class="strip-title">${suggestionLabel()}</span>
-      <span class="strip-meta">Passend zu deiner Wand</span>`;
-    const main = tile.querySelector('.st-main');
-    main.disabled = state.items.length >= MAX_WORKS;
-    main.addEventListener('click', () => addWork(pick.work.id, { trial: true }));
-    return tile;
   }
 
   const fitCache = new Map();
