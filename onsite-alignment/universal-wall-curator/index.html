@@ -560,9 +560,10 @@ body { font-size: 16px; }
   .strip-search input:placeholder-shown:not(:focus) { color: transparent; cursor: pointer; }
   .strip-search input:placeholder-shown:not(:focus)::placeholder { color: transparent; }
   .strip-search:focus-within, .strip-search:has(input:not(:placeholder-shown)) { flex: 1 0 100%; order: 4; }
-  .tidy .ui-btn:not(#surprise) .ui-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tidy .ui-btn:not(#surprise):not(#suggestBtn) .ui-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .tidy .ui-btn { min-width: 40px; min-height: 40px; justify-content: center; padding: 0 10px; }
-  .tidy .ui-btn:not(#surprise) { padding: 0; }
+  .tidy .ui-btn:not(#surprise):not(#suggestBtn) { padding: 0; }
+  .suggest-long { display: none; }
   .tidy .ui-btn svg { width: 17px; height: 17px; }
 }
 
@@ -861,6 +862,10 @@ img.is-round { border-radius: 50%; }
       <button type="button" class="ui-btn" id="surprise">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
         <span class="ui-label" id="surpriseText">Überrasch mich</span>
+      </button>
+      <button type="button" class="ui-btn" id="suggestBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="ui-label" id="suggestText">Vorschlag</span>
       </button>
       <button type="button" class="ui-btn" id="tidy">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>
@@ -2159,6 +2164,14 @@ const SETS = {
     main.disabled = state.items.length >= MAX_WORKS;
     main.addEventListener('click', () => addWork(pick.work.id, { trial: true }));
   }
+  function renderSuggestButton() {
+    const button = $('#suggestBtn');
+    const trial = trialItem();
+    button.hidden = !state.items.length || !suggestionFrom(rowWorks()) || (!trial && state.items.length >= MAX_WORKS);
+    $('#suggestText').innerHTML = trial ? '<span class="suggest-long">Anderer </span>Vorschlag' : 'Vorschlag';
+    button.querySelector('svg').innerHTML = trial ? '<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>' : '<path d="M12 5v14M5 12h14"/>';
+    button.setAttribute('aria-label', trial ? `${WORK[trial.workId].title} gegen einen anderen Vorschlag tauschen` : 'Einen passenden Vorschlag aufhängen');
+  }
   function trialItem() {
     return state.items.find(item => item.uid === state.trialUid) || null;
   }
@@ -2313,6 +2326,7 @@ const SETS = {
     $('#clear').hidden = !state.items.length;
     $('#surprise').hidden = Boolean(setLayout());
     $('#surpriseText').textContent = state.items.length >= 2 && state.collection !== 'pd' ? 'Andere Hängung' : 'Überrasch mich';
+    renderSuggestButton();
     renderToast();
   }
 
@@ -3007,6 +3021,12 @@ const SETS = {
       announce('Wand aufgeräumt.');
     });
     $('#surprise').addEventListener('click', surprise);
+    $('#suggestBtn').addEventListener('click', () => {
+      const list = rowWorks();
+      if (trialItem()) return swapSuggestion(list);
+      const pick = suggestionFrom(list);
+      if (pick) addWork(pick.work.id, { trial: true });
+    });
     $('#clear').addEventListener('click', clearWall);
     $('#roomCurrent').addEventListener('click', () => {
       state.roomsOpen = !state.roomsOpen;
