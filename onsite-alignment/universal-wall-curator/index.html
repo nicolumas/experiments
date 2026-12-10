@@ -808,6 +808,11 @@ img.is-round { border-radius: 50%; }
   .panel-hidden .strip-meta { color: var(--charcoal-700); }
 }
 
+
+/* Suggestion swap: the old work fades out in place, the new one settles in at its own size */
+.piece.leaving { opacity: 0; transform: scale(.94); transition: opacity .26s ease-in, transform .26s ease-in; }
+.piece.entering { transition: opacity .55s var(--ease), transform .55s var(--ease); }
+.piece.entering.leaving { transform: scale(1.04); }
 </style>
 
 <header class="chrome">
@@ -1508,7 +1513,7 @@ const SETS = {
     camera: { s: 1, tx: 0, ty: 0, W: 0, H: 0 },
     collection: null,
     panelOpen: false,
-    panelHidden: false,
+    panelHidden: true,
     trialUid: null,
     liked: new Set(),
     passed: new Set()
@@ -2126,6 +2131,7 @@ const SETS = {
     return state.items.find(item => item.uid === state.trialUid) || null;
   }
   function swapSuggestion(list) {
+    if (swapInProgress) return;
     const item = trialItem();
     const old = item && WORK[item.workId];
     if (!old) return;
@@ -2139,12 +2145,31 @@ const SETS = {
     const target = nextCompanionLong() || 110;
     state.items = wallItems;
     const { sizeIdx, optIdx } = nearestSize(next.work, target, others.length ? optionOf(others[0]).framed : undefined);
-    Object.assign(item, { workId: next.work.id, sizeIdx, optIdx, locked: false });
-    if (item === state.items[0]) sizeWall();
-    state.inCart = false;
-    arrange();
-    render();
-    announce(`${next.work.title} hängt jetzt statt ${old.title}.`);
+    const hang = () => {
+      Object.assign(item, { workId: next.work.id, sizeIdx, optIdx, locked: false });
+      if (item === state.items[0]) sizeWall();
+      state.inCart = false;
+      arrange();
+      render({ swapped: item.uid });
+      announce(`${next.work.title} hängt jetzt statt ${old.title}.`);
+    };
+    const node = stageNodes.get(item.uid);
+    if (!node || prefersReducedMotion()) return hang();
+    swapInProgress = true;
+    node.classList.add('leaving');
+    const fadedOut = new Promise(resolve => setTimeout(resolve, 260));
+    const imageReady = Promise.race([decodeMedia(next.work, next.work.sizes[sizeIdx].options[optIdx]), new Promise(resolve => setTimeout(resolve, 900))]);
+    Promise.all([fadedOut, imageReady]).then(() => {
+      swapInProgress = false;
+      if (trialItem() === item) hang();
+      else node.classList.remove('leaving');
+    });
+  }
+  let swapInProgress = false;
+  function decodeMedia(work, option) {
+    const holder = document.createElement('div');
+    holder.innerHTML = mediaHtml(work, option);
+    return Promise.all([...holder.querySelectorAll('img')].map(img => img.decode().catch(() => {})));
   }
   function setPanelOpen(open) {
     state.panelOpen = open;
@@ -2254,6 +2279,11 @@ const SETS = {
         node.dataset.key = key;
         node.innerHTML = `${mediaHtml(work, option)}<span class="piece-hit" aria-hidden="true"></span><span class="piece-remove" aria-hidden="true" title="Von der Wand nehmen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>`;
         node.setAttribute('aria-label', `${work.title}, ${work.artist}, ${cmText(option.ow)} × ${cmText(option.oh)} cm. Entfernen-Taste nimmt die Edition ab.`);
+      }
+      if (options.swapped === item.uid && node.classList.contains('leaving')) {
+        node.classList.add('entering');
+        requestAnimationFrame(() => requestAnimationFrame(() => node.classList.remove('leaving')));
+        setTimeout(() => node.classList.remove('entering'), 700);
       }
       node.classList.toggle('selected', state.selected === item.uid);
       node.classList.toggle('round', Boolean(work.round && !option.framed && !option.draw));
