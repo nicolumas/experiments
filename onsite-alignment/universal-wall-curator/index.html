@@ -814,7 +814,6 @@ img.is-round { border-radius: 50%; }
   <span class="chrome-title">Wall Curator · Prototyp · Einstieg</span>
   <nav class="chrome-switch" aria-label="Einstieg">
     <button type="button" data-scenario="product" aria-pressed="true">Eine Edition</button>
-    <button type="button" data-scenario="xxl" aria-pressed="false">XXL</button>
     <button type="button" data-scenario="wishlist" aria-pressed="false">Merkliste</button>
     <button type="button" data-scenario="slim" aria-pressed="false">Slim Aarons</button>
     <button type="button" data-scenario="pd" aria-pressed="false">Darlings &amp; Petites</button>
@@ -1473,7 +1472,6 @@ const SETS = {
 
   const SCENARIOS = {
     product: { works: [['MCS03', 'MCS01']] },
-    xxl: { works: [['HDZ184']] },
     wishlist: { works: [['MCN905'], ['RJA902'], ['DPI902']] },
     recent: { works: [['IME112'], ['MCS54']] },   // the messy-middle wish list page, "Zuletzt angesehen" tab
     slim: { works: [['SAA114'], ['SAA116'], ['SAA119'], ['SAA122']], collection: 'slides' },
@@ -2363,26 +2361,35 @@ const SETS = {
     });
   }
 
-  const TASTE_AFTER = 3;
+  const SIMILAR = {"MGI48":{"MGI51":0.651},"MCN905":{"MCN55":0.9,"MCN82":0.794,"MCN70":0.709,"MCN66":0.694,"TMR03":0.678},"MCS43":{"MCS18":0.762,"MCS39":0.73,"MCS03":0.729,"MCS401":0.728,"MCS54":0.712,"MCS36":0.69,"MCS33":0.69,"MCS48":0.689,"MCS400":0.686,"MCS63":0.68},"MCN79":{"MCN904":0.812,"LDR403":0.629,"GUA55":0.61},"MGI45":{"MGI51":0.646,"MGI48":0.638},"MCS03":{"MCS401":0.899,"MCS36":0.741,"MCS18":0.731,"MCS43":0.729,"CMU400":0.725,"MCS39":0.713,"MCS48":0.702,"MCS33":0.699},"CDU03":{"MCS400":0.741,"MCS63":0.723,"MCS48":0.722},"DPI902":{"DPI402":0.897,"DPI400":0.641,"DPI401":0.641},"MCS39":{"PBU15":0.808,"MCS18":0.798,"MCN905":0.782},"IME157":{"IME161":0.881,"IME404":0.814,"IME84":0.814,"IME406":0.81,"IME108":0.805,"IME112":0.8},"IME100":{"IME404":0.849,"IME84":0.842,"IME108":0.84,"IME406":0.836,"IME112":0.831,"IME120":0.819},"EBG901":{"EBG28":0.757},"MCS57":{"MCS54":0.766,"MCS39":0.746,"MCS36":0.741,"MCS48":0.739,"MCS33":0.725,"MCS400":0.722,"MCS63":0.714},"TMR03":{"MCN70":0.696,"MCN82":0.693},"MCN904":{"MCN79":0.81,"LDR403":0.657},"IME112":{"IME406":0.885,"IME108":0.884,"IME84":0.88,"IME404":0.87},"MCN70":{"MCN55":0.709,"MCN905":0.709,"MCN82":0.697,"TMR03":0.696,"MCN66":0.674},"MCS18":{"MCS43":0.762,"MCS54":0.759,"MCS03":0.731,"MCS401":0.73,"MCS63":0.73,"MCS33":0.718,"MCS400":0.715},"RJA902":{"RJA06":0.893,"RJA401":0.834,"MCN66":0.605},"SAA28":{"SAA114":0.853,"SAA48":0.634,"SAA116":0.634,"SAA117":0.629,"SAA119":0.605,"SAA121":0.604,"SAA122":0.565},"SAA48":{"SAA116":0.861,"SAA122":0.671,"SAA121":0.665,"SAA119":0.642,"SAA28":0.634,"SAA114":0.629,"SAA115":0.614,"SAA117":0.604},"MCN82":{"MCN55":0.794,"MCN905":0.794,"MCN70":0.697,"TMR03":0.693},"IME108":{"IME112":0.884,"IME84":0.882,"IME406":0.88,"IME404":0.879,"IME100":0.84},"RJA06":{"RJA902":0.893,"RJA401":0.839,"MCN66":0.609},"PBU15":{"ALA900":0.737,"MCS39":0.704},"MCS63":{"MCS400":0.862,"MCS33":0.852,"MCS48":0.819,"MCS39":0.782,"MCS54":0.779,"MCS36":0.778,"MCS18":0.73,"CDU03":0.723},"EBG28":{"EBG901":0.757},"ALA900":{"PBU15":0.737,"FNE400":0.683},"WUH901":{"WUH95":0.87},"MCN55":{"MCN905":0.9,"MCN82":0.794,"MCN70":0.709,"MCN66":0.694,"TMR03":0.678},"IME84":{"IME108":0.882,"IME112":0.88,"IME406":0.879,"IME404":0.877,"IME100":0.842},"MCS33":{"MCS400":0.861,"MCS63":0.852,"MCS48":0.832,"MCS39":0.799,"MCS36":0.799,"MCS54":0.752,"MCS57":0.725,"MCS18":0.718},"MCS36":{"MCS33":0.799,"MCS48":0.798,"MCS39":0.792,"MCS400":0.779,"MCS63":0.778,"MCS401":0.744,"MCS57":0.741,"MCS03":0.741,"MCS54":0.738},"IME161":{"IME157":0.881,"IME406":0.831,"IME404":0.828,"IME84":0.825,"IME108":0.823,"IME112":0.822},"MCS48":{"MCS39":0.836,"MCS33":0.832,"MCS400":0.824,"MCS63":0.819,"MCS36":0.798,"MCS54":0.759,"MCS57":0.739},"MCN66":{"MCN55":0.694,"MCN905":0.694,"MCN82":0.677,"MCN70":0.674,"MCN904":0.643},"MCS54":{"MCS63":0.779,"MCS400":0.767,"MCS57":0.766,"MCS18":0.759,"MCS48":0.759,"MCS33":0.752,"MCS36":0.738,"MCS39":0.735},"WUH95":{"WUH901":0.87},"IME120":{"IME84":0.837,"IME404":0.825,"IME108":0.824,"IME100":0.819,"IME112":0.818,"IME406":0.816},"LDR51":{"LDR403":0.733},"SAA114":{"SAA28":0.853,"SAA116":0.64,"SAA48":0.629,"SAA117":0.622,"SAA119":0.607,"SAA121":0.595,"SAA115":0.551,"SAA122":0.549},"SAA115":{"SAA116":0.636,"SAA121":0.621,"SAA48":0.614,"SAA120":0.588,"SAA117":0.583,"SAA122":0.581},"SAA116":{"SAA48":0.861,"SAA122":0.697,"SAA121":0.694,"SAA119":0.666,"SAA114":0.64,"SAA115":0.636,"SAA28":0.634,"SAA117":0.62},"SAA117":{"SAA121":0.665,"SAA28":0.629,"SAA114":0.622},"SAA118":{"SAA121":0.555,"SAA116":0.543,"SAA122":0.538,"SAA117":0.532,"SAA115":0.52,"SAA48":0.511,"SAA114":0.507,"SAA28":0.499},"SAA119":{"SAA116":0.666,"SAA48":0.642,"SAA114":0.607,"SAA28":0.605,"SAA122":0.583,"SAA117":0.568,"SAA121":0.533,"SAA115":0.526},"SAA120":{"SAA115":0.588,"SAA122":0.572,"SAA116":0.559},"SAA121":{"SAA116":0.694,"SAA48":0.665,"SAA117":0.665,"SAA122":0.665,"SAA115":0.621,"SAA28":0.604,"SAA114":0.595},"SAA122":{"SAA116":0.697,"SAA48":0.671,"SAA121":0.665,"SAA117":0.592,"SAA119":0.583},"MCS400":{"MCS63":0.862,"MCS33":0.861,"MCS48":0.824,"MCS39":0.795,"MCS36":0.779,"MCS54":0.767,"CDU03":0.741,"MCS57":0.722},"DPI402":{"DPI902":0.897,"DPI400":0.643,"DPI401":0.642},"IME406":{"IME112":0.885,"IME108":0.88,"IME84":0.879,"IME404":0.876},"RJA401":{"RJA06":0.839,"RJA902":0.834,"MCN66":0.617},"MCS401":{"MCS03":0.899,"MCS36":0.744,"MCS18":0.73,"MCS43":0.728,"CMU400":0.727,"MCS39":0.712,"MCS33":0.703,"MCS48":0.702},"LDR403":{"LDR51":0.733},"DPI400":{"DPI401":0.81,"TBA400":0.666,"DPI402":0.643,"DPI902":0.641},"DPI401":{"DPI400":0.81,"TBA400":0.657,"DPI402":0.642,"DPI902":0.641},"IME404":{"IME108":0.879,"IME84":0.877,"IME406":0.876,"IME112":0.87,"IME100":0.849},"TBA400":{"DPI400":0.666,"DPI401":0.657},"FNE400":{"ALA900":0.683}};
+  const COLLECTIONS_WITHOUT_SUGGESTIONS = new Set(['slides', 'moments']);
   const NEUTRAL_PALETTE = { sat: 0.3, light: 0.5, warm: 0.5 };
   const paletteOf = work => work.palette || NEUTRAL_PALETTE;
   const paletteDistance = (a, b) => Math.hypot(a.sat - b.sat, a.light - b.light, a.warm - b.warm);
-  function knowsTaste() {
-    return state.liked.size >= TASTE_AFTER;
-  }
+  const similarity = (a, b) => (SIMILAR[a.id] || {})[b.id] || (SIMILAR[b.id] || {})[a.id] || 0;
   function suggestionPool() {
     const motifKey = work => `${work.title}|${work.artist}`.toLowerCase();
     const onWall = new Set(state.items.map(item => motifKey(WORK[item.workId])));
     const companionLong = nextCompanionLong();
-    return WORKS.filter(work => work.img && !onWall.has(motifKey(work)) && !state.passed.has(work.id)
+    return WORKS.filter(work => work.img && !work.set && !onWall.has(motifKey(work)) && !state.passed.has(work.id)
       && (!state.collection || COLLECTIONS[state.collection].includes(work))
       && (state.collection || !companionLong || fitsTier(work, companionLong)));
   }
-  function tasteScore(work, likedWorks, passedWorks) {
-    const centre = ['sat', 'light', 'warm'].reduce((mean, key) => ({ ...mean, [key]: likedWorks.reduce((sum, liked) => sum + paletteOf(liked)[key], 0) / likedWorks.length }), {});
-    const artistBonus = likedWorks.some(liked => liked.artist === work.artist) ? 0.25 : 0;
-    const passedPenalty = passedWorks.some(passed => paletteDistance(paletteOf(passed), paletteOf(work)) < 0.12) ? 0.4 : 0;
-    return artistBonus - paletteDistance(centre, paletteOf(work)) * 2 - passedPenalty - Math.min(99, work.rank) / 300;
+  function suggestionAnchors() {
+    const keptIds = state.items.filter(item => item.uid !== state.trialUid).map(item => item.workId);
+    return [...new Set([...keptIds, ...state.liked])].map(id => WORK[id]).filter(Boolean);
+  }
+  function goesWithScore(work, anchors, passedWorks) {
+    const lookAlike = Math.max(0, ...anchors.map(anchor => similarity(anchor, work)));
+    const boughtTogether = anchors.reduce((sum, anchor) => sum + ((BOUGHT_TOGETHER[anchor.id] || {})[work.id] || 0), 0);
+    const centre = ['sat', 'light', 'warm'].reduce((mean, key) => ({ ...mean, [key]: anchors.reduce((sum, anchor) => sum + paletteOf(anchor)[key], 0) / anchors.length }), {});
+    const colourHarmony = 1 - Math.min(1, paletteDistance(centre, paletteOf(work)) / 0.6);
+    const likePassed = passedWorks.some(passed => similarity(passed, work) > 0.8 || paletteDistance(paletteOf(passed), paletteOf(work)) < 0.08);
+    return Math.max(0, (lookAlike - 0.6) / 0.3) * 1.2
+      + Math.min(1, Math.log(1 + boughtTogether) / Math.log(50)) * 1.5
+      + colourHarmony * 0.8
+      - (likePassed ? 0.6 : 0)
+      - Math.min(99, work.rank) / 400;
   }
   function spreadOut(ranked, perArtist, alreadyShown = [], lastArtist = null) {
     const picked = [];
@@ -2395,32 +2402,24 @@ const SETS = {
       artistCount[work.artist] = (artistCount[work.artist] || 0) + 1;
       picked.push(work);
     });
-    if (knowsTaste()) return picked;
-    const light = picked.filter(work => paletteOf(work).light >= 0.5);
-    const dark = picked.filter(work => paletteOf(work).light < 0.5);
-    return picked.map((_, index) => (index % 2 ? dark : light).shift() || (index % 2 ? light : dark).shift()).filter(Boolean);
+    return picked;
   }
   function suggestionDeck() {
-    if (state.query.trim()) return [];
+    if (state.query.trim() || COLLECTIONS_WITHOUT_SUGGESTIONS.has(state.collection)) return [];
     let pool = suggestionPool();
     if (!pool.length && state.passed.size) {
       state.passed.clear();
       pool = suggestionPool();
     }
-    let ranked;
-    if (knowsTaste()) {
-      const likedWorks = [...state.liked].map(id => WORK[id]).filter(Boolean);
-      const passedWorks = [...state.passed].map(id => WORK[id]).filter(Boolean);
-      ranked = pool.map(work => ({ work, score: tasteScore(work, likedWorks, passedWorks) })).sort((a, b) => b.score - a.score).map(entry => entry.work);
-    } else {
-      ranked = [...pool].sort((a, b) => a.rank - b.rank);
-    }
-    const passedArtists = [...state.passed].map(id => WORK[id]?.artist).filter(Boolean);
+    const anchors = suggestionAnchors();
+    const passedWorks = [...state.passed].map(id => WORK[id]).filter(Boolean);
+    const ranked = anchors.length
+      ? pool.map(work => ({ work, score: goesWithScore(work, anchors, passedWorks) })).sort((a, b) => b.score - a.score).map(entry => entry.work)
+      : [...pool].sort((a, b) => a.rank - b.rank);
+    const passedArtists = passedWorks.map(work => work.artist);
     const lastArtist = passedArtists[passedArtists.length - 1] || null;
-    const wallArtists = knowsTaste() ? [] : state.items.map(item => WORK[item.workId]?.artist).filter(Boolean);
-    const perArtist = knowsTaste() ? 2 : 1;
-    const fresh = spreadOut(ranked, perArtist, [...passedArtists, ...wallArtists], lastArtist);
-    return (fresh.length ? fresh : spreadOut(ranked, perArtist)).slice(0, 12).map(work => ({ work }));
+    const fresh = spreadOut(ranked, 1, passedArtists, lastArtist);
+    return (fresh.length ? fresh : spreadOut(ranked, 2)).slice(0, 12).map(work => ({ work }));
   }
   function suggestionFrom(list) {
     return suggestionDeck(list)[0] || null;
